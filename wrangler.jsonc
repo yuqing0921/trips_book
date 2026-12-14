@@ -10,8 +10,8 @@
   "observability": { "enabled": true },
   "vars": {
     // Google 登入用的用戶端 ID（不是機密）
-    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_CLIENT_ID": "365194080738-6rmdo2q7tcf76cgqo9bqmj8fvgtg0r4h.apps.googleusercontent.com",
     // 允許登入的 email 的 SHA-256，多個用逗號分開；空的就誰都進不來
-    "ALLOWED_EMAIL_HASHES": ""
+    "ALLOWED_EMAIL_HASHES": "8b71a0a93b005d87b0303a06267d4b120945570a6a1d30836611b7465c7ae4d3"
   }
 }
