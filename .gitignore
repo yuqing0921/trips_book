@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+.dev.vars
+# 私人資料（訂單編號、金額）只進資料庫，不進版控
+private/

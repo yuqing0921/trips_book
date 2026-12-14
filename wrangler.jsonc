@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trips-book",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  // public/ 裡的檔案直接當網站；/api/ 開頭的請求交給 src/index.js
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  // 沒有寫 database_id：第一次部署時 Cloudflare 會自動建立資料庫並綁定
+  "d1_databases": [{ "binding": "DB", "database_name": "trips-book" }],
+  "observability": { "enabled": true },
+  "vars": {
+    // 開啟 Cloudflare Access 之後，如果 /api/me 回 401，把後台顯示的兩個值填進來（都不是機密）
+    "TEAM_DOMAIN": "",
+    "POLICY_AUD": ""
+  }
+}
