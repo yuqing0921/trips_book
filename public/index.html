@@ -328,7 +328,7 @@ body.t-snow .qwrap input::placeholder{color:#7C87AB}
 body.t-snow .addbtn,body.t-snow .linkbtn{color:var(--muted)}
 </style>
 <div class="wrap">
-  <header class="a-cover"><button type="button" class="themebtn" id="themeBtn" aria-label="切換深色"></button><div class="a-stamp" id="cvStamp" hidden></div><h1 id="cvTitle">旅遊手帳</h1><p><span id="cvSub"></span><button type="button" class="tinyed" id="btnTripSet" aria-label="旅程設定" hidden></button></p><div class="a-chips"><button type="button" id="btnHome" hidden>‹ 旅遊書</button><button type="button" id="btnCost" hidden>花費</button><button type="button" id="btnPrep" hidden>行前準備</button><button type="button" id="btnEdit" hidden>編輯</button></div><div class="cv-count" id="cvCount"></div><div class="cv-art" id="cvArt"></div><div class="a-tape"></div></header>
+  <header class="a-cover"><button type="button" class="themebtn" id="themeBtn" aria-label="切換深色"></button><div class="a-stamp" id="cvStamp" hidden></div><h1 id="cvTitle">旅遊手帳</h1><p id="cvSub"></p><div class="a-chips"><button type="button" id="btnHome" hidden>‹ 旅遊書</button><button type="button" id="btnCost" hidden>花費</button><button type="button" id="btnPrep" hidden>行前準備</button><button type="button" id="btnEdit" hidden>編輯</button><button type="button" id="btnTripSet" hidden>設定</button></div><div class="cv-count" id="cvCount"></div><div class="cv-art" id="cvArt"></div><div class="a-tape"></div></header>
   <div class="banner" id="banner" hidden></div>
   <div id="vHome"></div>
   <div id="tripWrap" hidden>
@@ -591,8 +591,8 @@ function drawCover(){
   $("cvStamp").innerHTML=home?"":esc(TRIP.stamp||"").replace(/\n/g,snow?" · ":"<br>");$("cvStamp").hidden=home||!TRIP.stamp;
   $("cvCount").innerHTML=snow?countdown():"";$("cvArt").innerHTML=snow?SNOW_ART:"";
   $("btnHome").hidden=home;
-  ["btnCost","btnPrep","btnEdit"].forEach(id=>{$(id).hidden=home});
-  $("btnTripSet").hidden=home||!editing;$("btnTripSet").innerHTML=ICON.pen;$("btnEdit").textContent=editing?"完成":"編輯";$("btnEdit").classList.toggle("on",editing)}
+  ["btnCost","btnPrep","btnEdit","btnTripSet"].forEach(id=>{$(id).hidden=home});
+  $("btnEdit").textContent=editing?"完成":"編輯";$("btnEdit").classList.toggle("on",editing)}
 function applyData(D){
   if(!D||!D.trip||!Array.isArray(D.stops))return false;
   Object.assign(TRIP,D.trip);if(!Array.isArray(TRIP.budget_cols))TRIP.budget_cols=["",""];
@@ -888,7 +888,7 @@ function openDayTitle(i){
 }
 function openTripForm(t){
   const isNew=!t;t=t||{name:"",start_date:"",end_date:"",subtitle:"",stamp:""};
-  openSheet(isNew?"新增旅遊書":"旅程設定",`<form class="story edform" id="fTrip"><div class="led-form">
+  openSheet(isNew?"新增旅遊書":"旅遊書設定",`<form class="story edform" id="fTrip"><div class="led-form">
     <label class="full">名稱<input type="text" name="name" required maxlength="100" placeholder="例如：2027 雪北海道" value="${esc(t.name)}" autocomplete="off"></label>
     <label>出發日<input type="date" name="start_date" required value="${esc(t.start_date)}"></label>
     <label>回程日<input type="date" name="end_date" required value="${esc(t.end_date)}"></label>
