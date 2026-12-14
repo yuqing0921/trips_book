@@ -258,7 +258,20 @@ body.dark .banner{background:#3D3520;border-left-color:#C9A53A;color:#F2E4B0}
 .cv-art,.cv-count{display:none}
 body.t-snow{--ink:#EEF1FA;--muted:#A9B2CF;--bg:#0E1424;--paper:#1B2140;--line:#2C3559;--red:#E2574B;--blue:#9DB4FF;color-scheme:dark;font-family:"Noto Sans TC",system-ui,sans-serif}
 body.t-snow h1,body.t-snow h2,body.t-snow .a-date .n,body.t-snow .a-days b,body.t-snow .a-ph,body.t-snow .sheet-head h3{font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:800}
-body.t-snow .themebtn,body.t-snow .a-tape,body.t-snow .a-cover::before{display:none}
+body.t-snow .themebtn,body.t-snow .a-tape{display:none}
+/* 飄雪：兩層雪花用不同速度往下移，每次剛好移一格圖樣的高度，所以接得起來 */
+body.t-snow .a-cover::before,body.t-snow .a-cover::after{content:"";position:absolute;left:0;right:0;bottom:0;border:none;border-radius:0;pointer-events:none;z-index:2;will-change:transform}
+body.t-snow .a-cover::before{top:-180px;opacity:.75;
+  background-image:radial-gradient(circle,#fff 0 1.4px,transparent 1.9px),radial-gradient(circle,#fff 0 1px,transparent 1.5px),radial-gradient(circle,#fff 0 1.2px,transparent 1.7px);
+  background-size:130px 180px,90px 180px,170px 180px;background-position:12px 20px,55px 110px,100px 65px;animation:snowfall 9s linear infinite}
+body.t-snow .a-cover::after{top:-260px;opacity:.9;
+  background-image:radial-gradient(circle,#fff 0 2.2px,transparent 2.8px),radial-gradient(circle,#fff 0 1.8px,transparent 2.4px);
+  background-size:210px 260px,150px 260px;background-position:40px 60px,120px 190px;animation:snowfall2 7s linear infinite}
+@keyframes snowfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,180px,0)}}
+@keyframes snowfall2{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,260px,0)}}
+body.t-snow .cv-art .train{animation:train 16s linear infinite}
+@keyframes train{from{transform:translateX(-160px)}to{transform:translateX(320px)}}
+@media (prefers-reduced-motion:reduce){body.t-snow .a-cover::before,body.t-snow .a-cover::after,body.t-snow .cv-art .train{animation:none}}
 body.t-snow .a-cover{margin:0 -16px;border:none;border-radius:0;box-shadow:none;padding:calc(22px + env(safe-area-inset-top,0px)) 24px 0;overflow:hidden;
   background-color:#1F2A4D;background-image:radial-gradient(circle,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 1.4px),radial-gradient(circle,rgba(255,255,255,.55) 0 1.6px,transparent 2px);
   background-size:170px 150px,110px 190px,260px 230px;background-position:20px 30px,70px 90px,150px 10px}
@@ -570,8 +583,8 @@ const SNOW_ART=`<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMax slice" a
 <path d="M0 96 60 34 100 62 160 18 228 74 270 42 322 78 372 22 400 44V96z" fill="#3A4778"/><path d="M364 32 372 22 380 32 372 28z" fill="#fff"/><path d="M152 28 160 18 168 28 160 24z" fill="#fff"/>
 <path d="M0 96 40 62 92 80 146 48 206 84 258 60 312 86 362 62 400 72V96z" fill="url(#sg)"/>
 <path d="M48 96 56 70 62 88 68 76 76 96zM290 96 298 70 304 88 310 78 318 96z" fill="#232C55"/>
-<rect x="100" y="80" width="42" height="11" rx="3" fill="#D0463A"/><rect x="104" y="83" width="7" height="4" fill="#FBE7A1"/><rect x="115" y="83" width="7" height="4" fill="#FBE7A1"/><rect x="126" y="83" width="7" height="4" fill="#FBE7A1"/>
-<path d="M82 92.5H198" stroke="#232C55" stroke-width="1.2"/></svg>`;
+<path d="M0 92.5H400" stroke="#232C55" stroke-width="1.2"/>
+<g class="train"><rect x="100" y="80" width="42" height="11" rx="3" fill="#D0463A"/><rect x="104" y="83" width="7" height="4" fill="#FBE7A1"/><rect x="115" y="83" width="7" height="4" fill="#FBE7A1"/><rect x="126" y="83" width="7" height="4" fill="#FBE7A1"/></g></svg>`;
 const THEMES={journal:"手帳",snow:"雪夜"};
 function countdown(){
   if(!TRIP.start_date||!TRIP.end_date)return"";const t=todayISO(),d=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/86400e3);
