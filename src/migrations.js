@@ -125,6 +125,8 @@ const MIGRATIONS = [
   { id: 2, run: seedHokkaido },
   // 內部設定（例如登入 cookie 的簽章密鑰）
   { id: 3, run: (db) => [db.prepare(`CREATE TABLE _config (key TEXT PRIMARY KEY, value TEXT NOT NULL)`)] },
+  // 每本旅遊書的主題：journal（手帳）、snow（雪夜）
+  { id: 4, run: (db) => [db.prepare(`ALTER TABLE trips ADD COLUMN theme TEXT NOT NULL DEFAULT 'journal'`)] },
 ];
 
 let ready = null; // 每個執行環境只檢查一次

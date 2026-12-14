@@ -254,9 +254,81 @@ body.dark .banner{background:#3D3520;border-left-color:#C9A53A;color:#F2E4B0}
 .ordlist li span{flex:1;min-width:0;overflow-wrap:anywhere}
 .ordlist button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);flex:none}
 .ordlist button:disabled{opacity:.3}
+/* ===== 主題：雪夜（深藍夜空、插畫封面、卡片式行程）===== */
+.cv-art,.cv-count{display:none}
+body.t-snow{--ink:#EEF1FA;--muted:#A9B2CF;--bg:#0E1424;--paper:#1B2140;--line:#2C3559;--red:#E2574B;--blue:#9DB4FF;color-scheme:dark;font-family:"Noto Sans TC",system-ui,sans-serif}
+body.t-snow h1,body.t-snow h2,body.t-snow .a-date .n,body.t-snow .a-days b,body.t-snow .a-ph,body.t-snow .sheet-head h3{font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:800}
+body.t-snow .themebtn,body.t-snow .a-tape,body.t-snow .a-cover::before{display:none}
+body.t-snow .a-cover{margin:0 -16px;border:none;border-radius:0;box-shadow:none;padding:calc(22px + env(safe-area-inset-top,0px)) 24px 0;overflow:hidden;
+  background-color:#1F2A4D;background-image:radial-gradient(circle,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 1.4px),radial-gradient(circle,rgba(255,255,255,.55) 0 1.6px,transparent 2px);
+  background-size:170px 150px,110px 190px,260px 230px;background-position:20px 30px,70px 90px,150px 10px}
+body.t-snow{padding-top:0}
+body.t-snow .a-stamp{position:static;display:inline-flex;width:auto;height:auto;padding:4px 14px;border:none;border-radius:999px;background:var(--red);color:#fff;font:800 13px/1.5 "Noto Sans TC",sans-serif;transform:none;opacity:1;letter-spacing:.04em;margin-bottom:10px}
+body.t-snow .a-cover h1{font-size:38px;letter-spacing:.02em;line-height:1.2;color:#fff}
+body.t-snow .a-cover p{padding-right:0;font-size:15px;color:#C9D1EC;margin-top:6px}
+body.t-snow .a-chips button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff;padding:8px 18px;font-weight:700}
+body.t-snow .a-chips button.on{background:#fff;border-color:#fff;color:#1F2A4D}
+body.t-snow .tinyed{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2);color:#fff}
+body.t-snow .cv-count{display:flex;align-items:baseline;gap:10px;margin-top:18px;color:#C9D1EC;font-size:17px;position:relative;z-index:1}
+body.t-snow .cv-count b{font-size:52px;line-height:1;color:#fff;font-weight:800}
+body.t-snow .cv-count:empty{display:none}
+body.t-snow .cv-art{display:block;margin:8px -24px 0;line-height:0}
+body.t-snow .cv-art svg{width:100%;height:auto}
+body.t-snow .topbar{padding-top:12px}
+body.t-snow .a-days{gap:8px}
+body.t-snow .a-days button{flex:1 0 72px;width:auto;height:58px;border-radius:14px;background:#141A30;border-color:var(--line);color:var(--ink)}
+body.t-snow .a-days b{font-size:18px}body.t-snow .a-days small{font-size:12px;letter-spacing:0;color:var(--muted)}
+body.t-snow .a-days button[aria-pressed="true"]{background:#27325E;border-color:#27325E;color:#fff}
+body.t-snow .a-days button[aria-pressed="true"] small{color:#C9D1EC}
+body.t-snow .tabs button[aria-pressed="true"]{background:#fff;border-color:#fff;color:#1F2A4D}
+body.t-snow .a-day{background-image:none;border-radius:20px;padding:18px 18px 20px;border-color:var(--line)}
+body.t-snow .a-dayhead{border-bottom:1px dashed var(--line);padding:0 0 12px;margin-bottom:6px;align-items:center}
+body.t-snow .a-date{display:none}
+body.t-snow .a-area{font-size:22px;font-weight:800;color:var(--ink);line-height:1.35}
+body.t-snow .a-area br{display:none}
+body.t-snow .a-area b{font-size:22px}
+body.t-snow .a-area b:not(:empty)::before{content:" · "}
+body.t-snow .a-today{border-color:var(--red);color:var(--red);transform:none;border-radius:999px}
+body.t-snow .a-wx i{background:#141A30}
+body.t-snow .a-route::before{display:none}
+body.t-snow .a-stop{grid-template-columns:48px minmax(0,1fr);grid-template-areas:"dot time" "dot body";gap:0 14px;padding:14px 0;border-top:1px dashed var(--line)}
+body.t-snow .a-route>.a-stop:first-child{border-top:none}
+body.t-snow .a-dot{grid-area:dot;width:48px;height:48px;border-radius:14px;border:none;background:#EEF1FA;color:var(--k)}
+body.t-snow .a-dot svg{width:22px;height:22px}
+body.t-snow .a-stop.park .a-dot{background:#DCE6FF}
+body.t-snow .a-dot.k-add{background:transparent;border:1.5px dashed var(--muted);color:var(--muted)}
+body.t-snow .a-time{grid-area:time;flex-direction:row;align-items:baseline;gap:10px;text-align:left;padding-top:0;font-size:15px;font-weight:700;color:var(--blue)}
+body.t-snow .a-time:empty{display:none}
+body.t-snow .a-time small{max-width:none;font-size:12px;color:var(--muted);font-weight:500;text-align:left}
+body.t-snow .a-time small br{display:none}
+body.t-snow .a-time small.lv{color:var(--red)}
+body.t-snow .a-body{grid-area:body;padding-top:0}
+body.t-snow .a-name{font-size:17px;font-weight:800}
+body.t-snow .a-kind{color:var(--muted)}
+body.t-snow .a-travel{grid-template-columns:62px minmax(0,1fr);padding:0 0 8px}
+body.t-snow .a-tr{color:var(--muted)}
+body.t-snow .a-tr i{background:#141A30;border-color:var(--line);color:var(--muted)}
+body.t-snow .mapico,body.t-snow .mapbtn{background:rgba(255,255,255,.07);border-color:var(--line);color:var(--blue)}
+body.t-snow .mapbtn{color:var(--ink)}
+body.t-snow .mapbtn.park{background:#22305C;border-color:#34457A;color:var(--blue)}
+body.t-snow .edico{background:#fff;border-color:#fff;color:#1F2A4D}
+body.t-snow .a-note,body.t-snow .notesheet,body.t-snow .banner{background:rgba(255,255,255,.06);border-left-color:var(--blue);color:#DDE3F6}
+body.t-snow .a-note-k,body.t-snow .notesheet h4{color:var(--blue)}
+body.t-snow .a-note a,body.t-snow .notesheet a,body.t-snow .note a,body.t-snow .story li a{color:var(--blue)}
+body.t-snow .a-card,body.t-snow .tile{background:#242C52;box-shadow:none;border-radius:14px;transform:none;padding:8px 8px 12px}
+body.t-snow .a-card::before{display:none}
+body.t-snow .a-photo,body.t-snow .tile-ph{border-radius:10px}
+body.t-snow .a-more,body.t-snow .row .k{color:var(--blue)}
+body.t-snow .badges span{background:#2C3A6E;color:#DCE6FF}
+body.t-snow .sheet-close{background:#2A3360}
+body.t-snow .wimg{border-color:#242C52}
+body.t-snow .grp-h{border-color:var(--line)}
+body.t-snow .tbl tr.sum td{border-top-color:var(--muted)}
+body.t-snow .qwrap input::placeholder{color:#7C87AB}
+body.t-snow .addbtn,body.t-snow .linkbtn{color:var(--muted)}
 </style>
 <div class="wrap">
-  <header class="a-cover"><button type="button" class="themebtn" id="themeBtn" aria-label="切換深色"></button><div class="a-stamp" id="cvStamp" hidden></div><h1 id="cvTitle">旅遊手帳</h1><p><span id="cvSub"></span><button type="button" class="tinyed" id="btnTripSet" aria-label="旅程設定" hidden></button></p><div class="a-chips"><button type="button" id="btnHome" hidden>‹ 旅遊書</button><button type="button" id="btnCost" hidden>花費</button><button type="button" id="btnPrep" hidden>行前準備</button><button type="button" id="btnEdit" hidden>編輯</button></div><div class="a-tape"></div></header>
+  <header class="a-cover"><button type="button" class="themebtn" id="themeBtn" aria-label="切換深色"></button><div class="a-stamp" id="cvStamp" hidden></div><h1 id="cvTitle">旅遊手帳</h1><p><span id="cvSub"></span><button type="button" class="tinyed" id="btnTripSet" aria-label="旅程設定" hidden></button></p><div class="a-chips"><button type="button" id="btnHome" hidden>‹ 旅遊書</button><button type="button" id="btnCost" hidden>花費</button><button type="button" id="btnPrep" hidden>行前準備</button><button type="button" id="btnEdit" hidden>編輯</button></div><div class="cv-count" id="cvCount"></div><div class="cv-art" id="cvArt"></div><div class="a-tape"></div></header>
   <div class="banner" id="banner" hidden></div>
   <div id="vHome"></div>
   <div id="tripWrap" hidden>
@@ -492,6 +564,20 @@ function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.
   if(t==="near")findNear();if(t==="all")renderAll();window.scrollTo(0,0)}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{$("q").value="";syncClear();setTab(b.dataset.t)});
 
+
+const SNOW_ART=`<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#B7C2E6"/></linearGradient></defs>
+<circle cx="332" cy="6" r="9" fill="#EFE7C6"/>
+<path d="M0 96 60 34 100 62 160 18 228 74 270 42 322 78 372 22 400 44V96z" fill="#3A4778"/><path d="M364 32 372 22 380 32 372 28z" fill="#fff"/><path d="M152 28 160 18 168 28 160 24z" fill="#fff"/>
+<path d="M0 96 40 62 92 80 146 48 206 84 258 60 312 86 362 62 400 72V96z" fill="url(#sg)"/>
+<path d="M48 96 56 70 62 88 68 76 76 96zM290 96 298 70 304 88 310 78 318 96z" fill="#232C55"/>
+<rect x="100" y="80" width="42" height="11" rx="3" fill="#D0463A"/><rect x="104" y="83" width="7" height="4" fill="#FBE7A1"/><rect x="115" y="83" width="7" height="4" fill="#FBE7A1"/><rect x="126" y="83" width="7" height="4" fill="#FBE7A1"/>
+<path d="M82 92.5H198" stroke="#232C55" stroke-width="1.2"/></svg>`;
+const THEMES={journal:"手帳",snow:"雪夜"};
+function countdown(){
+  if(!TRIP.start_date||!TRIP.end_date)return"";const t=todayISO(),d=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/86400e3);
+  if(t<TRIP.start_date)return `<b>${d(t,TRIP.start_date)}</b>天後出發`;
+  if(t<=TRIP.end_date)return `<b>${d(TRIP.start_date,t)+1}</b>／${d(TRIP.start_date,TRIP.end_date)+1} 天　旅行中`;
+  return""}
 // ---- 行程資料（從 /api 讀；手機留一份，沒網路時顯示上次的內容）----
 const DKEY="trips-data-v1",LKEY="trips-list-v1";
 let view="home",editing=false,TRIPS=[],ALLSPOTS=[];
@@ -500,7 +586,10 @@ try{TRIPS=JSON.parse(localStorage.getItem(LKEY)||"[]")||[]}catch(e){}
 function drawCover(){
   const home=view==="home";
   document.title=home?"旅遊手帳":(TRIP.name||"旅遊手帳");$("cvTitle").textContent=home?"旅遊手帳":(TRIP.name||"");$("cvSub").textContent=home?"每一趟旅行一本":(TRIP.subtitle||"");
-  $("cvStamp").innerHTML=home?"":esc(TRIP.stamp||"").replace(/\n/g,"<br>");$("cvStamp").hidden=home||!TRIP.stamp;
+  const snow=!home&&TRIP.theme==="snow";document.body.classList.toggle("t-snow",snow);
+  document.querySelector('meta[name="theme-color"]').content=snow?"#1F2A4D":"#F4EEE1";
+  $("cvStamp").innerHTML=home?"":esc(TRIP.stamp||"").replace(/\n/g,snow?" · ":"<br>");$("cvStamp").hidden=home||!TRIP.stamp;
+  $("cvCount").innerHTML=snow?countdown():"";$("cvArt").innerHTML=snow?SNOW_ART:"";
   $("btnHome").hidden=home;
   ["btnCost","btnPrep","btnEdit"].forEach(id=>{$(id).hidden=home});
   $("btnTripSet").hidden=home||!editing;$("btnTripSet").innerHTML=ICON.pen;$("btnEdit").textContent=editing?"完成":"編輯";$("btnEdit").classList.toggle("on",editing)}
@@ -560,7 +649,7 @@ function renderTrip(){
   // 編輯模式：每一站右邊的地圖按鈕換成鉛筆
   const side=(x,q,cls)=>editing?`<button type="button" class="mapico edico ${cls||""}" data-ed="${x[5]}" aria-label="編輯這一站">${ICON.pen}</button>`:mapIco(q,cls);
   const {ti,tag}=dayState();
-  $("vTrip").innerHTML=`<nav class="a-days" aria-label="日期">${DAYS.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===ti}"><b>${d.d.slice(3)}</b><small>${WEEK[d.w]}</small></button>`).join("")}</nav><main id="aPage"></main>`;
+  $("vTrip").innerHTML=`<nav class="a-days" aria-label="日期">${DAYS.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===ti}">${TRIP.theme==="snow"?`<b>${+d.d.slice(0,2)}/${+d.d.slice(3)}</b><small>週${d.w}</small>`:`<b>${d.d.slice(3)}</b><small>${WEEK[d.w]}</small>`}</button>`).join("")}</nav><main id="aPage"></main>`;
   const draw=i=>{
     selDay=i;const d=DAYS[i];
     $("aPage").innerHTML=`<section class="a-day">
@@ -803,13 +892,14 @@ function openTripForm(t){
     <label class="full">名稱<input type="text" name="name" required maxlength="100" placeholder="例如：2027 雪北海道" value="${esc(t.name)}" autocomplete="off"></label>
     <label>出發日<input type="date" name="start_date" required value="${esc(t.start_date)}"></label>
     <label>回程日<input type="date" name="end_date" required value="${esc(t.end_date)}"></label>
+    <label class="full">主題<select name="theme">${Object.keys(THEMES).map(k=>opt(k,THEMES[k],t.theme||"journal")).join("")}</select></label>
     <label class="full">封面副標<input type="text" name="subtitle" maxlength="200" placeholder="例如：03/06 – 03/15 · 道東 札幌 小樽" value="${esc(t.subtitle||"")}" autocomplete="off"></label>
     <label class="full">印章文字（可以兩行）<textarea name="stamp" rows="2" maxlength="60" placeholder="HOKKAIDO&#10;2027.03">${esc(t.stamp||"")}</textarea></label>
     </div><p class="led-err" role="alert" hidden></p><div class="led-tools"><button type="submit" class="btn" data-go>${isNew?"建立":"儲存"}</button></div></form>`);
-  const f=$("fTrip");wireForm(f,async()=>{const b={name:fval(f,"name"),start_date:fval(f,"start_date"),end_date:fval(f,"end_date"),subtitle:fval(f,"subtitle"),stamp:fval(f,"stamp")};
+  const f=$("fTrip");wireForm(f,async()=>{const b={name:fval(f,"name"),start_date:fval(f,"start_date"),end_date:fval(f,"end_date"),subtitle:fval(f,"subtitle"),stamp:fval(f,"stamp"),theme:fval(f,"theme")};
     if(b.end_date<b.start_date){const e=new Error("x");e.user="回程日不能比出發日早。";throw e}
     if(isNew){const r=await api("trips",b);closeSheet();location.hash="#/t/"+encodeURIComponent(r.slug)}
-    else{await api("trips/"+encodeURIComponent(TRIP.slug),b,"PATCH");Object.assign(TRIP,b);closeSheet();drawCover();await syncData()}});
+    else{await api("trips/"+encodeURIComponent(TRIP.slug),b,"PATCH");Object.assign(TRIP,b);closeSheet();drawCover();renderTrip();await syncData()}});
 }
 
 // ---- 花費、行前準備 ----
