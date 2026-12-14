@@ -123,6 +123,8 @@ function seedHokkaido(db) {
 const MIGRATIONS = [
   { id: 1, run: (db) => SCHEMA_1.map((q) => db.prepare(q)) },
   { id: 2, run: seedHokkaido },
+  // 內部設定（例如登入 cookie 的簽章密鑰）
+  { id: 3, run: (db) => [db.prepare(`CREATE TABLE _config (key TEXT PRIMARY KEY, value TEXT NOT NULL)`)] },
 ];
 
 let ready = null; // 每個執行環境只檢查一次

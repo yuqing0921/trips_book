@@ -1,5 +1,5 @@
 // 旅遊行程 App 的後端。靜態檔案（public/）由 Cloudflare 直接提供，只有 /api/* 會進到這裡。
-import { identify } from "./auth.js";
+import { identify, login, logout } from "./auth.js";
 import { ensureSchema } from "./migrations.js";
 
 const json = (obj, status = 200) =>
@@ -13,14 +13,18 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     try {
-      const who = await identify(request, env, ctx);
-      if (!who) return json({ ok: false, error: "unauthorized" }, 401);
+      await ensureSchema(env.DB);
+      // 不用登入就能用的只有這三個：登入設定、登入、登出
+      if (url.pathname === "/api/config" && request.method === "GET") return json({ ok: true, google_client_id: env.GOOGLE_CLIENT_ID || "" });
+      if (url.pathname === "/api/login" && request.method === "POST") return login(request, env);
       // 改資料的請求只收自己網頁送來的，擋掉別的網站借用登入狀態
       if (request.method !== "GET") {
         const origin = request.headers.get("Origin");
         if (origin && origin !== url.origin) return json({ ok: false, error: "bad origin" }, 403);
       }
-      await ensureSchema(env.DB);
+      if (url.pathname === "/api/logout" && request.method === "POST") return logout();
+      const who = await identify(request, env);
+      if (!who) return json({ ok: false, error: "unauthorized" }, 401);
       return await route(request, url, env, who);
     } catch (err) {
       console.error(err && err.stack ? err.stack : err);

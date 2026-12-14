@@ -510,7 +510,7 @@ function spotCard(sp,extra){
     </button>`;
 }
 function renderTrip(){
-  if(!DAYS.length){$("vTrip").innerHTML=`<section class="a-day"><p class="note">${esc(bootMsg)}</p>${needLogin?`<div class="led-tools" style="margin-top:12px"><button type="button" class="btn" onclick="location.reload()">重新登入</button></div>`:""}</section>`;return}
+  if(!DAYS.length){$("vTrip").innerHTML=`<section class="a-day"><p class="note">${esc(bootMsg)}</p>${needLogin?`<div class="gbtn" style="margin-top:14px"></div>`:""}</section>`;if(needLogin)showLogin();return}
   const {ti,tag}=dayState();
   $("vTrip").innerHTML=`<nav class="a-days" aria-label="日期">${DAYS.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===ti}"><b>${d.d.slice(3)}</b><small>${WEEK[d.w]}</small></button>`).join("")}</nav><main id="aPage"></main>`;
   const draw=i=>{
@@ -613,6 +613,18 @@ async function findNear(){
 
 // ---- 和資料庫同步 ----
 let syncing=false,syncMsg="",syncErr=false,needLogin=false,bootMsg=haveData?"":"載入行程中…";
+// ---- Google 登入按鈕 ----
+const LOGIN_NOTE=(()=>{const m=/[?&]login=(\w+)/.exec(location.search);if(!m)return"";history.replaceState(null,"",location.pathname);
+  return m[1]==="denied"?"這個 Google 帳號不在允許名單裡":"登入沒有成功，請再試一次"})();
+let gisReady=null;
+function loadGis(){return gisReady||(gisReady=(async()=>{
+  const c=await(await fetchT("/api/config",{},15000)).json();if(!c.google_client_id){const e=new Error("noid");e.noid=true;throw e}
+  await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  google.accounts.id.initialize({client_id:c.google_client_id,ux_mode:"redirect",login_uri:location.origin+"/api/login"})})().catch(e=>{gisReady=null;throw e}))}
+async function showLogin(){
+  if(!document.querySelector(".gbtn"))return;
+  try{await loadGis();document.querySelectorAll(".gbtn").forEach(el=>{el.innerHTML="";google.accounts.id.renderButton(el,{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"zh-TW"})})}
+  catch(e){document.querySelectorAll(".gbtn").forEach(el=>{el.innerHTML=`<p class="note">${e.noid?"登入還沒設定好。":"登入按鈕載入失敗，確認網路後重新整理頁面。"}</p>`})}}
 async function api(path,body){
   // 登入過期時 Cloudflare Access 會把請求轉去登入頁；redirect:"manual" 讓這裡看得出來
   const r=await fetchT("/api/"+path,Object.assign({redirect:"manual"},body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{}),30000);
@@ -636,7 +648,7 @@ async function syncData(){
       allDrawn=false;renderTrip();if(tab==="all")renderAll()}
     const n=new Date();syncMsg=`已和資料庫同步（${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}）。`}
   catch(e){syncErr=true;needLogin=!!e.login;const keep=haveData?"，先顯示上次存在手機的內容。":"。";
-    syncMsg=e.login?"需要重新登入"+keep:e.empty?"資料庫裡還沒有旅程。":navigator.onLine===false?"現在沒有網路"+keep:"連不到資料庫"+keep;
+    syncMsg=e.login?(LOGIN_NOTE||"請用 Google 帳號登入")+keep:e.empty?"資料庫裡還沒有旅程。":navigator.onLine===false?"現在沒有網路"+keep:"連不到資料庫"+keep;
     if(!DAYS.length){bootMsg=syncMsg;renderTrip()}}
   finally{syncing=false;updSrcBtn()}
 }
@@ -656,7 +668,7 @@ function openSrc(){
   openSheet("資料來源",`<div class="story srcbox">
   <p>行程、筆記、花費和行前準備都存在資料庫，登入後才讀得到。手機會留一份，沒有網路時顯示上次的內容。</p>
   <p class="led-sync${syncErr?" bad":""}" role="status">${esc(syncMsg||"還沒同步。")}</p>
-  <div class="led-tools"><button type="button" class="btn" id="sSync">立即同步</button>${needLogin?`<button type="button" class="btn ghost" id="sLogin">重新登入</button>`:""}</div>
+  <div class="led-tools"><button type="button" class="btn" id="sSync">立即同步</button>${needLogin?"":`<button type="button" class="btn ghost" id="sOut">登出</button>`}</div>${needLogin?`<div class="gbtn"></div>`:""}
   ${TRIP.slug?`<section style="margin-top:6px"><h4>匯入試算表資料</h4>
   <p class="note">選擇匯入檔（.json），或貼上舊版試算表連線網址打開後看到的整段文字。匯入會整批取代「${esc(TRIP.name)}」現有的行程、花費和行前準備。</p>
   <label class="led-url">匯入檔<input type="file" id="sFile" accept=".json,application/json,text/plain"></label>
@@ -665,7 +677,9 @@ function openSrc(){
   <div class="led-tools"><button type="button" class="btn ghost" id="sImpGo">檢查匯入內容</button></div></section>`:""}
 </div>`);
   $("sSync").onclick=async()=>{$("sSync").disabled=true;$("sSync").textContent="同步中…";await syncData();openSrc()};
-  if($("sLogin"))$("sLogin").onclick=()=>location.reload();
+  if(needLogin)showLogin();
+  // 登出時連手機上留的那份資料一起清掉
+  if($("sOut"))$("sOut").onclick=async()=>{try{await api("logout",{})}catch(e){}try{localStorage.removeItem(DKEY)}catch(e){}location.reload()};
   if(!$("sImpGo"))return;
   const msg=(t,bad)=>{const m=$("sImpMsg");m.textContent=t;m.classList.toggle("bad",!!bad);m.hidden=false};
   let pending=null;

@@ -9,8 +9,9 @@
   "d1_databases": [{ "binding": "DB", "database_name": "trips-book" }],
   "observability": { "enabled": true },
   "vars": {
-    // 開啟 Cloudflare Access 之後，如果 /api/me 回 401，把後台顯示的兩個值填進來（都不是機密）
-    "TEAM_DOMAIN": "",
-    "POLICY_AUD": ""
+    // Google 登入用的用戶端 ID（不是機密）
+    "GOOGLE_CLIENT_ID": "",
+    // 允許登入的 email 的 SHA-256，多個用逗號分開；空的就誰都進不來
+    "ALLOWED_EMAIL_HASHES": ""
   }
 }
