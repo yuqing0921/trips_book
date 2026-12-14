@@ -254,6 +254,9 @@ body.dark .banner{background:#3D3520;border-left-color:#C9A53A;color:#F2E4B0}
 .ordlist li span{flex:1;min-width:0;overflow-wrap:anywhere}
 .ordlist button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);flex:none}
 .ordlist button:disabled{opacity:.3}
+html.dark{background:#1C1915}
+html.t-snow{background:#0E1424}
+body{min-height:100vh;min-height:100dvh}
 /* ===== 主題：雪夜（深藍夜空、插畫封面、卡片式行程）===== */
 .cv-art,.cv-count{display:none}
 body.t-snow{--ink:#EEF1FA;--muted:#A9B2CF;--bg:#0E1424;--paper:#1B2140;--line:#2C3559;--red:#E2574B;--blue:#9DB4FF;color-scheme:dark;font-family:"Noto Sans TC",system-ui,sans-serif}
@@ -272,10 +275,10 @@ body.t-snow .a-cover::after{top:-260px;opacity:.9;
 body.t-snow .cv-art .train{animation:train 16s linear infinite}
 @keyframes train{from{transform:translateX(-160px)}to{transform:translateX(320px)}}
 @media (prefers-reduced-motion:reduce){body.t-snow .a-cover::before,body.t-snow .a-cover::after,body.t-snow .cv-art .train{animation:none}}
-body.t-snow .a-cover{margin:0 -16px;border:none;border-radius:0;box-shadow:none;padding:calc(22px + env(safe-area-inset-top,0px)) 24px 0;overflow:hidden;
+body.t-snow .a-cover{margin:0 -16px;border:none;border-radius:0;box-shadow:none;padding:22px 24px 0;overflow:hidden;
   background-color:#1F2A4D;background-image:radial-gradient(circle,#fff 0 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.75) 0 1px,transparent 1.4px),radial-gradient(circle,rgba(255,255,255,.55) 0 1.6px,transparent 2px);
   background-size:170px 150px,110px 190px,260px 230px;background-position:20px 30px,70px 90px,150px 10px}
-body.t-snow{padding-top:0}
+body.t-snow::before{background:#1F2A4D}
 body.t-snow .a-stamp{position:static;display:inline-flex;width:auto;height:auto;padding:4px 14px;border:none;border-radius:999px;background:var(--red);color:#fff;font:800 13px/1.5 "Noto Sans TC",sans-serif;transform:none;opacity:1;letter-spacing:.04em;margin-bottom:10px}
 body.t-snow .a-cover h1{font-size:38px;letter-spacing:.02em;line-height:1.2;color:#fff}
 body.t-snow .a-cover p{padding-right:0;font-size:15px;color:#C9D1EC;margin-top:6px}
@@ -586,6 +589,8 @@ const SNOW_ART=`<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMax slice" a
 <path d="M0 92.5H400" stroke="#232C55" stroke-width="1.2"/>
 <g class="train"><rect x="100" y="80" width="42" height="11" rx="3" fill="#D0463A"/><rect x="104" y="83" width="7" height="4" fill="#FBE7A1"/><rect x="115" y="83" width="7" height="4" fill="#FBE7A1"/><rect x="126" y="83" width="7" height="4" fill="#FBE7A1"/></g></svg>`;
 const THEMES={journal:"手帳",snow:"雪夜"};
+// 手機狀態列的顏色跟著目前的主題
+function paintChrome(){const c=document.body.classList,m=document.querySelector('meta[name="theme-color"]');if(m)m.content=c.contains("t-snow")?"#1F2A4D":c.contains("dark")?"#1C1915":"#F4EEE1"}
 function countdown(){
   if(!TRIP.start_date||!TRIP.end_date)return"";const t=todayISO(),d=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/86400e3);
   if(t<TRIP.start_date)return `<b>${d(t,TRIP.start_date)}</b>天後出發`;
@@ -599,8 +604,7 @@ try{TRIPS=JSON.parse(localStorage.getItem(LKEY)||"[]")||[]}catch(e){}
 function drawCover(){
   const home=view==="home";
   document.title=home?"旅遊手帳":(TRIP.name||"旅遊手帳");$("cvTitle").textContent=home?"旅遊手帳":(TRIP.name||"");$("cvSub").textContent=home?"每一趟旅行一本":(TRIP.subtitle||"");
-  const snow=!home&&TRIP.theme==="snow";document.body.classList.toggle("t-snow",snow);
-  document.querySelector('meta[name="theme-color"]').content=snow?"#1F2A4D":"#F4EEE1";
+  const snow=!home&&TRIP.theme==="snow";document.body.classList.toggle("t-snow",snow);document.documentElement.classList.toggle("t-snow",snow);paintChrome();
   $("cvStamp").innerHTML=home?"":esc(TRIP.stamp||"").replace(/\n/g,snow?" · ":"<br>");$("cvStamp").hidden=home||!TRIP.stamp;
   $("cvCount").innerHTML=snow?countdown():"";$("cvArt").innerHTML=snow?SNOW_ART:"";
   $("btnHome").hidden=home;
@@ -759,7 +763,7 @@ async function findNear(){
 
 (function(){const tb=document.querySelector(".topbar");const set=()=>document.documentElement.style.setProperty("--tb",tb.offsetHeight+"px");set();if(window.ResizeObserver)new ResizeObserver(set).observe(tb);window.addEventListener("resize",set)})();
 (function(){const b=$("themeBtn");const sun='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';const moon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
-  const apply=d=>{document.body.classList.toggle("dark",d);b.innerHTML=d?sun:moon;b.setAttribute("aria-label",d?"切換淺色":"切換深色")};
+  const apply=d=>{document.body.classList.toggle("dark",d);document.documentElement.classList.toggle("dark",d);paintChrome();b.innerHTML=d?sun:moon;b.setAttribute("aria-label",d?"切換淺色":"切換深色")};
   let d=false;try{const s=localStorage.getItem("hokkaido-theme");d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches}catch(e){}
   apply(d);b.onclick=()=>{d=!d;apply(d);try{localStorage.setItem("hokkaido-theme",d?"dark":"light")}catch(e){}}})();
 
