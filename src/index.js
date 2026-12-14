@@ -38,11 +38,20 @@ async function route(request, url, env, who) {
   const m = request.method;
   if (m === "GET" && seg.length === 1 && seg[0] === "me") return json({ ok: true, email: who.email, via: who.via });
   if (m === "GET" && seg.length === 1 && seg[0] === "trips") return listTrips(env.DB);
+  if (m === "POST" && seg.length === 1 && seg[0] === "trips") return createTrip(env.DB, await readJson(request));
   if (seg[0] === "trips" && seg[1]) {
-    const trip = await env.DB.prepare(`SELECT * FROM trips WHERE slug = ?`).bind(seg[1]).first();
+    const db = env.DB;
+    const trip = await db.prepare(`SELECT * FROM trips WHERE slug = ?`).bind(seg[1]).first();
     if (!trip) return json({ ok: false, error: "trip not found" }, 404);
-    if (m === "GET" && seg.length === 2) return fullTrip(env.DB, trip);
-    if (m === "POST" && seg.length === 3 && seg[2] === "import") return importTrip(env.DB, trip, await readJson(request));
+    if (m === "GET" && seg.length === 2) return fullTrip(db, trip);
+    if (m === "PATCH" && seg.length === 2) return updateTrip(db, trip, await readJson(request));
+    if (m === "POST" && seg.length === 3 && seg[2] === "import") return importTrip(db, trip, await readJson(request));
+    if (m === "POST" && seg.length === 3 && seg[2] === "stops") return addStop(db, trip, await readJson(request));
+    if (seg.length === 4 && seg[2] === "stops" && /^\d+$/.test(seg[3])) {
+      if (m === "PATCH") return updateStop(db, trip, +seg[3], await readJson(request));
+      if (m === "DELETE") return deleteStop(db, trip, +seg[3]);
+    }
+    if (m === "PUT" && seg.length === 4 && seg[2] === "days" && ISO.test(seg[3])) return updateDay(db, trip, seg[3], await readJson(request));
   }
   return json({ ok: false, error: "not found" }, 404);
 }
@@ -65,12 +74,13 @@ async function listTrips(db) {
 }
 
 async function fullTrip(db, trip) {
-  const [days, stops, spots, expenses, prep] = await db.batch([
+  const [days, stops, spots, expenses, prep, allSpots] = await db.batch([
     db.prepare(`SELECT date, title FROM trip_days WHERE trip_id = ? ORDER BY date`).bind(trip.id),
     db.prepare(`SELECT id, date, sort, time, name, type, spot_id, stay_min, leave_time, note, next_min, next_mode, park, mapq FROM stops WHERE trip_id = ? ORDER BY date, sort`).bind(trip.id),
     db.prepare(`SELECT * FROM spots WHERE id IN (SELECT spot_id FROM stops WHERE trip_id = ? AND spot_id IS NOT NULL) ORDER BY sort, id`).bind(trip.id),
     db.prepare(`SELECT id, kind, name, amount, currency, text_a, text_b FROM expenses WHERE trip_id = ? ORDER BY kind, sort`).bind(trip.id),
     db.prepare(`SELECT id, kind, title, text, done FROM prep WHERE trip_id = ? ORDER BY sort`).bind(trip.id),
+    db.prepare(`SELECT id, zh, region FROM spots ORDER BY sort, id`), // 編輯站點時的景點選單
   ]);
   return json({
     ok: true,
@@ -84,7 +94,110 @@ async function fullTrip(db, trip) {
     })),
     expenses: expenses.results,
     prep: prep.results.map((p) => ({ ...p, done: !!p.done })),
+    all_spots: allSpots.results,
   });
+}
+
+// ---- 旅程 ----
+const ISO = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+const bad = (msg) => json({ ok: false, error: msg }, 400);
+
+function tripFields(b) {
+  const name = str(b && b.name, 100).trim();
+  const start = str(b && b.start_date, 10), end = str(b && b.end_date, 10);
+  if (!name) return { error: "name required" };
+  if (!ISO.test(start) || !ISO.test(end) || isNaN(Date.parse(start)) || isNaN(Date.parse(end))) return { error: "bad date" };
+  if (end < start) return { error: "end before start" };
+  if ((Date.parse(end) - Date.parse(start)) / 86400e3 > 366) return { error: "trip too long" };
+  return { name, start, end, subtitle: str(b.subtitle, 200).trim(), stamp: str(b.stamp, 60).trim(), year: +start.slice(0, 4) };
+}
+
+async function createTrip(db, body) {
+  const f = tripFields(body);
+  if (f.error) return bad(f.error);
+  const rand = [...crypto.getRandomValues(new Uint8Array(3))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const slug = `t${f.start.replace(/-/g, "")}-${rand}`;
+  await db.prepare(`INSERT INTO trips (slug, name, start_date, end_date, subtitle, stamp, year) VALUES (?,?,?,?,?,?,?)`)
+    .bind(slug, f.name, f.start, f.end, f.subtitle, f.stamp, f.year).run();
+  return json({ ok: true, slug });
+}
+
+async function updateTrip(db, trip, body) {
+  const f = tripFields(body);
+  if (f.error) return bad(f.error);
+  await db.prepare(`UPDATE trips SET name = ?, start_date = ?, end_date = ?, subtitle = ?, stamp = ?, year = ? WHERE id = ?`)
+    .bind(f.name, f.start, f.end, f.subtitle, f.stamp, f.year, trip.id).run();
+  return json({ ok: true });
+}
+
+// ---- 站點 ----
+const MODES = ["car", "walk", "ship", "plane", "transit"];
+async function stopFields(db, b) {
+  const date = str(b && b.date, 10), name = str(b && b.name, 200).trim();
+  if (!ISO.test(date) || isNaN(Date.parse(date))) return { error: "bad date" };
+  if (!name) return { error: "name required" };
+  const spot = str(b.spot_id, 60).trim();
+  if (spot && !(await db.prepare(`SELECT id FROM spots WHERE id = ?`).bind(spot).first())) return { error: "unknown spot" };
+  const nextMin = posInt(b.next_min);
+  return {
+    date, name, time: hhmm(b.time), type: TYPES.includes(b.type) ? b.type : "景點", spot_id: spot || null,
+    stay_min: posInt(b.stay_min), leave_time: hhmm(b.leave_time), note: str(b.note),
+    next_min: nextMin, next_mode: nextMin ? (MODES.includes(b.next_mode) ? b.next_mode : "car") : "",
+    park: b.park === "show" || b.park === "hide" ? b.park : "", mapq: str(b.mapq, 200).trim(),
+  };
+}
+const nextSort = (db, trip, date) =>
+  db.prepare(`SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM stops WHERE trip_id = ? AND date = ?`).bind(trip.id, date).first("n");
+
+async function addStop(db, trip, body) {
+  const f = await stopFields(db, body);
+  if (f.error) return bad(f.error);
+  const sort = await nextSort(db, trip, f.date);
+  const [r] = await db.batch([
+    db.prepare(`INSERT INTO stops (trip_id, date, sort, time, name, type, spot_id, stay_min, leave_time, note, next_min, next_mode, park, mapq) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+      .bind(trip.id, f.date, sort, f.time, f.name, f.type, f.spot_id, f.stay_min, f.leave_time, f.note, f.next_min, f.next_mode, f.park, f.mapq),
+    db.prepare(`INSERT OR IGNORE INTO trip_days (trip_id, date, title) VALUES (?,?,'')`).bind(trip.id, f.date),
+  ]);
+  return json({ ok: true, id: r.meta.last_row_id });
+}
+
+async function updateStop(db, trip, id, body) {
+  const old = await db.prepare(`SELECT date, sort FROM stops WHERE id = ? AND trip_id = ?`).bind(id, trip.id).first();
+  if (!old) return json({ ok: false, error: "stop not found" }, 404);
+  const f = await stopFields(db, body);
+  if (f.error) return bad(f.error);
+  // 換了日期就排到新那一天的最後
+  const sort = f.date === old.date ? old.sort : await nextSort(db, trip, f.date);
+  await db.batch([
+    db.prepare(`UPDATE stops SET date = ?, sort = ?, time = ?, name = ?, type = ?, spot_id = ?, stay_min = ?, leave_time = ?, note = ?, next_min = ?, next_mode = ?, park = ?, mapq = ? WHERE id = ? AND trip_id = ?`)
+      .bind(f.date, sort, f.time, f.name, f.type, f.spot_id, f.stay_min, f.leave_time, f.note, f.next_min, f.next_mode, f.park, f.mapq, id, trip.id),
+    db.prepare(`INSERT OR IGNORE INTO trip_days (trip_id, date, title) VALUES (?,?,'')`).bind(trip.id, f.date),
+  ]);
+  return json({ ok: true });
+}
+
+async function deleteStop(db, trip, id) {
+  const r = await db.prepare(`DELETE FROM stops WHERE id = ? AND trip_id = ?`).bind(id, trip.id).run();
+  if (!r.meta.changes) return json({ ok: false, error: "stop not found" }, 404);
+  return json({ ok: true });
+}
+
+// 當天的標題、站點順序（order 是這一天全部站點的 id，照新的順序排）
+async function updateDay(db, trip, date, body) {
+  const st = [];
+  if (body && typeof body.title === "string") {
+    st.push(db.prepare(`INSERT INTO trip_days (trip_id, date, title) VALUES (?,?,?) ON CONFLICT (trip_id, date) DO UPDATE SET title = excluded.title`)
+      .bind(trip.id, date, str(body.title, 100).trim()));
+  }
+  if (body && Array.isArray(body.order)) {
+    const have = (await db.prepare(`SELECT id FROM stops WHERE trip_id = ? AND date = ?`).bind(trip.id, date).all()).results.map((r) => r.id);
+    const want = body.order.map(Number);
+    if (want.length !== have.length || new Set(want).size !== want.length || !want.every((id) => have.includes(id))) return bad("order mismatch");
+    want.forEach((id, i) => st.push(db.prepare(`UPDATE stops SET sort = ? WHERE id = ? AND trip_id = ?`).bind(i + 1, id, trip.id)));
+  }
+  if (!st.length) return bad("nothing to update");
+  await db.batch(st);
+  return json({ ok: true });
 }
 
 // ---- 匯入：把試算表的資料整批換進某一趟旅程 ----

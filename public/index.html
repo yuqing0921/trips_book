@@ -224,9 +224,29 @@ input,select,textarea{font-size:16px}
 .led-url input{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0}
 .led-thumb.link{display:flex;align-items:center;justify-content:center;color:var(--muted)}.led-thumb.link svg{width:20px;height:20px}
 
+/* 首頁、編輯 */
+.a-chips button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.books{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.book{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c,var(--ink));border-radius:6px;padding:14px 12px;box-shadow:0 8px 20px -14px rgba(60,40,10,.45)}
+body.dark .book{background:#332E27}
+.book-y{font:800 22px/1 "Shippori Mincho",serif;color:var(--c,var(--ink))}
+.book-t{display:flex;flex-direction:column;line-height:1.4;min-width:0}.book-t b{font-size:18px;overflow-wrap:anywhere}.book-t small{font-size:13px;color:var(--muted)}
+.book .k{font-size:13px;color:var(--red);font-weight:700;white-space:nowrap}
+.book .now{border:2px solid var(--red);color:var(--red);border-radius:4px;padding:0 6px;font-weight:800;font-size:12px;margin-left:6px}
+.edbtn{align-self:flex-start;min-height:36px;padding:0 12px;border-radius:999px;border:1px dashed var(--muted);background:var(--paper);color:var(--ink);font-size:13px;font-weight:600;margin:2px 0 6px}
+.edbar{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.edform{font-size:16px;line-height:1.5}
+.edform textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;resize:vertical}
+.ordlist{list-style:none;margin:0;padding:0}
+.ordlist li{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ordlist li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ordlist button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);flex:none}
+.ordlist button:disabled{opacity:.3}
 </style>
 <div class="wrap">
-  <header class="a-cover"><button type="button" class="themebtn" id="themeBtn" aria-label="切換深色"></button><div class="a-stamp" id="cvStamp" hidden></div><h1 id="cvTitle">旅遊手帳</h1><p id="cvSub"></p><div class="a-chips"><button type="button" id="btnCost">花費</button><button type="button" id="btnPrep">行前準備</button><button type="button" id="btnSrc">資料來源</button></div><div class="a-tape"></div></header>
+  <header class="a-cover"><button type="button" class="themebtn" id="themeBtn" aria-label="切換深色"></button><div class="a-stamp" id="cvStamp" hidden></div><h1 id="cvTitle">旅遊手帳</h1><p id="cvSub"></p><div class="a-chips"><button type="button" id="btnHome" hidden>‹ 旅遊書</button><button type="button" id="btnCost" hidden>花費</button><button type="button" id="btnPrep" hidden>行前準備</button><button type="button" id="btnEdit" hidden>編輯</button><button type="button" id="btnTripSet" hidden>旅程設定</button><button type="button" id="btnSrc">資料來源</button></div><div class="a-tape"></div></header>
+  <div id="vHome"></div>
+  <div id="tripWrap" hidden>
   <div class="topbar">
     <div class="qwrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><label for="q" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">搜尋景點</label><input type="search" id="q" placeholder="搜尋景點，例如：摩周湖" autocomplete="off"><button type="button" class="qclear" id="qclear" aria-label="清除搜尋" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="tabs" role="group" aria-label="分頁"><button type="button" data-t="trip" aria-pressed="true">行程</button><button type="button" data-t="near" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>附近景點</button><button type="button" data-t="all" aria-pressed="false">全部景點</button></div>
@@ -235,6 +255,7 @@ input,select,textarea{font-size:16px}
   <div id="vNear" hidden></div>
   <div id="vAll" hidden></div>
   <div id="vSearch" hidden></div>
+  </div>
   <p class="note" style="text-align:center;margin-top:24px">內容為旅遊參考，開放時間與票價請以現場公告為準。</p>
 </div>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet-box"><div class="sheet-head"><h3 id="sheetTitle"></h3><button type="button" class="sheet-close" id="sheetClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheet-body" id="sheetBody"></div></div></div>
@@ -335,7 +356,7 @@ function parkQ(sp){const m=MAPQ[sp.id];const n=Array.isArray(m)?m[0][1]:(m||sp.j
 function mapIco(q,cls){return `<a class="mapico ${cls||""}" href="${mapURL(q)}" target="_blank" rel="noopener" aria-label="在 Google 地圖打開">${ICON.map}</a>`}
 function fmtShort(m){if(m>=60&&m%60===30)return `${Math.floor(m/60)}小時半`;return m>=60?`${Math.floor(m/60)}小時${m%60?m%60+"分":""}`:`${m}分`}
 function todayKey(){const n=new Date();return String(n.getMonth()+1).padStart(2,"0")+"/"+String(n.getDate()).padStart(2,"0")}
-function dayState(){const ti=DAYS.findIndex(d=>d.d===todayKey());return ti>=0?{ti,tag:"今天"}:{ti:0,tag:""}}
+function dayState(){const ti=DAYS.findIndex(d=>d.iso===todayISO());return ti>=0?{ti,tag:"今天"}:{ti:0,tag:""}}
 const OFFLINE=`<p class="note">現在連不到網路資料（沒有網路，或是在 Claude 裡打開）。</p>`;
 
 // ---- 照片 ----
@@ -458,14 +479,22 @@ function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{$("q").value="";syncClear();setTab(b.dataset.t)});
 
 // ---- 行程資料（從 /api 讀；手機留一份，沒網路時顯示上次的內容）----
-const DKEY="trips-data-v1",CKEY="trips-current";
+const DKEY="trips-data-v1",LKEY="trips-list-v1";
+let view="home",editing=false,TRIPS=[],ALLSPOTS=[];
+const STOPS={};
+try{TRIPS=JSON.parse(localStorage.getItem(LKEY)||"[]")||[]}catch(e){}
 function drawCover(){
-  document.title=TRIP.name||"旅遊手帳";$("cvTitle").textContent=TRIP.name||"旅遊手帳";$("cvSub").textContent=TRIP.subtitle||"";
-  $("cvStamp").innerHTML=esc(TRIP.stamp||"").replace(/\n/g,"<br>");$("cvStamp").hidden=!TRIP.stamp}
+  const home=view==="home";
+  document.title=home?"旅遊手帳":(TRIP.name||"旅遊手帳");$("cvTitle").textContent=home?"旅遊手帳":(TRIP.name||"");$("cvSub").textContent=home?"每一趟旅行一本":(TRIP.subtitle||"");
+  $("cvStamp").innerHTML=home?"":esc(TRIP.stamp||"").replace(/\n/g,"<br>");$("cvStamp").hidden=home||!TRIP.stamp;
+  $("btnHome").hidden=home;
+  ["btnCost","btnPrep","btnEdit"].forEach(id=>{$(id).hidden=home});
+  $("btnTripSet").hidden=home||!editing;$("btnEdit").textContent=editing?"完成編輯":"編輯";$("btnEdit").classList.toggle("on",editing)}
 function applyData(D){
   if(!D||!D.trip||!Array.isArray(D.stops))return false;
   Object.assign(TRIP,D.trip);if(!Array.isArray(TRIP.budget_cols))TRIP.budget_cols=["",""];
-  SPOTS.length=0;PREF_ORDER.length=0;[BUY,EXTRA,BADGE,FUN,MAPQ,GEO,WIKI,PREFC,META].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
+  ALLSPOTS=D.all_spots||[];
+  SPOTS.length=0;PREF_ORDER.length=0;[BUY,EXTRA,BADGE,FUN,MAPQ,GEO,WIKI,PREFC,META,STOPS].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));
   (D.spots||[]).forEach(s=>{
     SPOTS.push({id:s.id,zh:s.zh,ja:s.ja||"",pref:s.region||"",short:s.short||"",summary:s.summary||"",history:s.history||"",story:s.story||"",legend:!!s.legend,tips:s.tips||[]});
     if(s.buy&&s.buy.length)BUY[s.id]=s.buy;if(s.extra&&s.extra.t)EXTRA[s.id]=s.extra;if(s.badges&&s.badges.length)BADGE[s.id]=s.badges;if(s.fun&&s.fun.length)FUN[s.id]=s.fun;
@@ -481,7 +510,7 @@ function applyData(D){
     let day=days.find(x=>x.iso===r.date);
     if(!day){day={d:r.date.slice(5,7)+"/"+r.date.slice(8,10),iso:r.date,w:"日一二三四五六"[new Date(+r.date.slice(0,4),+r.date.slice(5,7)-1,+r.date.slice(8,10)).getDay()],area:titles[r.date]||"",s:[],m:[]};days.push(day)}
     const spot=r.spot_id&&SPOTS.some(s=>s.id===r.spot_id)?r.spot_id:undefined;
-    day.s.push([r.time||"",r.name,KIND[r.type]?r.type:"景點",spot,r.mapq||undefined]);
+    day.s.push([r.time||"",r.name,KIND[r.type]?r.type:"景點",spot,r.mapq||undefined,r.id]);STOPS[r.id]=r;
     const m={};if(r.stay_min>0)m.stay=r.stay_min;if(r.leave_time)m.leave=r.leave_time;if(String(r.note||"").trim())m.note=String(r.note);
     if(r.next_min>0)m.next={m:r.next_min,k:r.next_mode||"car"};
     if(r.park==="show")m.park=true;if(r.park==="hide")m.nopark=true;day.m.push(m)}
@@ -499,7 +528,6 @@ function applyData(D){
   PREP.length=0;pr.filter(x=>x.kind!=="已訂"&&x.kind!=="期限").forEach(x=>PREP.push(String(x.text)));
   drawCover();return true}
 let haveData=false,lastRaw="";
-try{lastRaw=localStorage.getItem(DKEY)||"";if(lastRaw)haveData=applyData(JSON.parse(lastRaw))}catch(e){}
 
 // ---- 行程 ----
 let selDay=null;
@@ -510,7 +538,12 @@ function spotCard(sp,extra){
     </button>`;
 }
 function renderTrip(){
-  if(!DAYS.length){$("vTrip").innerHTML=`<section class="a-day"><p class="note">${esc(bootMsg)}</p>${needLogin?`<div class="gbtn" style="margin-top:14px"></div>`:""}</section>`;if(needLogin)showLogin();return}
+  if(!DAYS.length){
+    $("vTrip").innerHTML=haveData?`<section class="a-day"><p class="note">這本旅遊書還沒有行程。</p><div class="led-tools" style="margin:12px 0"><button type="button" class="btn" id="firstStop">＋ 新增第一站</button></div><p class="note">如果行程在舊的試算表裡，也可以點封面的「資料來源」整批匯入。</p></section>`
+      :`<section class="a-day"><p class="note">${esc(bootMsg)}</p>${needLogin?`<div class="gbtn" style="margin-top:14px"></div>`:""}</section>`;
+    if($("firstStop"))$("firstStop").onclick=()=>openStopForm(null,TRIP.start_date);
+    if(needLogin)showLogin();return}
+  const ed=x=>editing?`<button type="button" class="edbtn" data-ed="${x[5]}">✎ 編輯這一站</button>`:"";
   const {ti,tag}=dayState();
   $("vTrip").innerHTML=`<nav class="a-days" aria-label="日期">${DAYS.map((d,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===ti}"><b>${d.d.slice(3)}</b><small>${WEEK[d.w]}</small></button>`).join("")}</nav><main id="aPage"></main>`;
   const draw=i=>{
@@ -529,10 +562,12 @@ function renderTrip(){
         const prevSp=j>0&&d.s[j-1][3];
         const showPark=sp&&!m.nopark&&!(pm&&pm.next&&pm.next.k==="walk")&&prevSp!==sp.id;
         const parkRow=q=>`<li class="a-stop plain park"><span class="a-time"></span><span class="a-dot k-park">${ICON.park}</span><div class="a-body"><div class="a-line"><span><span class="a-name">駐車場</span><span class="a-kind">${esc(x[1])}附近</span></span>${mapIco(q)}</div></div></li>`;
-        if(!sp) return (m.park?parkRow(x[1]+" 駐車場"):"")+`<li class="a-stop plain">${timeCol}<span class="a-dot k-${KIND[x[2]]||"cam"}">${ICON[KIND[x[2]]||"cam"]}</span><div class="a-body"><div class="a-line"><span><span class="a-name">${esc(x[1])}</span><span class="a-kind">${x[2]}</span></span>${mapIco(stopMapQ(x))}</div>${noteHTML}</div></li>`+travel;
+        if(!sp) return (m.park?parkRow(x[1]+" 駐車場"):"")+`<li class="a-stop plain">${timeCol}<span class="a-dot k-${KIND[x[2]]||"cam"}">${ICON[KIND[x[2]]||"cam"]}</span><div class="a-body"><div class="a-line"><span><span class="a-name">${esc(x[1])}</span><span class="a-kind">${x[2]}</span></span>${mapIco(stopMapQ(x))}</div>${ed(x)}${noteHTML}</div></li>`+travel;
         return (showPark?`<li class="a-stop plain park"><span class="a-time"></span><span class="a-dot k-park">${ICON.park}</span><div class="a-body"><div class="a-line"><span><span class="a-name">駐車場</span><span class="a-kind">${esc(x[1])}附近</span></span>${mapIco(parkQ(sp))}</div></div></li>`:"")+`<li class="a-stop spot">${timeCol}<span class="a-dot k-cam">${ICON.cam}</span>
-          <div class="a-body">${noteHTML}${spotCard(sp,{rot:(j%2?1:-1)*(0.6+(j%3)*0.4),name:x[1]})}${mapIco(stopMapQ(x,sp),"a-mapico")}</div></li>`+travel}).join("")}</ol>
+          <div class="a-body">${ed(x)}${noteHTML}${spotCard(sp,{rot:(j%2?1:-1)*(0.6+(j%3)*0.4),name:x[1]})}${mapIco(stopMapQ(x,sp),"a-mapico")}</div></li>`+travel}).join("")}</ol>
+      ${editing?`<div class="led-tools edbar"><button type="button" class="btn" id="edAdd">＋ 新增一站</button><button type="button" class="btn ghost" id="edOrd">調整順序</button><button type="button" class="btn ghost" id="edTtl">改當天標題</button></div><p class="note" style="margin-top:8px">要排在別天，新增時把日期選成那一天就可以。</p>`:""}
     </section>`;
+    if(editing){$("aPage").querySelectorAll(".edbtn").forEach(b=>b.onclick=()=>openStopForm(+b.dataset.ed));$("edAdd").onclick=()=>openStopForm(null,d.iso);$("edOrd").onclick=()=>openOrder(i);$("edTtl").onclick=()=>openDayTitle(i)}
     hydratePhotos($("aPage"));loadWeather(i);
     $("aPage").querySelectorAll(".a-card").forEach(b=>b.onclick=()=>openStory(SPOTS.find(s=>s.id===b.dataset.id)));
     $("aPage").querySelectorAll(".a-note").forEach(b=>{b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();b.click()}};b.onclick=e=>{if(e.target.closest("a"))return;openSheet(b.dataset.stop,`<div class="story notesheet"><h4>筆記</h4><p>${linkify(b.dataset.note)}</p></div>`)}});
@@ -625,33 +660,135 @@ async function showLogin(){
   if(!document.querySelector(".gbtn"))return;
   try{await loadGis();document.querySelectorAll(".gbtn").forEach(el=>{el.innerHTML="";google.accounts.id.renderButton(el,{theme:"outline",size:"large",shape:"pill",text:"signin_with",locale:"zh-TW"})})}
   catch(e){document.querySelectorAll(".gbtn").forEach(el=>{el.innerHTML=`<p class="note">${e.noid?"登入還沒設定好。":"登入按鈕載入失敗，確認網路後重新整理頁面。"}</p>`})}}
-async function api(path,body){
-  // 登入過期時 Cloudflare Access 會把請求轉去登入頁；redirect:"manual" 讓這裡看得出來
-  const r=await fetchT("/api/"+path,Object.assign({redirect:"manual"},body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{}),30000);
+async function api(path,body,method){
+  // 登入過期時伺服器回 401
+  const opt={redirect:"manual",method:method||(body?"POST":"GET")};
+  if(body){opt.headers={"Content-Type":"application/json"};opt.body=JSON.stringify(body)}
+  const r=await fetchT("/api/"+path,opt,30000);
   if(r.type==="opaqueredirect"||r.status===401){const e=new Error("login");e.login=true;throw e}
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok||!j||!j.ok){const e=new Error((j&&j.error)||"http");e.api=true;throw e}
   return j}
+let syncAgain=false,wantDay="";
 async function syncData(){
-  if(syncing)return;syncing=true;syncErr=false;needLogin=false;syncMsg="同步中…";
+  if(syncing){syncAgain=true;return}
+  syncing=true;syncErr=false;needLogin=false;syncMsg="同步中…";
+  const v=view,slug=TRIP.slug;
   try{
-    let slug="";try{slug=localStorage.getItem(CKEY)||""}catch(e){}
-    const list=(await api("trips")).trips||[];
-    if(!list.length){const e=new Error("empty");e.empty=true;throw e}
-    if(!list.some(t=>t.slug===slug))slug=list[0].slug;
-    const D=await api("trips/"+encodeURIComponent(slug));delete D.ok;
-    const raw=JSON.stringify(D);
-    if(raw!==lastRaw||!haveData){
-      if(!applyData(D))throw new Error("bad");
-      haveData=true;lastRaw=raw;try{localStorage.setItem(DKEY,raw);localStorage.setItem(CKEY,slug)}catch(e){}
-      bootMsg=DAYS.length?"":"這趟旅程還沒有行程。點封面的「資料來源」可以匯入試算表資料。";
-      allDrawn=false;renderTrip();if(tab==="all")renderAll()}
+    TRIPS=(await api("trips")).trips||[];try{localStorage.setItem(LKEY,JSON.stringify(TRIPS))}catch(e){}
+    if(view==="home")renderHome();
+    if(v==="trip"&&slug){
+      const D=await api("trips/"+encodeURIComponent(slug));delete D.ok;
+      if(view==="trip"&&TRIP.slug===slug){   // 等資料回來的這段時間，使用者可能已經切到別頁
+        const raw=JSON.stringify(D);
+        if(raw!==lastRaw||!haveData){
+          if(!applyData(D))throw new Error("bad");
+          haveData=true;lastRaw=raw;try{localStorage.setItem(DKEY+":"+slug,raw)}catch(e){}
+          if(wantDay){const k=DAYS.findIndex(d=>d.iso===wantDay);if(k>=0)selDay=k}
+          allDrawn=false;renderTrip();if(tab==="all")renderAll()}
+        wantDay=""}}
     const n=new Date();syncMsg=`已和資料庫同步（${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}）。`}
-  catch(e){syncErr=true;needLogin=!!e.login;const keep=haveData?"，先顯示上次存在手機的內容。":"。";
-    syncMsg=e.login?(LOGIN_NOTE||"請用 Google 帳號登入")+keep:e.empty?"資料庫裡還沒有旅程。":navigator.onLine===false?"現在沒有網路"+keep:"連不到資料庫"+keep;
-    if(!DAYS.length){bootMsg=syncMsg;renderTrip()}}
-  finally{syncing=false;updSrcBtn()}
+  catch(e){syncErr=true;needLogin=!!e.login;const have=view==="home"?TRIPS.length>0:haveData,keep=have?"，先顯示上次存在手機的內容。":"。";
+    syncMsg=e.login?(LOGIN_NOTE||"請用 Google 帳號登入")+keep:navigator.onLine===false?"現在沒有網路"+keep:"連不到資料庫"+keep;
+    bootMsg=syncMsg;if(view==="home")renderHome();else if(!haveData)renderTrip()}
+  finally{syncing=false;updSrcBtn();if(syncAgain){syncAgain=false;syncData()}}
 }
+
+// ---- 首頁：旅遊書清單（出發日新的在前）----
+function todayISO(){const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")}
+function fmtRange(t){const a=t.start_date,b=t.end_date;return `${a.slice(0,4)}/${a.slice(5,7)}/${a.slice(8)} – ${b.slice(0,4)!==a.slice(0,4)?b.slice(0,4)+"/":""}${b.slice(5,7)}/${b.slice(8)}`}
+function renderHome(){
+  const today=todayISO();
+  const list=TRIPS.slice().sort((a,b)=>b.start_date.localeCompare(a.start_date));
+  $("vHome").innerHTML=`<section class="a-day"><h2 class="grp-h">我的旅遊書<small>${list.length?list.length+" 本":""}</small></h2>
+    ${needLogin?`<p class="note">${esc(syncMsg)}</p><div class="gbtn" style="margin:12px 0 16px"></div>`:""}
+    ${list.length?`<ul class="books">${list.map((t,i)=>`<li><button type="button" class="book" data-slug="${esc(t.slug)}" style="--c:${PALETTE[i%PALETTE.length]}"><span class="book-y">${t.start_date.slice(0,4)}</span><span class="book-t"><b>${esc(t.name)}${today>=t.start_date&&today<=t.end_date?`<span class="now">進行中</span>`:""}</b><small>${fmtRange(t)}</small></span><span class="k">打開 ›</span></button></li>`).join("")}</ul>`
+      :needLogin?"":`<p class="note">${syncing?"載入中…":syncErr?esc(syncMsg):"還沒有旅遊書，先新增一本。"}</p>`}
+    ${needLogin?"":`<div class="led-tools edbar"><button type="button" class="btn" id="hNew">＋ 新增旅遊書</button></div>`}</section>`;
+  $("vHome").querySelectorAll(".book").forEach(b=>b.onclick=()=>{location.hash="#/t/"+encodeURIComponent(b.dataset.slug)});
+  if($("hNew"))$("hNew").onclick=()=>openTripForm(null);
+  if(needLogin)showLogin();
+}
+function showHome(){
+  view="home";editing=false;closeSheet();TRIP.slug="";haveData=false;lastRaw="";
+  $("tripWrap").hidden=true;$("vHome").hidden=false;drawCover();renderHome();window.scrollTo(0,0);syncData()}
+function openTrip(slug){
+  view="trip";editing=false;closeSheet();selDay=null;allDrawn=false;haveData=false;lastRaw="";
+  DAYS.length=0;SPOTS.length=0;[PAID,BUDGET,BOOKED,DEADLINES,PREP].forEach(a=>{a.length=0});
+  Object.assign(TRIP,{slug,name:"",subtitle:"",stamp:""},TRIPS.find(t=>t.slug===slug)||{});
+  try{lastRaw=localStorage.getItem(DKEY+":"+slug)||"";if(lastRaw)haveData=applyData(JSON.parse(lastRaw))}catch(e){lastRaw=""}
+  bootMsg="載入行程中…";$("vHome").hidden=true;$("tripWrap").hidden=false;$("q").value="";syncClear();
+  drawCover();renderTrip();setTab("trip");syncData()}
+function route(){const m=/^#\/t\/(.+)$/.exec(location.hash);if(m)openTrip(decodeURIComponent(m[1]));else showHome()}
+window.addEventListener("hashchange",route);
+$("btnHome").onclick=()=>{location.hash="#/"};
+
+// ---- 編輯 ----
+$("btnEdit").onclick=()=>{editing=!editing;drawCover();renderTrip()};
+$("btnTripSet").onclick=()=>openTripForm(TRIP);
+const fval=(f,n)=>String(f.elements[n].value||"").trim();
+function formErr(e){return e&&e.login?"需要重新登入後再存。":navigator.onLine===false?"現在沒有網路，沒有存進去。":"儲存失敗，請再試一次。"}
+function wireForm(form,save,del){
+  const msg=form.querySelector(".led-err"),go=form.querySelector("[data-go]"),rm=form.querySelector("[data-rm]");
+  form.onsubmit=async ev=>{ev.preventDefault();go.disabled=true;const t=go.textContent;go.textContent="儲存中…";msg.hidden=true;
+    try{await save()}catch(e){go.disabled=false;go.textContent=t;msg.textContent=e.user||formErr(e);msg.hidden=false}};
+  if(rm){let armed=false;rm.onclick=async()=>{if(!armed){armed=true;rm.textContent="確定刪除";rm.classList.add("warn");return}
+    rm.disabled=true;try{await del()}catch(e){rm.disabled=false;msg.textContent=formErr(e);msg.hidden=false}}}}
+function tripDates(){const out=[];
+  if(TRIP.start_date&&TRIP.end_date){const e=Date.parse(TRIP.end_date+"T00:00:00Z");for(let d=Date.parse(TRIP.start_date+"T00:00:00Z");d<=e&&out.length<400;d+=86400e3)out.push(new Date(d).toISOString().slice(0,10))}
+  DAYS.forEach(x=>{if(!out.includes(x.iso))out.push(x.iso)});return out.sort()}
+const dayLabel=iso=>`${iso.slice(5,7)}/${iso.slice(8)}（${"日一二三四五六"[new Date(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8)).getDay()]}）`;
+const opt=(v,label,cur)=>`<option value="${esc(v)}"${String(v)===String(cur??"")?" selected":""}>${esc(label)}</option>`;
+function openStopForm(id,date){
+  const s=id?STOPS[id]:{date:date||(DAYS[selDay]&&DAYS[selDay].iso)||TRIP.start_date,type:"景點"};if(!s)return;
+  const regions=[...new Set(ALLSPOTS.map(x=>x.region||""))];
+  openSheet(id?"編輯站點":"新增一站",`<form class="story edform" id="fStop"><div class="led-form">
+    <label>日期<select name="date">${tripDates().map(d=>opt(d,dayLabel(d),s.date)).join("")}</select></label>
+    <label>時間<input type="time" name="time" value="${esc(s.time||"")}"></label>
+    <label class="full">站名<input type="text" name="name" required maxlength="200" value="${esc(s.name||"")}" autocomplete="off"></label>
+    <label>類型<select name="type">${Object.keys(KIND).map(k=>opt(k,k,s.type)).join("")}</select></label>
+    <label>景點故事<select name="spot_id">${opt("","（沒有）",s.spot_id)}${regions.map(r=>`<optgroup label="${esc(r||"其他")}">${ALLSPOTS.filter(x=>(x.region||"")===r).map(x=>opt(x.id,x.zh,s.spot_id)).join("")}</optgroup>`).join("")}</select></label>
+    <label>停留（分鐘）<input type="number" name="stay_min" min="0" max="1440" inputmode="numeric" value="${s.stay_min||""}"></label>
+    <label>離開時間<input type="time" name="leave_time" value="${esc(s.leave_time||"")}"></label>
+    <label class="full">筆記<textarea name="note" rows="6">${esc(s.note||"")}</textarea></label>
+    <label>到下一站（分鐘）<input type="number" name="next_min" min="0" max="3000" inputmode="numeric" value="${s.next_min||""}"></label>
+    <label>交通方式<select name="next_mode">${Object.keys(TRAVEL_K).map(k=>opt(k,TRAVEL_K[k],s.next_mode||"car")).join("")}</select></label>
+    <label>前面加一列駐車場<select name="park">${opt("","照預設",s.park)}${opt("show","顯示",s.park)}${opt("hide","不顯示",s.park)}</select></label>
+    <label>地圖關鍵字<input type="text" name="mapq" maxlength="200" placeholder="留空就用站名" value="${esc(s.mapq||"")}" autocomplete="off"></label>
+    </div><p class="led-err" role="alert" hidden></p>
+    <div class="led-tools"><button type="submit" class="btn" data-go>儲存</button>${id?`<button type="button" class="btn ghost" data-rm>刪除這一站</button>`:""}</div></form>`);
+  const f=$("fStop"),base="trips/"+encodeURIComponent(TRIP.slug)+"/stops";
+  wireForm(f,async()=>{const b={};["date","time","name","type","spot_id","stay_min","leave_time","next_min","next_mode","park","mapq"].forEach(k=>{b[k]=fval(f,k)});b.note=f.elements.note.value;
+    await api(id?base+"/"+id:base,b,id?"PATCH":"POST");wantDay=b.date;closeSheet();await syncData()},
+    async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()});
+}
+function openOrder(i){
+  const d=DAYS[i];if(!d)return;let ids=d.s.map(x=>x[5]);
+  const draw=()=>{$("ordList").innerHTML=ids.map((id,k)=>`<li><span>${esc(STOPS[id].time?STOPS[id].time+"　":"")}${esc(STOPS[id].name)}</span><button type="button" data-k="${k}" data-d="-1" aria-label="往上"${k===0?" disabled":""}>▲</button><button type="button" data-k="${k}" data-d="1" aria-label="往下"${k===ids.length-1?" disabled":""}>▼</button></li>`).join("");
+    $("ordList").querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+(+b.dataset.d);[ids[k],ids[j]]=[ids[j],ids[k]];draw()})};
+  openSheet("調整順序",`<form class="story edform" id="fOrd"><p class="note">${dayLabel(d.iso)}　按箭頭上下移動，排好再按儲存。</p><ol class="ordlist" id="ordList"></ol><p class="led-err" role="alert" hidden></p><div class="led-tools"><button type="submit" class="btn" data-go>儲存順序</button></div></form>`);
+  draw();wireForm($("fOrd"),async()=>{await api("trips/"+encodeURIComponent(TRIP.slug)+"/days/"+d.iso,{order:ids},"PUT");wantDay=d.iso;closeSheet();await syncData()});
+}
+function openDayTitle(i){
+  const d=DAYS[i];if(!d)return;
+  openSheet("當天標題",`<form class="story edform" id="fDay"><div class="led-form"><label class="full">${dayLabel(d.iso)} 的標題<input type="text" name="title" maxlength="100" value="${esc(d.area||"")}" placeholder="例如：流冰・網走" autocomplete="off"></label></div><p class="led-err" role="alert" hidden></p><div class="led-tools"><button type="submit" class="btn" data-go>儲存</button></div></form>`);
+  const f=$("fDay");wireForm(f,async()=>{await api("trips/"+encodeURIComponent(TRIP.slug)+"/days/"+d.iso,{title:fval(f,"title")},"PUT");wantDay=d.iso;closeSheet();await syncData()});
+}
+function openTripForm(t){
+  const isNew=!t;t=t||{name:"",start_date:"",end_date:"",subtitle:"",stamp:""};
+  openSheet(isNew?"新增旅遊書":"旅程設定",`<form class="story edform" id="fTrip"><div class="led-form">
+    <label class="full">名稱<input type="text" name="name" required maxlength="100" placeholder="例如：2027 雪北海道" value="${esc(t.name)}" autocomplete="off"></label>
+    <label>出發日<input type="date" name="start_date" required value="${esc(t.start_date)}"></label>
+    <label>回程日<input type="date" name="end_date" required value="${esc(t.end_date)}"></label>
+    <label class="full">封面副標<input type="text" name="subtitle" maxlength="200" placeholder="例如：03/06 – 03/15 · 道東 札幌 小樽" value="${esc(t.subtitle||"")}" autocomplete="off"></label>
+    <label class="full">印章文字（可以兩行）<textarea name="stamp" rows="2" maxlength="60" placeholder="HOKKAIDO&#10;2027.03">${esc(t.stamp||"")}</textarea></label>
+    </div><p class="led-err" role="alert" hidden></p><div class="led-tools"><button type="submit" class="btn" data-go>${isNew?"建立":"儲存"}</button></div></form>`);
+  const f=$("fTrip");wireForm(f,async()=>{const b={name:fval(f,"name"),start_date:fval(f,"start_date"),end_date:fval(f,"end_date"),subtitle:fval(f,"subtitle"),stamp:fval(f,"stamp")};
+    if(b.end_date<b.start_date){const e=new Error("x");e.user="回程日不能比出發日早。";throw e}
+    if(isNew){const r=await api("trips",b);closeSheet();location.hash="#/t/"+encodeURIComponent(r.slug)}
+    else{await api("trips/"+encodeURIComponent(TRIP.slug),b,"PATCH");Object.assign(TRIP,b);closeSheet();drawCover();await syncData()}});
+}
+
 // ---- 花費、行前準備 ----
 const nt=n=>"NT$"+n.toLocaleString("en-US");
 const NEEDSHEET=`<p class="note">這趟旅程還沒有這部分的資料，或是資料還沒載入。可以點封面的「資料來源」看同步狀態。</p>`;
@@ -697,7 +834,7 @@ function openSrc(){
     catch(e){b.disabled=false;reset();msg(e.login?"需要重新登入後再匯入。":"匯入失敗，資料沒有被更動。確認網路正常後再試一次。",true)}};
 }
 $("btnSrc").onclick=()=>openSrc();
-renderTrip();setTab("trip");syncData();
+route();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncData()});
 </script>
 </body></html>

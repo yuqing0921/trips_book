@@ -8,7 +8,7 @@
 | --- | --- |
 | `public/` | 前端。`index.html` 是整個頁面，從 `/api/` 讀資料 |
 | `src/index.js` | 後端 API（Cloudflare Workers） |
-| `src/auth.js` | 登入驗證：確認請求通過了 Cloudflare Access，沒通過一律拒絕 |
+| `src/auth.js` | 登入：Google 帳號登入、email 允許名單、簽章 cookie |
 | `src/migrations.js` | 資料表結構，Worker 會自動套用，不用手動建表 |
 | `src/seed-hokkaido.js` | 北海道 16 個景點故事 |
 | `wrangler.jsonc` | Cloudflare 設定 |
@@ -16,13 +16,19 @@
 
 ## API
 
-全部都要登入。
+除了登入相關的三個，全部都要登入。
 
 | 路徑 | 作用 |
 | --- | --- |
-| `GET /api/me` | 目前登入的帳號，以及是用哪種方式驗證的 |
-| `GET /api/trips` | 旅程清單 |
-| `GET /api/trips/:slug` | 一趟旅程的全部資料：每日標題、站點、景點、花費、行前準備 |
+| `GET /api/config`、`POST /api/login`、`POST /api/logout` | 登入設定、Google 登入、登出 |
+| `GET /api/me` | 目前登入的帳號 |
+| `GET /api/trips` | 旅程清單（出發日新的在前） |
+| `POST /api/trips` | 新增旅程 |
+| `GET /api/trips/:slug` | 一趟旅程的全部資料 |
+| `PATCH /api/trips/:slug` | 改旅程名稱、日期、封面文字 |
+| `POST /api/trips/:slug/stops` | 新增一站 |
+| `PATCH`、`DELETE /api/trips/:slug/stops/:id` | 修改、刪除一站 |
+| `PUT /api/trips/:slug/days/:date` | 改當天標題、站點順序 |
 | `POST /api/trips/:slug/import` | 用試算表格式的資料整批取代這趟旅程的行程、花費、行前準備 |
 
 ## 資料表
