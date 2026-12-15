@@ -39,6 +39,8 @@ async function route(request, url, env, who) {
   if (m === "GET" && seg.length === 1 && seg[0] === "me") return json({ ok: true, email: who.email, via: who.via });
   if (m === "GET" && seg.length === 1 && seg[0] === "trips") return listTrips(env.DB);
   if (m === "POST" && seg.length === 1 && seg[0] === "trips") return createTrip(env.DB, await readJson(request));
+  if (m === "POST" && seg.length === 1 && seg[0] === "spots") return createSpot(env.DB, await readJson(request));
+  if (m === "PATCH" && seg.length === 2 && seg[0] === "spots") return updateSpot(env.DB, seg[1], await readJson(request));
   if (seg[0] === "trips" && seg[1]) {
     const db = env.DB;
     const trip = await db.prepare(`SELECT * FROM trips WHERE slug = ?`).bind(seg[1]).first();
@@ -198,6 +200,47 @@ async function updateDay(db, trip, date, body) {
   }
   if (!st.length) return bad("nothing to update");
   await db.batch(st);
+  return json({ ok: true });
+}
+
+// ---- 景點故事：不綁旅程，每本旅遊書共用 ----
+const arr = (v, n, max) => (Array.isArray(v) ? v.slice(0, n).map((x) => str(x, max).trim()).filter(Boolean) : []);
+const numIn = (v, lo, hi) => { if (v === "" || v == null) return null; const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+const SPOT_SET = ["zh", "ja", "region", "short", "summary", "history", "story", "legend", "tips", "buy", "fun", "badges", "mapq", "lat", "lon", "wiki_zh", "wiki_ja", "source_url", "verified"];
+
+function spotFields(b) {
+  const zh = str(b && b.zh, 60).trim();
+  if (!zh) return { error: "name required" };
+  const url = str(b.source_url, 500).trim();
+  if (url && !/^https?:\/\//i.test(url)) return { error: "bad url" };
+  const buy = Array.isArray(b.buy)
+    ? b.buy.slice(0, 20).map((x) => (Array.isArray(x) ? [str(x[0], 100).trim(), str(x[1], 300).trim()] : [str(x, 100).trim(), ""])).filter((x) => x[0])
+    : [];
+  return {
+    zh, ja: str(b.ja, 100).trim(), region: str(b.region, 30).trim(), short: str(b.short, 60).trim(),
+    summary: str(b.summary, 4000).trim(), history: str(b.history, 4000).trim(), story: str(b.story, 8000).trim(), legend: b.legend ? 1 : 0,
+    tips: JSON.stringify(arr(b.tips, 30, 300)), buy: JSON.stringify(buy), fun: JSON.stringify(arr(b.fun, 20, 300)), badges: JSON.stringify(arr(b.badges, 8, 40)),
+    mapq: str(b.mapq, 300).trim(), lat: numIn(b.lat, -90, 90), lon: numIn(b.lon, -180, 180),
+    wiki_zh: str(b.wiki_zh, 200).trim(), wiki_ja: str(b.wiki_ja, 200).trim(), source_url: url, verified: b.verified ? 1 : 0,
+  };
+}
+
+async function createSpot(db, body) {
+  const f = spotFields(body);
+  if (f.error) return bad(f.error);
+  const id = "s" + [...crypto.getRandomValues(new Uint8Array(4))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  const sort = await db.prepare(`SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM spots`).first("n");
+  await db.prepare(`INSERT INTO spots (id, ${SPOT_SET.join(", ")}, sort) VALUES (?, ${SPOT_SET.map(() => "?").join(", ")}, ?)`)
+    .bind(id, ...SPOT_SET.map((k) => f[k]), sort).run();
+  return json({ ok: true, id });
+}
+
+async function updateSpot(db, id, body) {
+  const f = spotFields(body);
+  if (f.error) return bad(f.error);
+  const r = await db.prepare(`UPDATE spots SET ${SPOT_SET.map((k) => k + " = ?").join(", ")}, updated_at = datetime('now') WHERE id = ?`)
+    .bind(...SPOT_SET.map((k) => f[k]), id).run();
+  if (!r.meta.changes) return json({ ok: false, error: "spot not found" }, 404);
   return json({ ok: true });
 }
 

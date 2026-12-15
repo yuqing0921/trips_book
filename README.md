@@ -29,6 +29,8 @@
 | `POST /api/trips/:slug/stops` | 新增一站 |
 | `PATCH`、`DELETE /api/trips/:slug/stops/:id` | 修改、刪除一站 |
 | `PUT /api/trips/:slug/days/:date` | 改當天標題、站點順序 |
+| `POST /api/spots` | 新增景點故事（景點不綁旅遊書，每本共用） |
+| `PATCH /api/spots/:id` | 修改景點故事 |
 | `POST /api/trips/:slug/import` | 用試算表格式的資料整批取代這趟旅程的行程、花費、行前準備 |
 
 ## 資料表
