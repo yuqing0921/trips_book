@@ -127,6 +127,8 @@ const MIGRATIONS = [
   { id: 3, run: (db) => [db.prepare(`CREATE TABLE _config (key TEXT PRIMARY KEY, value TEXT NOT NULL)`)] },
   // 每本旅遊書的主題：journal（手帳）、snow（雪夜）
   { id: 4, run: (db) => [db.prepare(`ALTER TABLE trips ADD COLUMN theme TEXT NOT NULL DEFAULT 'journal'`)] },
+  // 每一天的注意事項（建議出發時間、穿著、備案）
+  { id: 5, run: (db) => [db.prepare(`ALTER TABLE trip_days ADD COLUMN note TEXT NOT NULL DEFAULT ''`)] },
 ];
 
 let ready = null; // 每個執行環境只檢查一次

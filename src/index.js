@@ -77,7 +77,7 @@ async function listTrips(db) {
 
 async function fullTrip(db, trip) {
   const [days, stops, spots, expenses, prep, allSpots] = await db.batch([
-    db.prepare(`SELECT date, title FROM trip_days WHERE trip_id = ? ORDER BY date`).bind(trip.id),
+    db.prepare(`SELECT date, title, note FROM trip_days WHERE trip_id = ? ORDER BY date`).bind(trip.id),
     db.prepare(`SELECT id, date, sort, time, name, type, spot_id, stay_min, leave_time, note, next_min, next_mode, park, mapq FROM stops WHERE trip_id = ? ORDER BY date, sort`).bind(trip.id),
     db.prepare(`SELECT * FROM spots WHERE id IN (SELECT spot_id FROM stops WHERE trip_id = ? AND spot_id IS NOT NULL) ORDER BY sort, id`).bind(trip.id),
     db.prepare(`SELECT id, kind, name, amount, currency, text_a, text_b FROM expenses WHERE trip_id = ? ORDER BY kind, sort`).bind(trip.id),
@@ -268,13 +268,20 @@ async function importTrip(db, trip, body) {
   if (t.rows.length > 1000) return json({ ok: false, error: "too many rows" }, 400);
   const known = new Set((await db.prepare(`SELECT id FROM spots`).all()).results.map((r) => r.id));
 
+  // 行程一定整批換掉；花費、行前準備只有檔案裡有才換，沒有就保留原本的
+  const hasCost = Array.isArray(t.paid) || Array.isArray(t.budget), hasPrep = Array.isArray(t.prep);
   const st = [
     db.prepare(`DELETE FROM stops WHERE trip_id = ?`).bind(trip.id),
     db.prepare(`DELETE FROM trip_days WHERE trip_id = ?`).bind(trip.id),
-    db.prepare(`DELETE FROM expenses WHERE trip_id = ?`).bind(trip.id),
-    db.prepare(`DELETE FROM prep WHERE trip_id = ?`).bind(trip.id),
   ];
-  const count = { stops: 0, days: 0, paid: 0, budget: 0, prep: 0, skipped: 0 };
+  if (hasCost) st.push(db.prepare(`DELETE FROM expenses WHERE trip_id = ?`).bind(trip.id));
+  if (hasPrep) st.push(db.prepare(`DELETE FROM prep WHERE trip_id = ?`).bind(trip.id));
+  const dayInfo = new Map();
+  for (const x of Array.isArray(t.days) ? t.days : []) {
+    const date = isoDate(trip, x && x.date);
+    if (date) dayInfo.set(date, { title: str(x.title, 100).trim(), note: str(x.note, 4000).trim() });
+  }
+  const count = { stops: 0, days: 0, paid: 0, budget: 0, prep: 0, skipped: 0, keptCost: !hasCost, keptPrep: !hasPrep };
   const titles = new Map(), order = new Map();
   for (const r of t.rows) {
     const date = isoDate(trip, r && r.date), name = str(r && r.name, 200).trim();
@@ -292,7 +299,8 @@ async function importTrip(db, trip, body) {
     count.stops++;
   }
   for (const [date, title] of titles) {
-    st.push(db.prepare(`INSERT INTO trip_days (trip_id, date, title) VALUES (?,?,?)`).bind(trip.id, date, title));
+    const info = dayInfo.get(date) || {};
+    st.push(db.prepare(`INSERT INTO trip_days (trip_id, date, title, note) VALUES (?,?,?,?)`).bind(trip.id, date, info.title || title, info.note || ""));
     count.days++;
   }
   (Array.isArray(t.paid) ? t.paid : []).forEach((x, i) => {
