@@ -2,10 +2,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
 /* 整個 App 一套版面；每本旅遊書只換封面的底色（--sky）和插畫 */
-:root{--bg:#0E1424;--card:#1B2140;--raise:#242C52;--line:#2C3559;--ink:#EEF1FA;--muted:#A9B2CF;--blue:#9DB4FF;--sel:#2D3A6E;--red:#C8402F;--sky:#0E1424;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#0E1424;--card:#1B2140;--raise:#242C52;--line:#2C3559;--ink:#EEF1FA;--muted:#A9B2CF;--blue:#9DB4FF;--sel:#2D3A6E;--red:#C8402F;--deep:#141A30;--sky:var(--bg);color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html{background:var(--bg);overflow-x:clip;max-width:100%}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;font-size:16px;line-height:1.6;padding:0 max(20px,env(safe-area-inset-right,0px)) 48px max(20px,env(safe-area-inset-left,0px));overflow-x:clip;overscroll-behavior-x:none}
+html[data-app=cocoa]{--bg:#1C1915;--card:#2A2620;--raise:#332E27;--line:#4A4337;--sel:#5A4A2E;--blue:#F2C078;--muted:#B7AB92;--deep:#221E19}
+html[data-app=forest]{--bg:#0F1A17;--card:#182723;--raise:#20332D;--line:#2C4239;--sel:#2C5547;--blue:#8FE0BE;--muted:#A3B8AE;--deep:#13201C}
+html[data-app=graphite]{--bg:#121214;--card:#1D1D21;--raise:#26262B;--line:#34343B;--sel:#3A3A46;--blue:#B9C2FF;--muted:#A8A8B3;--deep:#17171A}
+html[data-motion=off] .cover::before,html[data-motion=off] .cover::after{display:none}
+html[data-motion=off] .cover .train{animation:none}
 body[data-theme=snow]{--sky:#1F2A4D}body[data-theme=maple]{--sky:#3A2233}body[data-theme=sea]{--sky:#12384A}body[data-theme=journal]{--sky:#2A2620}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
 [hidden]{display:none!important}
@@ -29,7 +34,7 @@ a{color:var(--blue)}
 .btn.big{width:100%;min-height:52px;margin-top:22px}
 .btn:disabled{opacity:.6}
 .chip{flex:none;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);padding:3px 10px;border-radius:999px;white-space:nowrap}
-.chip.hot{color:var(--blue);border-color:#3B4A80}
+.chip.hot{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
 .led-tools{display:flex;flex-wrap:wrap;gap:8px}
 .led-err{color:#FF9C91;font-size:14px}
 .banner{background:var(--raise);border-radius:14px;padding:10px 14px;margin-top:12px;font-size:14px}
@@ -85,7 +90,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#1F2A4D}
 .days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tb,66px));z-index:15;background:var(--bg);margin:0 -20px;padding:6px 20px 12px}
 .days::-webkit-scrollbar{display:none}
-.days button{flex:1 0 66px;height:58px;border-radius:14px;border:1px solid var(--line);background:#141A30;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:0}
+.days button{flex:1 0 66px;height:58px;border-radius:14px;border:1px solid var(--line);background:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:0}
 .days b{font-size:17px}.days small{font-size:12px;color:var(--muted)}
 .days button[aria-pressed="true"]{background:var(--sel);border-color:var(--sel);color:#fff}
 .days button[aria-pressed="true"] small{color:#C9D1EC}
@@ -126,7 +131,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .edwrap{display:flex;flex-direction:column;gap:14px;padding-top:4px}
 .edlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .edrow{display:flex;align-items:center;height:64px;border-radius:16px;background:var(--card);border:1px solid var(--line);position:relative}
-.edrow.drag{background:#27325E;border-color:var(--blue);z-index:5;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
+.edrow.drag{background:var(--sel);border-color:var(--blue);z-index:5;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}
 .edrow:not(.drag){transition:transform .12s}
 .grip{flex:none;width:44px;height:64px;display:flex;align-items:center;justify-content:center;color:var(--muted);touch-action:none;cursor:grab}
 .grip svg{width:20px;height:20px}
@@ -134,7 +139,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .edmain b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .edmain small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chev{flex:none;width:36px;display:flex;justify-content:center;color:var(--muted);pointer-events:none}.chev svg{width:18px;height:18px}
-.addrow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;width:100%;border-radius:16px;border:1.5px dashed #4A5688;background:none;color:#C9D1EC;font-size:15px;font-weight:700}
+.addrow{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;width:100%;border-radius:16px;border:1.5px dashed color-mix(in srgb,var(--muted) 55%,transparent);background:none;color:#C9D1EC;font-size:15px;font-weight:700}
 .addrow svg{width:18px;height:18px}
 .edform{display:flex;flex-direction:column;gap:16px;padding:18px 20px 28px}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -152,14 +157,33 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .thopt{position:relative;display:flex;flex-direction:column;gap:8px;padding:8px 8px 12px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-size:14px;font-weight:700;text-align:center;color:var(--ink)}
 .thopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
-.thopt:has(input:checked){background:#27325E;border-color:var(--blue)}
+.thopt:has(input:checked){background:var(--sel);border-color:var(--blue)}
 .thart{display:block;border-radius:12px;overflow:hidden;line-height:0;aspect-ratio:5/3}.thart svg{width:100%;height:100%}
 
+/* 編輯模式最上面的「基本資料」、系統設定 */
+.infocard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 8px 12px 12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.sec-h.tight{margin:18px 0 10px}
+.swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.swopt{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.swopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.swopt i{display:block;width:100%;aspect-ratio:1;border-radius:16px;border:2px solid var(--line);position:relative;overflow:hidden}
+.swopt i::after{content:"";position:absolute;left:18%;right:18%;bottom:18%;height:26%;border-radius:6px;background:var(--a)}
+.swopt input:checked+i{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:700}
+.setrow small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.switch{position:relative;flex:none;width:52px;height:32px}
+.switch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch i{display:block;width:100%;height:100%;border-radius:999px;background:var(--line);transition:background .15s}
+.switch i::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked+i{background:var(--blue)}.switch input:checked+i::after{transform:translateX(20px)}
+.switch input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+.setgrp{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.setgrp h4{font-size:13px;letter-spacing:.1em;color:var(--blue);font-weight:700}
 /* 景點、搜尋、附近 */
 .qwrap{position:relative;display:flex;align-items:center;margin-top:6px}
 .qwrap>svg{position:absolute;left:14px;width:18px;height:18px;color:var(--muted)}
 .qwrap input{flex:1;min-width:0;min-height:48px;padding:0 44px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
-.qwrap input::placeholder{color:#7C87AB}
+.qwrap input::placeholder{color:var(--muted);opacity:.7}
 .qwrap input:focus{outline:2px solid var(--blue);outline-offset:1px}
 .qclear{position:absolute;right:4px;width:40px;height:40px;border-radius:50%;border:none;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center}.qclear svg{width:18px;height:18px}
 #nearBtn{width:100%;margin:12px 0 14px}
@@ -196,7 +220,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .st-photo{height:220px;margin:-18px -20px 0}
 .story-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
 .story .ja{color:var(--muted);font-size:13px}
-.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.badges span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:#2C3A6E;color:#DCE6FF}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.badges span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--sel);color:#fff}
 .maps{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%}
 .mapbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 12px;border-radius:14px;background:var(--ink);color:#1F2A4D;text-decoration:none;font-size:15px;font-weight:700;white-space:nowrap}
 .mapbtn svg{width:16px;height:16px}
@@ -222,7 +246,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
   <div id="vHome"></div>
   <div id="tripWrap" hidden>
     <header class="cover" id="cover">
-      <div class="cv-top"><button type="button" class="circ" id="btnHome" aria-label="回書架"></button><span class="cv-sp"></span><button type="button" class="pill" id="btnEdit">編輯</button><button type="button" class="circ" id="btnTripSet" aria-label="旅遊書設定"></button></div>
+      <div class="cv-top"><button type="button" class="circ" id="btnHome" aria-label="回書架"></button><span class="cv-sp"></span><button type="button" class="pill" id="btnEdit">編輯</button></div>
       <div class="cv-tag" id="cvStamp" hidden></div>
       <h1 id="cvTitle"></h1><p id="cvSub"></p>
       <div class="cv-count" id="cvCount"></div>
@@ -331,7 +355,7 @@ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
 back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
 chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
 plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
+gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
 user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
 grip:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -495,7 +519,7 @@ sea:svgArt("0 0 160 96",`<circle cx="122" cy="22" r="11" fill="#F6D98B"/><path d
 journal:svgArt("0 0 160 96",`<rect x="18" y="16" width="124" height="64" rx="4" fill="none" stroke="#8A8068" stroke-dasharray="4 4"/><circle cx="118" cy="38" r="14" fill="none" stroke="#F08A78" stroke-width="2"/><path d="M30 34h56M30 46h40" stroke="#F0E9DA" stroke-width="4" stroke-linecap="round"/><rect x="62" y="8" width="36" height="10" fill="#B8935A"/>`)};
 const themeOf=t=>THEMES[t&&t.theme]?t.theme:"journal";
 // 手機狀態列的顏色跟著目前的畫面
-function paintChrome(){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=view==="trip"?SKY[themeOf(TRIP)]:"#0E1424"}
+function paintChrome(){const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=view==="trip"?SKY[themeOf(TRIP)]:getComputedStyle(document.documentElement).getPropertyValue("--bg").trim()||"#0E1424"}
 const dayDiff=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/86400e3);
 // 倒數：big 是封面上的大字，chip 是書架上的小標
 function countdown(t){
@@ -515,7 +539,7 @@ function drawCover(){
   $("cvTitle").textContent=TRIP.name||"";$("cvSub").textContent=TRIP.subtitle||"";
   const tag=String(TRIP.stamp||"").split(/\n+/).map(s=>s.trim()).filter(Boolean).join("・");$("cvStamp").textContent=tag;$("cvStamp").hidden=!tag;
   $("cvCount").innerHTML=countdown(TRIP).big;$("cvArt").innerHTML=ART[th];
-  $("btnHome").innerHTML=ICON.back;$("btnTripSet").innerHTML=ICON.gear;$("nearBtn").innerHTML=ICON.pin+"找附近的景點";
+  $("btnHome").innerHTML=ICON.back;$("nearBtn").innerHTML=ICON.pin+"找附近的景點";
   $("cover").hidden=editing;$("editBar").hidden=!editing;$("ebTitle").textContent=TRIP.name||"";document.querySelector(".topbar").hidden=editing}
 function applyData(D){
   if(!D||!D.trip||!Array.isArray(D.stops))return false;
@@ -563,9 +587,12 @@ function renderTrip(){
     $("vTrip").innerHTML=haveData?`<section class="card"><p class="note">這本旅遊書還沒有行程。</p><div class="led-tools" style="margin-top:12px"><button type="button" class="btn" id="firstStop">${ICON.plus}新增第一站</button></div></section>`
       :`<section class="card"><p class="note">${esc(bootMsg)}</p>${needLogin?`<div class="gbtn" style="margin-top:14px"></div>`:""}</section>`;
     if($("firstStop"))$("firstStop").onclick=()=>openStopForm(null,TRIP.start_date);
+    if(editing&&haveData){const th=themeOf(TRIP);$("vTrip").insertAdjacentHTML("afterbegin",`<h2 class="sec-h tight">基本資料</h2><button type="button" class="infocard" id="edInfo" style="margin-bottom:14px"><span class="book-art" style="background:${SKY[th]}">${THUMB[th]}</span><span class="book-t"><b>${esc(TRIP.name)}</b><small>${fmtRange(TRIP)}・${THEMES[th]}</small><small>名稱、日期、副標、封面標籤、主題</small></span><span class="chev">${ICON.chev}</span></button>`);$("edInfo").onclick=()=>openTripForm(TRIP)}
     if(needLogin)showLogin();return}
   const {ti,tag}=dayState();
   $("vTrip").innerHTML=`<nav class="days" aria-label="日期">${DAYS.map((d,i)=>`<button type="button" data-i="${i}"><b>${+d.d.slice(0,2)}/${+d.d.slice(3)}</b><small>週${d.w}</small></button>`).join("")}</nav><main id="aPage"></main>`;
+  // 編輯時最上面是這本旅遊書的基本資料，下面才是每天的行程
+  if(editing){const th=themeOf(TRIP);$("vTrip").insertAdjacentHTML("afterbegin",`<h2 class="sec-h tight">基本資料</h2><button type="button" class="infocard" id="edInfo"><span class="book-art" style="background:${SKY[th]}">${THUMB[th]}</span><span class="book-t"><b>${esc(TRIP.name)}</b><small>${fmtRange(TRIP)}・${THEMES[th]}</small><small>名稱、日期、副標、封面標籤、主題</small></span><span class="chev">${ICON.chev}</span></button><h2 class="sec-h tight">行程</h2>`);$("edInfo").onclick=()=>openTripForm(TRIP)}
   const nav=[...$("vTrip").querySelectorAll(".days button")];
   const draw=i=>{selDay=i;nav.forEach((x,k)=>x.setAttribute("aria-pressed",k===i));if(editing)drawEdit(i);else drawDay(i,i===ti?tag:"")};
   nav.forEach(b=>b.onclick=()=>{draw(+b.dataset.i);b.scrollIntoView({inline:"center",block:"nearest"})});
@@ -751,18 +778,36 @@ function renderHome(){
   const next=list.filter(t=>t.end_date>=now).sort((a,b)=>a.start_date.localeCompare(b.start_date))[0];
   const hero=t=>{const c=countdown(t),th=themeOf(t);return `<button type="button" class="hero" data-slug="${esc(t.slug)}" style="--sky:${SKY[th]}"><span class="hero-in"><span class="cv-tag">${c.state==="now"?"旅行中":"下一趟"}</span><b>${esc(t.name)}</b><small>${fmtRange(t)}・${dayDiff(t.start_date,t.end_date)+1} 天</small><span class="cv-count">${c.big}</span></span><span class="cv-art">${ART[th]}</span></button>`};
   const book=t=>{const c=countdown(t),th=themeOf(t);return `<li><button type="button" class="book" data-slug="${esc(t.slug)}"><span class="book-art" style="background:${SKY[th]}">${THUMB[th]}</span><span class="book-t"><b>${esc(t.name)}</b><small>${fmtRange(t)}・${THEMES[th]}</small></span><span class="chip${c.state==="done"?"":" hot"}">${c.chip}</span></button></li>`};
-  $("vHome").innerHTML=`<div class="home-head"><div><h1>旅遊手帳</h1><p>${list.length?list.length+" 本旅遊書":"每一趟旅行一本"}</p></div>${needLogin?"":`<button type="button" class="circ" id="hAcct" aria-label="帳號">${ICON.user}</button>`}</div>
+  $("vHome").innerHTML=`<div class="home-head"><div><h1>旅遊手帳</h1><p>${list.length?list.length+" 本旅遊書":"每一趟旅行一本"}</p></div>${needLogin?"":`<button type="button" class="circ" id="hAcct" aria-label="系統設定">${ICON.gear}</button>`}</div>
     ${needLogin?`<section class="card"><p class="note">${esc(syncMsg)}</p><div class="gbtn" style="margin-top:12px"></div></section>`:""}
     ${next?hero(next):""}
     ${list.length?`<h2 class="sec-h">所有旅遊書</h2><ul class="books">${list.map(book).join("")}</ul>`:needLogin?"":`<section class="card"><p class="note">${syncing?"載入中…":syncErr?esc(syncMsg):"還沒有旅遊書，先新增一本。"}</p></section>`}
     ${needLogin?"":`<button type="button" class="btn big" id="hNew">${ICON.plus}新增旅遊書</button>`}`;
   $("vHome").querySelectorAll("[data-slug]").forEach(b=>b.onclick=()=>{location.hash="#/t/"+encodeURIComponent(b.dataset.slug)});
   if($("hNew"))$("hNew").onclick=()=>openTripForm(null);
-  if($("hAcct"))$("hAcct").onclick=openAccount;
+  if($("hAcct"))$("hAcct").onclick=openSettings;
   if(needLogin)showLogin();
 }
-async function openAccount(){
-  const tok=openSheet("帳號",`<div class="edform"><p id="acctWho" class="note">讀取中…</p><p class="note">登出會把這支手機上留的行程資料一起清掉。</p><div class="led-tools"><button type="button" class="btn ghost" id="acctOut">登出</button></div></div>`);
+// ---- 系統設定：存在這支手機，不跟著帳號走 ----
+const SETKEY="trips-settings-v1";
+const APPS={night:["夜藍","#0E1424","#9DB4FF"],cocoa:["暖棕","#1C1915","#F2C078"],forest:["森綠","#0F1A17","#8FE0BE"],graphite:["石墨","#121214","#B9C2FF"]};
+const SET=Object.assign({app:"night",motion:true,start:"shelf"},(()=>{try{return JSON.parse(localStorage.getItem(SETKEY)||"{}")||{}}catch(e){return{}}})());
+function applySettings(){const h=document.documentElement;h.dataset.app=APPS[SET.app]?SET.app:"night";h.dataset.motion=SET.motion?"on":"off";paintChrome()}
+function saveSettings(){try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch(e){}applySettings()}
+async function openSettings(){
+  const tok=openSheet("系統設定",`<div class="edform">
+    <div class="setgrp"><h4>APP 主題</h4><div class="swatches">${Object.keys(APPS).map(k=>`<label class="swopt"><input type="radio" name="app" value="${k}"${k===SET.app?" checked":""}><i style="background:${APPS[k][1]};--a:${APPS[k][2]}"></i><span>${APPS[k][0]}</span></label>`).join("")}</div>
+      <p class="note">整個 App 的底色。每本旅遊書的封面主題在各自的「編輯」裡選。</p></div>
+    <div class="setgrp"><h4>顯示</h4>
+      <label class="setrow"><span>封面動畫<small>飄雪和小火車</small></span><span class="switch"><input type="checkbox" id="setMotion"${SET.motion?" checked":""}><i></i></span></label>
+      <label class="setrow"><span>打開 App 時直接進下一趟<small>關掉的話先到書架</small></span><span class="switch"><input type="checkbox" id="setStart"${SET.start==="next"?" checked":""}><i></i></span></label></div>
+    <div class="setgrp"><h4>帳號與資料</h4><p id="acctWho" class="note">讀取中…</p><p class="note">${esc(syncMsg||"")}</p>
+      <div class="led-tools"><button type="button" class="btn ghost" id="setSync">重新同步</button><button type="button" class="btn ghost" id="acctOut">登出</button></div>
+      <p class="note">登出會把這支手機上留的行程資料一起清掉。以上設定只存在這支手機。</p></div></div>`);
+  $("sheetBody").querySelectorAll("input[name=app]").forEach(r=>r.onchange=()=>{SET.app=r.value;saveSettings()});
+  $("setMotion").onchange=()=>{SET.motion=$("setMotion").checked;saveSettings()};
+  $("setStart").onchange=()=>{SET.start=$("setStart").checked?"next":"shelf";saveSettings()};
+  $("setSync").onclick=async()=>{$("setSync").disabled=true;await syncData();if(tok===sheetToken)openSettings()};
   $("acctOut").onclick=logout;
   try{const r=await api("me");if(tok===sheetToken&&$("acctWho"))$("acctWho").textContent="目前登入："+r.email}catch(e){if(tok===sheetToken&&$("acctWho"))$("acctWho").textContent=""}
 }
@@ -784,7 +829,6 @@ $("btnHome").onclick=()=>{location.hash="#/"};
 function setEditing(on){editing=on;if(on&&tab!=="trip")setTab("trip");drawCover();renderTrip();window.scrollTo(0,0)}
 $("btnEdit").onclick=()=>setEditing(true);
 $("btnDone").onclick=()=>setEditing(false);
-$("btnTripSet").onclick=()=>openTripForm(TRIP);
 const fval=(f,n)=>String(f.elements[n].value||"").trim();
 function formErr(e){return e&&e.login?"需要重新登入後再存。":navigator.onLine===false?"現在沒有網路，沒有存進去。":"儲存失敗，請再試一次。"}
 function wireForm(form,save,del){
@@ -845,6 +889,8 @@ const NEEDSHEET=`<p class="note">這趟旅程還沒有這部分的資料，或�
 function costHTML(){return `<div class="story">${PAID.length?`<section><h4>目前已付（每人）</h4><table class="tbl"><tbody>${PAID.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${r[2]==="¥"?"¥"+r[1].toLocaleString("en-US"):nt(r[1])}</td></tr>`).join("")}<tr class="sum"><td>合計</td><td class="num">${nt(PAID.filter(r=>r[2]!=="¥").reduce((s,r)=>s+r[1],0))}${PAID.some(r=>r[2]==="¥")?`<br>＋ ¥${PAID.filter(r=>r[2]==="¥").reduce((s,r)=>s+r[1],0).toLocaleString("en-US")}`:""}</td></tr></tbody></table></section>`:""}
 ${BUDGET.length?`<section><h4>整趟預算估計（每人）</h4><table class="tbl"><thead><tr><th>項目</th><th class="num">${esc(TRIP.budget_cols[0]||"")}</th><th class="num">${esc(TRIP.budget_cols[1]||"")}</th></tr></thead><tbody>${BUDGET.map(r=>`<tr class="${/小計|合計/.test(r[0])?"sum":""}"><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td></tr>`).join("")}</tbody></table><p class="note">預算是方案 A 文件裡的估計值；已付金額是實際付款。</p></section>`:""}${!PAID.length&&!BUDGET.length?NEEDSHEET:""}</div>`}
 function prepHTML(){return `<div class="story">${BOOKED.length?`<section><h4>已訂的住宿</h4><ul>${BOOKED.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></section>`:""}${DEADLINES.length?`<section><h4>取消期限與提醒</h4><table class="tbl"><tbody>${DEADLINES.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></section>`:""}${PREP.length?`<section><h4>出發前在台灣準備</h4><ul>${PREP.map(p=>`<li>${linkify(p)}</li>`).join("")}</ul><p class="note">暖暖包到日本便利商店買就好。</p></section>`:""}${!BOOKED.length&&!DEADLINES.length?NEEDSHEET:""}</div>`}
+applySettings();
+if(SET.start==="next"&&!/^#\/t\//.test(location.hash)){const now=todayISO(),n=TRIPS.filter(t=>t.end_date>=now).sort((a,b)=>a.start_date.localeCompare(b.start_date))[0];if(n)history.replaceState(null,"","#/t/"+encodeURIComponent(n.slug))}
 route();
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncData()});
 </script>
