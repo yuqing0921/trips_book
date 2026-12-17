@@ -227,6 +227,20 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .legbtn .chev{margin-left:auto;width:26px}
 .legbtn.unset{color:color-mix(in srgb,var(--muted) 70%,transparent)}
 .legbtn.dflt span:first-of-type{font-style:normal;opacity:.85}
+/* 整頁模式：新增、編輯景點和行前準備用，儲存和刪除在右上角 */
+.sheet-acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+.sheet-acts:empty{display:none}
+.sheet.full{padding-top:0;background:var(--bg)}
+.sheet.full .sheet-box{height:100%;max-height:none;border:none;border-radius:0;animation:none;padding-top:env(safe-area-inset-top,0px)}
+.sheet.full .sheet-head{padding:10px 12px}
+.sheet.full .sheet-close{order:-1}
+.sheet.full .sheet-head h3{flex:1;min-width:0}
+.hdbtn{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:14px;font-weight:700}
+.hdbtn svg{width:20px;height:20px}
+.hdbtn.go{background:var(--ink);border-color:var(--ink);color:#1F2A4D}
+.hdbtn.rm{color:#FF9C91}
+.hdbtn.rm.warn{width:auto;padding:0 14px;border-radius:999px;background:var(--red);border-color:var(--red);color:#fff}
+.hdbtn:disabled{opacity:.5}
 /* 景點、搜尋、附近 */
 .qwrap{position:relative;display:flex;align-items:center;margin-top:6px}
 .qwrap>svg{position:absolute;left:14px;width:18px;height:18px;color:var(--muted)}
@@ -312,7 +326,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
   <p class="note foot">內容為旅遊參考，開放時間與票價請以現場公告為準。</p>
 </div>
 <button type="button" class="fab" id="fab" aria-label="新增" hidden></button>
-<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet-box"><div class="sheet-head"><h3 id="sheetTitle"></h3><button type="button" class="sheet-close" id="sheetClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheet-body" id="sheetBody"></div></div></div>
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet-box"><div class="sheet-head"><h3 id="sheetTitle"></h3><div class="sheet-acts" id="sheetActs"></div><button type="button" class="sheet-close" id="sheetClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheet-body" id="sheetBody"></div></div></div>
 <script>
 const SPOTS=[],BUY={},DAYS=[],EXTRA={},BADGE={},FUN={},MAPQ={},GEO={},WIKI={};
 const TRIP={slug:"",name:"",subtitle:"",stamp:"",year:new Date().getFullYear(),budget_cols:["",""]};
@@ -405,6 +419,8 @@ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
 grip:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
 bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16M8 17v2.5M16 17v2.5"/><circle cx="8" cy="14" r=".8"/><circle cx="16" cy="14" r=".8"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg>',
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'};
 const KIND={交通:"car",住宿:"bed",餐廳:"food",景點:"cam",購物:"bag",體驗:"cam"};
@@ -515,8 +531,11 @@ function storyHTML(s,q){
 
 // ---- 對話框 ----
 let sheetToken=0;
-function openSheet(title,html){
+// opt.full：整頁模式，右上角放儲存（和刪除）的圖示鈕
+function openSheet(title,html,opt){
   $("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
+  $("sheet").classList.toggle("full",!!(opt&&opt.full));
+  $("sheetActs").innerHTML=opt&&opt.full?`${opt.del?`<button type="button" class="hdbtn rm" data-rm aria-label="刪除">${ICON.trash}</button>`:""}<button type="button" class="hdbtn go" data-go aria-label="儲存">${ICON.check}</button>`:"";
   $("sheet").hidden=false;document.body.classList.add("noscroll");$("sheetBody").scrollTop=0;$("sheetClose").focus();
   return ++sheetToken;
 }
@@ -591,7 +610,7 @@ function drawCover(){
   $("cvCount").innerHTML=countdown(TRIP).big;$("cvArt").innerHTML=ART[th];
   $("btnHome").innerHTML=ICON.back;$("btnEdit").innerHTML=ICON.pen;$("fab").innerHTML=ICON.plus;$("nearBtn").innerHTML=ICON.pin+"找附近的景點"}
 // 右下角的新增鈕：行程頁加一站，準備頁加一條
-function updateFab(){const on=view==="trip"&&haveData&&(tab==="trip"||tab==="prep");$("fab").hidden=!on;$("fab").setAttribute("aria-label",tab==="prep"?"新增行前準備":"新增一站")}
+function updateFab(){const on=view==="trip"&&haveData&&(tab==="trip"||tab==="prep");$("fab").hidden=!on;$("fab").setAttribute("aria-label",tab==="prep"?"新增行前準備":"新增景點")}
 $("fab").onclick=()=>{if(tab==="prep")openPrepForm(null);else openStopForm(null,(DAYS[selDay]&&DAYS[selDay].iso)||TRIP.start_date)};
 function applyData(D){
   if(!D||!D.trip||!Array.isArray(D.stops))return false;
@@ -637,7 +656,7 @@ let haveData=false,lastRaw="";
 let selDay=null;
 function renderTrip(){
   if(!DAYS.length){
-    $("vTrip").innerHTML=haveData?`<section class="card"><p class="note">這本旅遊書還沒有行程。</p><div class="led-tools" style="margin-top:12px"><button type="button" class="btn" id="firstStop">${ICON.plus}新增第一站</button></div></section>`
+    $("vTrip").innerHTML=haveData?`<section class="card"><p class="note">這本旅遊書還沒有行程。</p><div class="led-tools" style="margin-top:12px"><button type="button" class="btn" id="firstStop">${ICON.plus}新增第一個景點</button></div></section>`
       :`<section class="card"><p class="note">${esc(bootMsg)}</p>${needLogin?`<div class="gbtn" style="margin-top:14px"></div>`:""}</section>`;
     if($("firstStop"))$("firstStop").onclick=()=>openStopForm(null,TRIP.start_date);
     updateFab();
@@ -916,11 +935,14 @@ $("btnEdit").onclick=()=>openTripForm(TRIP);
 const fval=(f,n)=>String(f.elements[n].value||"").trim();
 function formErr(e){return e&&e.login?"需要重新登入後再存。":navigator.onLine===false?"現在沒有網路，沒有存進去。":"儲存失敗，請再試一次。"}
 function wireForm(form,save,del){
-  const msg=form.querySelector(".led-err"),go=form.querySelector("[data-go]"),rm=form.querySelector("[data-rm]");
-  form.onsubmit=async ev=>{ev.preventDefault();go.disabled=true;const t=go.textContent;go.textContent="儲存中…";msg.hidden=true;
-    try{await save()}catch(e){go.disabled=false;go.textContent=t;msg.textContent=e.user||formErr(e);msg.hidden=false}};
+  // 儲存和刪除的按鈕可能在表單裡，也可能在整頁模式的右上角
+  const acts=$("sheetActs"),msg=form.querySelector(".led-err"),go=form.querySelector("[data-go]")||acts.querySelector("[data-go]"),rm=form.querySelector("[data-rm]")||acts.querySelector("[data-rm]");
+  const icon=go.classList.contains("hdbtn"),fail=e=>{msg.textContent=e.user||formErr(e);msg.hidden=false;msg.scrollIntoView({block:"center"})};
+  if(icon)go.onclick=()=>form.requestSubmit();
+  form.onsubmit=async ev=>{ev.preventDefault();if(go.disabled)return;go.disabled=true;const t=go.textContent;if(!icon)go.textContent="儲存中…";msg.hidden=true;
+    try{await save()}catch(e){go.disabled=false;if(!icon)go.textContent=t;fail(e)}};
   if(rm){let armed=false;rm.onclick=async()=>{if(!armed){armed=true;rm.textContent="確定刪除";rm.classList.add("warn");return}
-    rm.disabled=true;try{await del()}catch(e){rm.disabled=false;msg.textContent=formErr(e);msg.hidden=false}}}}
+    rm.disabled=true;try{await del()}catch(e){rm.disabled=false;fail(e)}}}}
 function tripDates(){const out=[];
   if(TRIP.start_date&&TRIP.end_date){const e=Date.parse(TRIP.end_date+"T00:00:00Z");for(let d=Date.parse(TRIP.start_date+"T00:00:00Z");d<=e&&out.length<400;d+=86400e3)out.push(new Date(d).toISOString().slice(0,10))}
   DAYS.forEach(x=>{if(!out.includes(x.iso))out.push(x.iso)});return out.sort()}
@@ -930,8 +952,8 @@ function openStopForm(id,date){
   const s=id?STOPS[id]:{date:date||(DAYS[selDay]&&DAYS[selDay].iso)||TRIP.start_date,type:"景點"};if(!s)return;
   const regions=[...new Set(ALLSPOTS.map(x=>x.region||""))];
   const hasMore=!!(s.stay_min||s.leave_time||s.mapq);
-  openSheet(id?"編輯一站":"新增一站",`<form class="edform" id="fStop">
-    <label class="fld">站名<input type="text" class="strong" name="name" required maxlength="200" value="${esc(s.name||"")}" autocomplete="off"></label>
+  openSheet(id?"編輯景點":"新增景點",`<form class="edform" id="fStop">
+    <label class="fld">名稱<input type="text" class="strong" name="name" required maxlength="200" value="${esc(s.name||"")}" autocomplete="off"></label>
     <div class="two"><label class="fld">日期<select name="date">${tripDates().map(d=>opt(d,dayLabel(d),s.date)).join("")}</select></label>
       <label class="fld">時間<input type="time" name="time" value="${esc(s.time||"")}"></label></div>
     <fieldset class="optset"><legend>類型</legend><div class="chips">${Object.keys(KIND).map(k=>`<label class="chipopt"><input type="radio" name="type" value="${k}"${k===(s.type||"景點")?" checked":""}><span>${k}</span></label>`).join("")}</div></fieldset>
@@ -942,7 +964,7 @@ function openStopForm(id,date){
         <label class="fld">離開時間<input type="time" name="leave_time" value="${esc(s.leave_time||"")}"></label></div>
       <label class="fld">地圖關鍵字<input type="text" name="mapq" maxlength="200" placeholder="留空就用站名" value="${esc(s.mapq||"")}" autocomplete="off"></label></div></details>
     <p class="led-err" role="alert" hidden></p>
-    <button type="submit" class="btn" data-go>儲存</button>${id?`<button type="button" class="btn danger" data-rm>刪除這一站</button>`:""}</form>`);
+</form>`,{full:true,del:!!id});
   const f=$("fStop"),base="trips/"+encodeURIComponent(TRIP.slug)+"/stops";let madeSpot="";
   wireForm(f,async()=>{const b={};["date","time","name","type","spot_id","stay_min","leave_time","mapq"].forEach(k=>{b[k]=fval(f,k)});b.note=f.elements.note.value;
     ["next_min","next_mode","park"].forEach(k=>{b[k]=s[k]==null?"":s[k]});
@@ -1061,7 +1083,7 @@ function openPrepForm(id){
     <fieldset class="optset"><legend>類型</legend><div class="chips">${Object.keys(KN).map(k=>`<label class="chipopt"><input type="radio" name="kind" value="${k}"${k===kind?" checked":""}><span>${KN[k]}</span></label>`).join("")}</div></fieldset>
     <label class="fld" id="pTitle">期限（例如：2/16 前）<input type="text" name="title" maxlength="100" value="${esc(p.title||"")}" autocomplete="off"></label>
     <label class="fld">內容<textarea name="text" rows="4" required placeholder="例如：泳衣、換日幣、確認旅平險">${esc(p.text||"")}</textarea></label>
-    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>${id?"儲存":"新增"}</button>${id?`<button type="button" class="btn danger" data-rm>刪除這一條</button>`:""}</form>`);
+    <p class="led-err" role="alert" hidden></p></form>`,{full:true,del:!!id});
   const f=$("fPrep"),base="trips/"+encodeURIComponent(TRIP.slug)+"/prep",show=()=>{$("pTitle").hidden=f.elements.kind.value!=="期限"};
   f.querySelectorAll("[name=kind]").forEach(r=>r.onchange=show);show();
   wireForm(f,async()=>{const b={kind:f.elements.kind.value,title:f.elements.kind.value==="期限"?fval(f,"title"):"",text:fval(f,"text")};
