@@ -186,6 +186,40 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .storybtn .chev{width:26px}
 .badges .unv{background:transparent;border:1px solid #B5651D;color:#F2B880}
 .wkbox{display:flex;flex-direction:column;gap:10px}
+/* 精簡的封面和首頁大卡 */
+.cover{padding:12px 20px 0;gap:8px}
+.cv-ttl{flex:1;min-width:0}
+.cover h1{font-size:22px;line-height:1.25}
+.cover p{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-meta{display:flex;align-items:center;gap:10px;position:relative;z-index:3;min-height:24px}
+.cv-meta .cv-tag{margin:0}
+.cover .cv-count{margin:0;font-size:13px;gap:5px}.cover .cv-count b{font-size:20px}
+.cover .cv-art{margin-top:0}.cover .cv-art svg,.hero .cv-art svg{height:48px}
+.hero-in{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 16px 0}
+.hero-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+.hero-l b{font-size:20px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}.hero-l small{font-size:13px;color:#C9D1EC}
+.hero-l .cv-tag{margin:0 0 2px}
+.hero .cv-count{flex:none;flex-direction:column;align-items:flex-end;gap:0;margin:0;font-size:12px;white-space:nowrap;line-height:1.3}.hero .cv-count b{font-size:30px;line-height:1.1}
+.hero .cv-art svg{height:36px}
+/* 右下角的新增鈕 */
+.fab{position:fixed;right:max(20px,calc(50vw - 260px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:25;width:56px;height:56px;border-radius:50%;border:none;background:var(--ink);color:#1F2A4D;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px -6px rgba(0,0,0,.6)}
+.fab svg{width:24px;height:24px}
+.circ.sm{width:36px;height:36px;background:transparent}.circ.sm svg{width:16px;height:16px}
+#vTrip,#vPrep{padding-bottom:72px}
+/* 行前準備清單 */
+.cklist{list-style:none;margin:0;padding:0}
+.ck{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
+.cklist>.ck:first-child{border-top:none}
+.ckbox{position:relative;flex:none;width:28px;height:28px;margin-top:1px}
+.ckbox input{position:absolute;opacity:0;inset:-8px;width:44px;height:44px;margin:0;cursor:pointer}
+.ckbox i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;border:2px solid var(--muted)}
+.ckbox input:checked+i{background:var(--blue);border-color:var(--blue)}
+.ckbox input:checked+i::after{content:"";width:12px;height:7px;border-left:2.5px solid #1F2A4D;border-bottom:2.5px solid #1F2A4D;transform:translateY(-2px) rotate(-45deg)}
+.ckbox input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+.cktxt{flex:1;min-width:0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.cktxt b{display:block;font-size:13px;color:var(--blue)}
+.ck.done .cktxt{color:var(--muted);text-decoration:line-through}
+.noteview{white-space:normal}
 /* 景點、搜尋、附近 */
 .qwrap{position:relative;display:flex;align-items:center;margin-top:6px}
 .qwrap>svg{position:absolute;left:14px;width:18px;height:18px;color:var(--muted)}
@@ -253,13 +287,10 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
   <div id="vHome"></div>
   <div id="tripWrap" hidden>
     <header class="cover" id="cover">
-      <div class="cv-top"><button type="button" class="circ" id="btnHome" aria-label="回書架"></button><span class="cv-sp"></span><button type="button" class="pill" id="btnEdit">編輯</button></div>
-      <div class="cv-tag" id="cvStamp" hidden></div>
-      <h1 id="cvTitle"></h1><p id="cvSub"></p>
-      <div class="cv-count" id="cvCount"></div>
+      <div class="cv-top"><button type="button" class="circ" id="btnHome" aria-label="回書架"></button><div class="cv-ttl"><h1 id="cvTitle"></h1><p id="cvSub"></p></div><button type="button" class="circ" id="btnEdit" aria-label="編輯旅遊書的基本資料"></button></div>
+      <div class="cv-meta"><span class="cv-tag" id="cvStamp" hidden></span><span class="cv-count" id="cvCount"></span></div>
       <div class="cv-art" id="cvArt"></div>
     </header>
-    <div class="editbar" id="editBar" hidden><div><small>編輯中</small><b id="ebTitle"></b></div><button type="button" class="btn" id="btnDone">完成</button></div>
     <div class="banner" id="banner" hidden></div>
     <div class="topbar"><div class="tabs" role="group" aria-label="分頁"><button type="button" data-t="trip" aria-pressed="true">行程</button><button type="button" data-t="spots" aria-pressed="false">景點</button><button type="button" data-t="cost" aria-pressed="false">花費</button><button type="button" data-t="prep" aria-pressed="false">準備</button></div></div>
     <div id="vTrip"></div>
@@ -273,6 +304,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
   </div>
   <p class="note foot">內容為旅遊參考，開放時間與票價請以現場公告為準。</p>
 </div>
+<button type="button" class="fab" id="fab" aria-label="新增" hidden></button>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet-box"><div class="sheet-head"><h3 id="sheetTitle"></h3><button type="button" class="sheet-close" id="sheetClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheet-body" id="sheetBody"></div></div></div>
 <script>
 const SPOTS=[],BUY={},DAYS=[],EXTRA={},BADGE={},FUN={},MAPQ={},GEO={},WIKI={};
@@ -503,7 +535,8 @@ function showSub(s){sub=s;$("vAll").hidden=s!=="all";$("vNear").hidden=s!=="near
 function refreshTab(){
   if(tab==="spots"&&sub==="all")renderAll();
   if(tab==="cost")$("vCost").innerHTML=`<section class="card">${costHTML()}</section>`;
-  if(tab==="prep")$("vPrep").innerHTML=`<section class="card">${prepHTML()}</section>`}
+  if(tab==="prep"){$("vPrep").innerHTML=prepHTML();bindPrep()}
+  updateFab()}
 function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
   $("vTrip").hidden=t!=="trip";$("vSpots").hidden=t!=="spots";$("vCost").hidden=t!=="cost";$("vPrep").hidden=t!=="prep";
   if(t==="spots"){$("q").value="";syncClear();showSub("all")}
@@ -539,7 +572,7 @@ function countdown(t){
 // ---- 行程資料（從 /api 讀；手機留一份，沒網路時顯示上次的內容）----
 const DKEY="trips-data-v1",LKEY="trips-list-v1";
 let view="home",editing=false,TRIPS=[],ALLSPOTS=[];
-const STOPS={},SPOTREC={};
+const STOPS={},SPOTREC={};let PREPS=[];
 try{TRIPS=JSON.parse(localStorage.getItem(LKEY)||"[]")||[]}catch(e){}
 function drawCover(){
   const home=view==="home",th=themeOf(TRIP);
@@ -548,8 +581,10 @@ function drawCover(){
   $("cvTitle").textContent=TRIP.name||"";$("cvSub").textContent=TRIP.subtitle||"";
   const tag=String(TRIP.stamp||"").split(/\n+/).map(s=>s.trim()).filter(Boolean).join("・");$("cvStamp").textContent=tag;$("cvStamp").hidden=!tag;
   $("cvCount").innerHTML=countdown(TRIP).big;$("cvArt").innerHTML=ART[th];
-  $("btnHome").innerHTML=ICON.back;$("nearBtn").innerHTML=ICON.pin+"找附近的景點";
-  $("cover").hidden=editing;$("editBar").hidden=!editing;$("ebTitle").textContent=TRIP.name||"";document.querySelector(".topbar").hidden=editing}
+  $("btnHome").innerHTML=ICON.back;$("btnEdit").innerHTML=ICON.pen;$("fab").innerHTML=ICON.plus;$("nearBtn").innerHTML=ICON.pin+"找附近的景點"}
+// 右下角的新增鈕：行程頁加一站，準備頁加一條
+function updateFab(){const on=view==="trip"&&haveData&&(tab==="trip"||tab==="prep");$("fab").hidden=!on;$("fab").setAttribute("aria-label",tab==="prep"?"新增行前準備":"新增一站")}
+$("fab").onclick=()=>{if(tab==="prep")openPrepForm(null);else openStopForm(null,(DAYS[selDay]&&DAYS[selDay].iso)||TRIP.start_date)};
 function applyData(D){
   if(!D||!D.trip||!Array.isArray(D.stops))return false;
   Object.assign(TRIP,D.trip);if(!Array.isArray(TRIP.budget_cols))TRIP.budget_cols=["",""];
@@ -583,6 +618,7 @@ function applyData(D){
   const ex=D.expenses||[],pr=(D.prep||[]).filter(x=>x&&String(x.text||"").trim());
   PAID.length=0;ex.filter(x=>x.kind==="paid"&&x.amount>0).forEach(x=>PAID.push([String(x.name),Number(x.amount),x.currency==="JPY"?"¥":""]));
   BUDGET.length=0;ex.filter(x=>x.kind==="budget").forEach(x=>BUDGET.push([String(x.name),String(x.text_a||""),String(x.text_b||"")]));
+  PREPS=pr;
   BOOKED.length=0;pr.filter(x=>x.kind==="已訂").forEach(x=>BOOKED.push(String(x.text)));
   DEADLINES.length=0;pr.filter(x=>x.kind==="期限").forEach(x=>DEADLINES.push([String(x.title||""),String(x.text)]));
   PREP.length=0;pr.filter(x=>x.kind!=="已訂"&&x.kind!=="期限").forEach(x=>PREP.push(String(x.text)));
@@ -596,16 +632,14 @@ function renderTrip(){
     $("vTrip").innerHTML=haveData?`<section class="card"><p class="note">這本旅遊書還沒有行程。</p><div class="led-tools" style="margin-top:12px"><button type="button" class="btn" id="firstStop">${ICON.plus}新增第一站</button></div></section>`
       :`<section class="card"><p class="note">${esc(bootMsg)}</p>${needLogin?`<div class="gbtn" style="margin-top:14px"></div>`:""}</section>`;
     if($("firstStop"))$("firstStop").onclick=()=>openStopForm(null,TRIP.start_date);
-    if(editing&&haveData){const th=themeOf(TRIP);$("vTrip").insertAdjacentHTML("afterbegin",`<h2 class="sec-h tight">基本資料</h2><button type="button" class="infocard" id="edInfo" style="margin-bottom:14px"><span class="book-art" style="background:${SKY[th]}">${THUMB[th]}</span><span class="book-t"><b>${esc(TRIP.name)}</b><small>${fmtRange(TRIP)}・${THEMES[th]}</small><small>名稱、日期、副標、封面標籤、主題</small></span><span class="chev">${ICON.chev}</span></button><button type="button" class="act" id="edImport" style="margin-top:10px">匯入行程檔</button>`);$("edInfo").onclick=()=>openTripForm(TRIP);$("edImport").onclick=openImport}
+    updateFab();
     if(needLogin)showLogin();return}
   const {ti,tag}=dayState();
   $("vTrip").innerHTML=`<nav class="days" aria-label="日期">${DAYS.map((d,i)=>`<button type="button" data-i="${i}"><b>${+d.d.slice(0,2)}/${+d.d.slice(3)}</b><small>週${d.w}</small></button>`).join("")}</nav><main id="aPage"></main>`;
-  // 編輯時最上面是這本旅遊書的基本資料，下面才是每天的行程
-  if(editing){const th=themeOf(TRIP);$("vTrip").insertAdjacentHTML("afterbegin",`<h2 class="sec-h tight">基本資料</h2><button type="button" class="infocard" id="edInfo"><span class="book-art" style="background:${SKY[th]}">${THUMB[th]}</span><span class="book-t"><b>${esc(TRIP.name)}</b><small>${fmtRange(TRIP)}・${THEMES[th]}</small><small>名稱、日期、副標、封面標籤、主題</small></span><span class="chev">${ICON.chev}</span></button><button type="button" class="act" id="edImport" style="margin-top:10px">匯入行程檔</button><h2 class="sec-h tight">行程</h2>`);$("edInfo").onclick=()=>openTripForm(TRIP);$("edImport").onclick=openImport}
   const nav=[...$("vTrip").querySelectorAll(".days button")];
-  const draw=i=>{selDay=i;nav.forEach((x,k)=>x.setAttribute("aria-pressed",k===i));if(editing)drawEdit(i);else drawDay(i,i===ti?tag:"")};
+  const draw=i=>{selDay=i;nav.forEach((x,k)=>x.setAttribute("aria-pressed",k===i));drawDay(i,i===ti?tag:"")};
   nav.forEach(b=>b.onclick=()=>{draw(+b.dataset.i);b.scrollIntoView({inline:"center",block:"nearest"})});
-  draw(selDay!=null&&selDay<DAYS.length?selDay:ti);
+  draw(selDay!=null&&selDay<DAYS.length?selDay:ti);updateFab();
 }
 // 一般檢視：當天的每一站
 function drawDay(i,tag){
@@ -619,31 +653,41 @@ function drawDay(i,tag){
     const k=KIND[x[2]]||"cam";
     const desc=[x[2],m.leave?m.leave+" 離開":m.stay?"停留 "+fmtShort(m.stay):"",sp?sp.short:""].filter(Boolean).join("・");
     const row=`<li class="stop"><span class="tile-ic k-${k}">${ICON[k]}</span><div class="sbody">${x[0]?`<span class="stime">${x[0]}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-story="${sp.id}"><span class="sb-k">故事</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
-      <div class="sact">${sp&&!teaser(sp)?`<button type="button" class="act on" data-story="${sp.id}">看故事</button>`:""}<a class="act" href="${mapURL(stopMapQ(x,sp))}" target="_blank" rel="noopener">地圖</a>${m.note?`<button type="button" class="act" data-note="${j}">筆記</button>`:""}</div></div></li>`;
+      <div class="sact">${sp&&!teaser(sp)?`<button type="button" class="act on" data-story="${sp.id}">看故事</button>`:""}<a class="act" href="${mapURL(stopMapQ(x,sp))}" target="_blank" rel="noopener">地圖</a><button type="button" class="act" data-note="${x[5]}">${m.note?"筆記":"＋筆記"}</button><button type="button" class="act" data-ed="${x[5]}">編輯</button></div></div></li>`;
     const travel=m.next?`<li class="travel">${ICON[m.next.k]||ICON.car}${TRAVEL_K[m.next.k]||"移動"} 約 ${fmtStay(m.next.m)}</li>`:"";
     return park+row+travel}).join("");
-  $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">今天</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
+  $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">今天</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
     <section class="card stops"><ol class="route">${rows}</ol></section>`;
   loadWeather(i);
   if($("dayNote"))$("dayNote").onclick=()=>openSheet(`Day ${i+1} 要注意的事`,`<div class="notesheet"><p>${linkify(d.note)}</p></div>`);
   $("aPage").querySelectorAll("[data-story]").forEach(b=>b.onclick=()=>openStory(SPOTS.find(s=>s.id===b.dataset.story)));
-  $("aPage").querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>{const x=d.s[+b.dataset.note],m=metaFor(i,x,+b.dataset.note)||{};openSheet(x[1],`<div class="notesheet"><p>${linkify(m.note||"")}</p></div>`)});
+  $("aPage").querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>openNote(+b.dataset.note));
+  $("aPage").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>openStopForm(+b.dataset.ed));
+  $("dayEdit").onclick=()=>openDayEdit(i);
+}
+// 一站的筆記：直接看、直接改、直接存，不用進整站的編輯
+const STOP_KEYS=["date","time","name","type","spot_id","stay_min","leave_time","note","next_min","next_mode","park","mapq"];
+function openNote(id,edit){
+  const s=STOPS[id];if(!s)return;const has=String(s.note||"").trim();
+  if(has&&!edit){openSheet(s.name,`<div class="notesheet"><p class="noteview">${linkify(s.note)}</p></div><div class="edform" style="padding-top:0"><button type="button" class="btn ghost" id="nEdit">${ICON.pen}編輯筆記</button></div>`);$("nEdit").onclick=()=>openNote(id,true);return}
+  openSheet(s.name,`<form class="edform" id="fNote"><label class="fld">筆記<textarea name="note" rows="12" placeholder="訂位資訊、要記得的事、網址…">${esc(s.note||"")}</textarea></label><p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>儲存</button></form>`);
+  const f=$("fNote");wireForm(f,async()=>{const b={};STOP_KEYS.forEach(k=>{b[k]=s[k]==null?"":s[k]});b.note=f.elements.note.value;
+    await api("trips/"+encodeURIComponent(TRIP.slug)+"/stops/"+id,b,"PATCH");wantDay=s.date;closeSheet();await syncData()});
+  if(!has)f.elements.note.focus();
 }
 // 故事的第一句（沒有故事就用簡介）
 function teaser(sp){const t=String(sp.story||sp.summary||"").replace(/\s+/g," ").trim();if(!t)return"";const m=/^(.{12,90}?[。！？])/.exec(t);return m?m[1]:t.slice(0,80)+(t.length>80?"…":"")}
-// 編輯檢視：精簡清單，拖把手換順序，點一列修改
-function drawEdit(i){
-  const d=DAYS[i],base="trips/"+encodeURIComponent(TRIP.slug)+"/days/"+d.iso;
-  $("aPage").innerHTML=`<section class="edwrap"><label class="fld">Day ${i+1}　${dayLabel(d.iso)} 的標題<input type="text" class="strong" id="edTitle" maxlength="100" value="${esc(d.area||"")}" placeholder="例如：流冰・網走" autocomplete="off"></label>
-    <p class="note" id="edMsg" role="status">按住左邊的把手拖曳可以換順序，點一站可以修改。</p>
-    <ol class="edlist" id="edList">${d.s.map(x=>`<li class="edrow" data-id="${x[5]}"><span class="grip" role="img" aria-label="拖曳排序">${ICON.grip}</span><button type="button" class="edmain" data-ed="${x[5]}"><b>${esc(x[1])}</b><small>${esc([x[0],x[2],x[3]?"有故事":""].filter(Boolean).join("・"))}</small></button><span class="chev">${ICON.chev}</span></li>`).join("")}</ol>
-    <button type="button" class="addrow" id="edAdd">${ICON.plus}新增一站</button></section>`;
-  const say=(t,bad)=>{const m=$("edMsg");if(m){m.textContent=t;m.style.color=bad?"#FF9C91":""}};
-  $("edTitle").onchange=async()=>{const v=$("edTitle").value.trim();if(v===(d.area||""))return;
-    try{await api(base,{title:v},"PUT");d.area=v;say("標題已儲存。");wantDay=d.iso;syncData()}catch(e){say(formErr(e),true)}};
-  $("aPage").querySelectorAll(".edmain").forEach(b=>b.onclick=()=>openStopForm(+b.dataset.ed));
-  $("edAdd").onclick=()=>openStopForm(null,d.iso);
-  wireDrag($("edList"),async ids=>{try{await api(base,{order:ids},"PUT");say("順序已儲存。");wantDay=d.iso;await syncData()}catch(e){say(formErr(e),true);renderTrip()}});
+// 編輯一天：改標題、拖把手換順序；每個動作各自馬上存
+function openDayEdit(i){
+  const d=DAYS[i];if(!d)return;const iso=d.iso,base="trips/"+encodeURIComponent(TRIP.slug)+"/days/"+iso;
+  openSheet(`Day ${i+1}　${dayLabel(iso)}`,`<div class="edform"><label class="fld">這一天的標題<input type="text" class="strong" id="edTitle" maxlength="100" value="${esc(d.area||"")}" placeholder="例如：流冰・網走" autocomplete="off"></label>
+    <p class="note" id="edMsg" role="status">按住左邊的把手拖曳可以換順序，放開就存；點一站可以修改。</p>
+    <ol class="edlist" id="edList">${d.s.map(x=>`<li class="edrow" data-id="${x[5]}"><span class="grip" role="img" aria-label="拖曳排序">${ICON.grip}</span><button type="button" class="edmain" data-ed="${x[5]}"><b>${esc(x[1])}</b><small>${esc([x[0],x[2],x[3]?"有故事":""].filter(Boolean).join("・"))}</small></button><span class="chev">${ICON.chev}</span></li>`).join("")}</ol></div>`);
+  const say=(t,bad)=>{const m=$("edMsg");if(m){m.textContent=t;m.style.color=bad?"#FF9C91":""}};let cur=d.area||"";
+  $("edTitle").onchange=async()=>{const v=$("edTitle").value.trim();if(v===cur)return;
+    try{await api(base,{title:v},"PUT");cur=v;say("標題已儲存。");wantDay=iso;syncData()}catch(e){say(formErr(e),true)}};
+  $("edList").querySelectorAll(".edmain").forEach(b=>b.onclick=()=>openStopForm(+b.dataset.ed));
+  wireDrag($("edList"),async ids=>{try{await api(base,{order:ids},"PUT");say("順序已儲存。");wantDay=iso;await syncData()}catch(e){say(formErr(e)+"順序沒有存到。",true)}});
 }
 // 拖曳排序：每一列一樣高，拖的時候其他列用位移讓出位置，放開才真的換順序
 function wireDrag(list,onDone){
@@ -788,7 +832,7 @@ function renderHome(){
   const now=todayISO(),list=TRIPS.slice().sort((a,b)=>b.start_date.localeCompare(a.start_date));
   // 最上面的大卡片：正在旅行的那本，沒有的話就是最近要出發的那本
   const next=list.filter(t=>t.end_date>=now).sort((a,b)=>a.start_date.localeCompare(b.start_date))[0];
-  const hero=t=>{const c=countdown(t),th=themeOf(t);return `<button type="button" class="hero" data-slug="${esc(t.slug)}" style="--sky:${SKY[th]}"><span class="hero-in"><span class="cv-tag">${c.state==="now"?"旅行中":"下一趟"}</span><b>${esc(t.name)}</b><small>${fmtRange(t)}・${dayDiff(t.start_date,t.end_date)+1} 天</small><span class="cv-count">${c.big}</span></span><span class="cv-art">${ART[th]}</span></button>`};
+  const hero=t=>{const c=countdown(t),th=themeOf(t);return `<button type="button" class="hero" data-slug="${esc(t.slug)}" style="--sky:${SKY[th]}"><span class="hero-in"><span class="hero-l"><span class="cv-tag">${c.state==="now"?"旅行中":"下一趟"}</span><b>${esc(t.name)}</b><small>${fmtRange(t)}・${dayDiff(t.start_date,t.end_date)+1} 天</small></span><span class="cv-count">${c.state==="now"?c.big:c.big.replace("天後出發","<span>天後出發</span>")}</span></span><span class="cv-art">${ART[th]}</span></button>`};
   const book=t=>{const c=countdown(t),th=themeOf(t);return `<li><button type="button" class="book" data-slug="${esc(t.slug)}"><span class="book-art" style="background:${SKY[th]}">${THUMB[th]}</span><span class="book-t"><b>${esc(t.name)}</b><small>${fmtRange(t)}・${THEMES[th]}</small></span><span class="chip${c.state==="done"?"":" hot"}">${c.chip}</span></button></li>`};
   $("vHome").innerHTML=`<div class="home-head"><div><h1>旅遊手帳</h1><p>${list.length?list.length+" 本旅遊書":"每一趟旅行一本"}</p></div>${needLogin?"":`<button type="button" class="circ" id="hAcct" aria-label="系統設定">${ICON.gear}</button>`}</div>
     ${needLogin?`<section class="card"><p class="note">${esc(syncMsg)}</p><div class="gbtn" style="margin-top:12px"></div></section>`:""}
@@ -824,11 +868,11 @@ async function openSettings(){
   try{const r=await api("me");if(tok===sheetToken&&$("acctWho"))$("acctWho").textContent="目前登入："+r.email}catch(e){if(tok===sheetToken&&$("acctWho"))$("acctWho").textContent=""}
 }
 function showHome(){
-  view="home";editing=false;closeSheet();TRIP.slug="";haveData=false;lastRaw="";drawBanner();
+  view="home";editing=false;closeSheet();TRIP.slug="";haveData=false;lastRaw="";drawBanner();updateFab();
   $("tripWrap").hidden=true;$("vHome").hidden=false;drawCover();renderHome();window.scrollTo(0,0);syncData()}
 function openTrip(slug){
   view="trip";editing=false;closeSheet();selDay=null;allDrawn=false;haveData=false;lastRaw="";
-  DAYS.length=0;SPOTS.length=0;[PAID,BUDGET,BOOKED,DEADLINES,PREP].forEach(a=>{a.length=0});
+  DAYS.length=0;SPOTS.length=0;[PAID,BUDGET,BOOKED,DEADLINES,PREP].forEach(a=>{a.length=0});PREPS=[];
   Object.assign(TRIP,{slug,name:"",subtitle:"",stamp:""},TRIPS.find(t=>t.slug===slug)||{});
   try{lastRaw=localStorage.getItem(DKEY+":"+slug)||"";if(lastRaw)haveData=applyData(JSON.parse(lastRaw))}catch(e){lastRaw=""}
   bootMsg="載入行程中…";$("vHome").hidden=true;$("tripWrap").hidden=false;$("q").value="";syncClear();
@@ -838,9 +882,7 @@ window.addEventListener("hashchange",route);
 $("btnHome").onclick=()=>{location.hash="#/"};
 
 // ---- 編輯 ----
-function setEditing(on){editing=on;if(on&&tab!=="trip")setTab("trip");drawCover();renderTrip();window.scrollTo(0,0)}
-$("btnEdit").onclick=()=>setEditing(true);
-$("btnDone").onclick=()=>setEditing(false);
+$("btnEdit").onclick=()=>openTripForm(TRIP);
 const fval=(f,n)=>String(f.elements[n].value||"").trim();
 function formErr(e){return e&&e.login?"需要重新登入後再存。":navigator.onLine===false?"現在沒有網路，沒有存進去。":"儲存失敗，請再試一次。"}
 function wireForm(form,save,del){
@@ -929,7 +971,8 @@ function openSpotForm(id){
       <div class="two"><label class="fld">緯度<input name="lat" inputmode="decimal" value="${v(s.lat)}"></label><label class="fld">經度<input name="lon" inputmode="decimal" value="${v(s.lon)}"></label></div></div></details>
     <label class="setrow"><span>內容已確認<small>自動帶入的內容看過、改過再打勾</small></span><span class="switch"><input type="checkbox" name="verified"${s.verified?" checked":""}><i></i></span></label>
     <p class="note">景點不綁旅遊書，這裡改了，用到這個景點的每一本都會一起變。</p>
-    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>儲存</button></form>`);
+    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>儲存</button><button type="button" class="btn danger" data-rm>刪除這個景點故事</button>
+    <p class="note">刪除後，用到它的站還在，只是不再有故事。</p></form>`);
   const f=$("fSpot"),E=f.elements;
   $("wkGo").onclick=async()=>{const g=$("wkGo"),msg=$("wkMsg");g.disabled=true;g.textContent="查詢中…";
     let w=null;try{w=await wikiDraft(E.zh.value.trim(),E.ja.value.trim())}catch(e){}
@@ -945,7 +988,8 @@ function openSpotForm(id){
       buy:L("buy").map(x=>{const [a,...r]=x.split(/[｜|]/);return [a.trim(),r.join("｜").trim()]})};
     ["zh","ja","region","short","summary","history","story","mapq","wiki_zh","wiki_ja","source_url","lat","lon"].forEach(k=>{b[k]=E[k].value.trim()});
     if(b.source_url&&!/^https?:\/\//i.test(b.source_url)){const e=new Error("x");e.user="出處連結要是 http 或 https 開頭的網址。";throw e}
-    await api("spots/"+encodeURIComponent(id),b,"PATCH");closeSheet();await syncData()});
+    await api("spots/"+encodeURIComponent(id),b,"PATCH");closeSheet();await syncData()},
+    async()=>{await api("spots/"+encodeURIComponent(id),null,"DELETE");closeSheet();await syncData()});
 }
 function openTripForm(t){
   const isNew=!t;t=t||{name:"",start_date:"",end_date:"",subtitle:"",stamp:"",theme:"snow"};const cur=isNew?"snow":themeOf(t);
@@ -956,7 +1000,8 @@ function openTripForm(t){
     <label class="fld">副標<input type="text" name="subtitle" maxlength="200" placeholder="例如：道東・札幌・小樽" value="${esc(t.subtitle||"")}" autocomplete="off"></label>
     <label class="fld">封面標籤<input type="text" name="stamp" maxlength="60" placeholder="例如：HOKKAIDO・2027.03" value="${esc(String(t.stamp||"").split(/\n+/).filter(Boolean).join("・"))}" autocomplete="off"></label>
     <fieldset class="optset"><legend>主題：版面都一樣，只換封面插畫和顏色</legend><div class="themes">${Object.keys(THEMES).map(k=>`<label class="thopt"><input type="radio" name="theme" value="${k}"${k===cur?" checked":""}><span class="thart" style="background:${SKY[k]}">${THUMB[k]}</span><span>${THEMES[k]}</span></label>`).join("")}</div></fieldset>
-    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>${isNew?"建立":"儲存"}</button></form>`);
+    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>${isNew?"建立":"儲存"}</button>${isNew?"":`<button type="button" class="btn ghost" id="tImport">匯入行程檔</button>`}</form>`);
+  if($("tImport"))$("tImport").onclick=openImport;
   const f=$("fTrip");wireForm(f,async()=>{const b={name:fval(f,"name"),start_date:fval(f,"start_date"),end_date:fval(f,"end_date"),subtitle:fval(f,"subtitle"),stamp:fval(f,"stamp"),theme:fval(f,"theme")};
     if(b.end_date<b.start_date){const e=new Error("x");e.user="回程日不能比出發日早。";throw e}
     if(isNew){const r=await api("trips",b);closeSheet();location.hash="#/t/"+encodeURIComponent(r.slug)}
@@ -968,7 +1013,34 @@ const nt=n=>"NT$"+n.toLocaleString("en-US");
 const NEEDSHEET=`<p class="note">這趟旅程還沒有這部分的資料，或是資料還沒載入。</p>`;
 function costHTML(){return `<div class="story">${PAID.length?`<section><h4>目前已付（每人）</h4><table class="tbl"><tbody>${PAID.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${r[2]==="¥"?"¥"+r[1].toLocaleString("en-US"):nt(r[1])}</td></tr>`).join("")}<tr class="sum"><td>合計</td><td class="num">${nt(PAID.filter(r=>r[2]!=="¥").reduce((s,r)=>s+r[1],0))}${PAID.some(r=>r[2]==="¥")?`<br>＋ ¥${PAID.filter(r=>r[2]==="¥").reduce((s,r)=>s+r[1],0).toLocaleString("en-US")}`:""}</td></tr></tbody></table></section>`:""}
 ${BUDGET.length?`<section><h4>整趟預算估計（每人）</h4><table class="tbl"><thead><tr><th>項目</th><th class="num">${esc(TRIP.budget_cols[0]||"")}</th><th class="num">${esc(TRIP.budget_cols[1]||"")}</th></tr></thead><tbody>${BUDGET.map(r=>`<tr class="${/小計|合計/.test(r[0])?"sum":""}"><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td></tr>`).join("")}</tbody></table><p class="note">預算是方案 A 文件裡的估計值；已付金額是實際付款。</p></section>`:""}${!PAID.length&&!BUDGET.length?NEEDSHEET:""}</div>`}
-function prepHTML(){return `<div class="story">${BOOKED.length?`<section><h4>已訂的住宿</h4><ul>${BOOKED.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></section>`:""}${DEADLINES.length?`<section><h4>取消期限與提醒</h4><table class="tbl"><tbody>${DEADLINES.map(r=>`<tr><td class="nw"><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></section>`:""}${PREP.length?`<section><h4>出發前在台灣準備</h4><ul>${PREP.map(p=>`<li>${linkify(p)}</li>`).join("")}</ul><p class="note">暖暖包到日本便利商店買就好。</p></section>`:""}${!BOOKED.length&&!DEADLINES.length?NEEDSHEET:""}</div>`}
+function prepHTML(){
+  if(!PREPS.length)return `<section class="card"><p class="note">還沒有行前準備。按右下角的 ＋ 新增要帶的東西、要記得的期限。</p></section>`;
+  const row=(p,box)=>`<li class="ck${p.done?" done":""}">${box?`<label class="ckbox"><input type="checkbox" data-ck="${p.id}"${p.done?" checked":""} aria-label="完成"><i></i></label>`:""}<div class="cktxt">${p.title?`<b>${esc(p.title)}</b>`:""}${linkify(p.text)}</div><button type="button" class="circ sm" data-pe="${p.id}" aria-label="編輯這一條">${ICON.pen}</button></li>`;
+  const sec=(kind,title,box)=>{const l=PREPS.filter(p=>(p.kind==="已訂"||p.kind==="期限"?p.kind:"清單")===kind);const left=l.filter(p=>!p.done).length;
+    return l.length?`<section class="card"><h2 class="grp-h">${title}${box?`<small>${left?"還有 "+left+" 項":"都好了"}</small>`:""}</h2><ul class="cklist">${l.map(p=>row(p,box)).join("")}</ul></section>`:""};
+  return sec("清單","出發前準備",true)+sec("期限","期限與提醒",true)+sec("已訂","已訂的",false)}
+function bindPrep(){
+  const base="trips/"+encodeURIComponent(TRIP.slug)+"/prep/";
+  $("vPrep").querySelectorAll("[data-ck]").forEach(c=>c.onchange=async()=>{const id=+c.dataset.ck,p=PREPS.find(x=>x.id===id);c.closest(".ck").classList.toggle("done",c.checked);
+    try{await api(base+id,{done:c.checked},"PATCH");if(p)p.done=c.checked;syncData()}catch(e){c.checked=!c.checked;c.closest(".ck").classList.toggle("done",c.checked)}});
+  $("vPrep").querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>openPrepForm(+b.dataset.pe))}
+function openPrepForm(id){
+  const p=id?PREPS.find(x=>x.id===id):{kind:"清單",title:"",text:""};if(!p)return;
+  const kind=p.kind==="已訂"||p.kind==="期限"?p.kind:"清單",KN={清單:"要準備的",期限:"期限、提醒",已訂:"已訂的"};
+  openSheet(id?"編輯行前準備":"新增行前準備",`<form class="edform" id="fPrep">
+    <fieldset class="optset"><legend>類型</legend><div class="chips">${Object.keys(KN).map(k=>`<label class="chipopt"><input type="radio" name="kind" value="${k}"${k===kind?" checked":""}><span>${KN[k]}</span></label>`).join("")}</div></fieldset>
+    <label class="fld" id="pTitle">期限（例如：2/16 前）<input type="text" name="title" maxlength="100" value="${esc(p.title||"")}" autocomplete="off"></label>
+    <label class="fld">內容<textarea name="text" rows="4" required placeholder="例如：泳衣、換日幣、確認旅平險">${esc(p.text||"")}</textarea></label>
+    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>${id?"儲存":"新增"}</button>${id?`<button type="button" class="btn danger" data-rm>刪除這一條</button>`:""}</form>`);
+  const f=$("fPrep"),base="trips/"+encodeURIComponent(TRIP.slug)+"/prep",show=()=>{$("pTitle").hidden=f.elements.kind.value!=="期限"};
+  f.querySelectorAll("[name=kind]").forEach(r=>r.onchange=show);show();
+  wireForm(f,async()=>{const b={kind:f.elements.kind.value,title:f.elements.kind.value==="期限"?fval(f,"title"):"",text:fval(f,"text")};
+    if(!b.text){const e=new Error("x");e.user="內容不能是空的。";throw e}
+    await api(id?base+"/"+id:base,b,id?"PATCH":"POST");closeSheet();await syncData()},
+    async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()});
+  if(!id)f.elements.text.focus();
+}
+
 applySettings();
 if(SET.start==="next"&&!/^#\/t\//.test(location.hash)){const now=todayISO(),n=TRIPS.filter(t=>t.end_date>=now).sort((a,b)=>a.start_date.localeCompare(b.start_date))[0];if(n)history.replaceState(null,"","#/t/"+encodeURIComponent(n.slug))}
 route();

@@ -41,6 +41,7 @@ async function route(request, url, env, who) {
   if (m === "POST" && seg.length === 1 && seg[0] === "trips") return createTrip(env.DB, await readJson(request));
   if (m === "POST" && seg.length === 1 && seg[0] === "spots") return createSpot(env.DB, await readJson(request));
   if (m === "PATCH" && seg.length === 2 && seg[0] === "spots") return updateSpot(env.DB, seg[1], await readJson(request));
+  if (m === "DELETE" && seg.length === 2 && seg[0] === "spots") return deleteSpot(env.DB, seg[1]);
   if (seg[0] === "trips" && seg[1]) {
     const db = env.DB;
     const trip = await db.prepare(`SELECT * FROM trips WHERE slug = ?`).bind(seg[1]).first();
@@ -52,6 +53,11 @@ async function route(request, url, env, who) {
     if (seg.length === 4 && seg[2] === "stops" && /^\d+$/.test(seg[3])) {
       if (m === "PATCH") return updateStop(db, trip, +seg[3], await readJson(request));
       if (m === "DELETE") return deleteStop(db, trip, +seg[3]);
+    }
+    if (m === "POST" && seg.length === 3 && seg[2] === "prep") return addPrep(db, trip, await readJson(request));
+    if (seg.length === 4 && seg[2] === "prep" && /^\d+$/.test(seg[3])) {
+      if (m === "PATCH") return updatePrep(db, trip, +seg[3], await readJson(request));
+      if (m === "DELETE") return deletePrep(db, trip, +seg[3]);
     }
     if (m === "PUT" && seg.length === 4 && seg[2] === "days" && ISO.test(seg[3])) return updateDay(db, trip, seg[3], await readJson(request));
   }
@@ -241,6 +247,43 @@ async function updateSpot(db, id, body) {
   const r = await db.prepare(`UPDATE spots SET ${SPOT_SET.map((k) => k + " = ?").join(", ")}, updated_at = datetime('now') WHERE id = ?`)
     .bind(...SPOT_SET.map((k) => f[k]), id).run();
   if (!r.meta.changes) return json({ ok: false, error: "spot not found" }, 404);
+  return json({ ok: true });
+}
+
+// 刪掉景點故事：用到它的站還在，只是不再連到故事
+async function deleteSpot(db, id) {
+  const [, r] = await db.batch([
+    db.prepare(`UPDATE stops SET spot_id = NULL WHERE spot_id = ?`).bind(id),
+    db.prepare(`DELETE FROM spots WHERE id = ?`).bind(id),
+  ]);
+  if (!r.meta.changes) return json({ ok: false, error: "spot not found" }, 404);
+  return json({ ok: true });
+}
+
+// ---- 行前準備 ----
+const PREP_KINDS = ["已訂", "期限", "清單"];
+async function addPrep(db, trip, b) {
+  const text = str(b && b.text, 2000).trim();
+  if (!text) return bad("text required");
+  const sort = await db.prepare(`SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM prep WHERE trip_id = ?`).bind(trip.id).first("n");
+  const r = await db.prepare(`INSERT INTO prep (trip_id, kind, title, text, sort) VALUES (?,?,?,?,?)`)
+    .bind(trip.id, PREP_KINDS.includes(b.kind) ? b.kind : "清單", str(b.title, 100).trim(), text, sort).run();
+  return json({ ok: true, id: r.meta.last_row_id });
+}
+// 只送 done 是打勾；送 text 是改內容
+async function updatePrep(db, trip, id, b) {
+  const old = await db.prepare(`SELECT kind, title, text, done FROM prep WHERE id = ? AND trip_id = ?`).bind(id, trip.id).first();
+  if (!old) return json({ ok: false, error: "prep not found" }, 404);
+  const text = b && typeof b.text === "string" ? str(b.text, 2000).trim() : old.text;
+  if (!text) return bad("text required");
+  await db.prepare(`UPDATE prep SET kind = ?, title = ?, text = ?, done = ? WHERE id = ? AND trip_id = ?`).bind(
+    b && PREP_KINDS.includes(b.kind) ? b.kind : old.kind, b && typeof b.title === "string" ? str(b.title, 100).trim() : old.title,
+    text, b && typeof b.done === "boolean" ? (b.done ? 1 : 0) : old.done, id, trip.id).run();
+  return json({ ok: true });
+}
+async function deletePrep(db, trip, id) {
+  const r = await db.prepare(`DELETE FROM prep WHERE id = ? AND trip_id = ?`).bind(id, trip.id).run();
+  if (!r.meta.changes) return json({ ok: false, error: "prep not found" }, 404);
   return json({ ok: true });
 }
 
