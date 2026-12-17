@@ -110,7 +110,7 @@ async function fullTrip(db, trip) {
 const ISO = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const bad = (msg) => json({ ok: false, error: msg }, 400);
 
-const MODES = ["car", "walk", "ship", "plane", "transit"];
+const MODES = ["car", "walk", "bus", "coach", "train", "hsr", "transit", "ship", "plane"];
 const THEMES = ["journal", "snow", "maple", "sea"];
 function tripFields(b) {
   const name = str(b && b.name, 100).trim();

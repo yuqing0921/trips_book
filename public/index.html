@@ -322,7 +322,7 @@ const META_FIRST={};
 function metaFor(di,x,j){const k=di+":"+x[1];const base=META[di+"#"+j]||META[k+"@"+x[0]]||META[k]||null;const first=j===0&&META_FIRST[k];return first?Object.assign({},base||{},first):base}
 function fmtStay(m){if(m==null)return"";if(m===0)return"";return m>=60?(m%60?`${Math.floor(m/60)} 小時 ${m%60} 分`:`${m/60} 小時`):`${m} 分`}
 const NOCAR_DAYS=[];
-const TRAVEL_K={car:"開車",walk:"步行",ship:"搭船",plane:"飛行",transit:"大眾運輸"};
+const TRAVEL_K={car:"開車",walk:"步行",bus:"公車",coach:"客運",train:"火車",hsr:"高鐵",transit:"地鐵・其他大眾運輸",ship:"搭船",plane:"飛行"};
 // ---- 花費與行前準備 ----
 const PAID=[],BUDGET=[],PREP=[],DEADLINES=[],BOOKED=[];
 
@@ -404,6 +404,7 @@ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
 user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
 grip:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
+bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16M8 17v2.5M16 17v2.5"/><circle cx="8" cy="14" r=".8"/><circle cx="16" cy="14" r=".8"/></svg>',
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'};
 const KIND={交通:"car",住宿:"bed",餐廳:"food",景點:"cam",購物:"bag",體驗:"cam"};
@@ -672,7 +673,8 @@ function drawDay(i,tag){
   $("aPage").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>openStopForm(+b.dataset.ed));
   $("dayEdit").onclick=()=>openDayEdit(i);
 }
-// 這本旅遊書選的交通方式；沒選過就全部都能用
+ICON.coach=ICON.bus;ICON.train=ICON.hsr=ICON.transit;
+// 這本旅遊書選的交通方式
 function tripModes(){return Array.isArray(TRIP.modes)?TRIP.modes.filter(k=>TRAVEL_K[k]):[]}
 // 一站的資訊：故事（有的話）、地圖、附近駐車場
 function openInfo(id){
@@ -685,11 +687,10 @@ function openInfo(id){
 function openLeg(id){
   const s=STOPS[id];if(!s)return;const day=DAYS.find(d=>d.iso===s.date),j=day?day.s.findIndex(x=>x[5]===id):-1,nxt=day&&day.s[j+1];
   const mine=tripModes(),cur=s.next_mode||(mine.length===1?mine[0]:"");
-  const list=(mine.length?mine:Object.keys(TRAVEL_K)).slice();if(cur&&!list.includes(cur))list.push(cur);
+  const list=[...mine,...Object.keys(TRAVEL_K).filter(k=>!mine.includes(k))];
   openSheet("怎麼過去",`<form class="edform" id="fLeg"><p class="note">${esc(s.name)} → ${esc(nxt?nxt[1]:"下一站")}</p>
     <fieldset class="optset"><legend>交通方式</legend><div class="chips">${list.map(k=>`<label class="chipopt"><input type="radio" name="mode" value="${k}"${k===cur?" checked":""}><span>${TRAVEL_K[k]}</span></label>`).join("")}<label class="chipopt"><input type="radio" name="mode" value=""${cur?"":" checked"}><span>不設定</span></label></div></fieldset>
     <label class="fld">大約幾分鐘（可以不填）<input type="number" name="min" min="0" max="3000" inputmode="numeric" placeholder="例如 90" value="${s.next_min||""}"></label>
-    ${mine.length?"":`<p class="note">想只列出這趟會用到的交通方式，到封面右上角的鉛筆裡選。</p>`}
     <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>儲存</button></form>`);
   const f=$("fLeg");wireForm(f,async()=>{const b={};STOP_KEYS.forEach(k=>{b[k]=s[k]==null?"":s[k]});b.next_mode=f.elements.mode.value;b.next_min=b.next_mode?fval(f,"min"):"";
     await api("trips/"+encodeURIComponent(TRIP.slug)+"/stops/"+id,b,"PATCH");wantDay=s.date;closeSheet();await syncData()});
