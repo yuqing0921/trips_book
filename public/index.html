@@ -106,7 +106,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .route>li:first-child{border-top:none}
 .tile-ic{flex:none;width:48px;height:48px;border-radius:14px;background:#EEF1FA;color:var(--k,#5B6686);display:flex;align-items:center;justify-content:center}
 .tile-ic svg{width:22px;height:22px}
-.k-car,.k-plane{--k:#5B6686}.k-bed{--k:#7C5CBF}.k-food{--k:#C8662A}.k-cam{--k:#C8402F}.k-bag{--k:#2F8A7D}.k-park{--k:#1A62C8}
+.k-car,.k-plane{--k:#5B6686}.k-bed{--k:#7C5CBF}.k-food{--k:#C8662A}.k-cam{--k:#C8402F}.k-bag{--k:#2F8A7D}.k-tix{--k:#B7791F}.k-park{--k:#1A62C8}
 .sbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .stime{font-size:14px;font-weight:700;color:var(--blue);line-height:1.3}
 .sname{font-size:17px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
@@ -247,6 +247,25 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .ask-box h3{font-size:18px;font-weight:900}
 .ask-box p{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
 .ask-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+/* 類型用圖示選 */
+.kinds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.kindopt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
+.kindopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.kindopt i{display:flex;align-items:center;justify-content:center;width:100%;max-width:52px;aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.kindopt i svg{width:22px;height:22px}
+.kindopt input:checked+i{background:#EEF1FA;border-color:#EEF1FA;color:var(--k)}
+.kindopt input:checked~span{color:var(--ink)}
+.kindopt input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+.staycalc{font-size:13px;color:var(--muted);margin-top:-8px}
+/* 景點故事：連結的卡片、挑現成的 */
+.spbox{display:flex;flex-direction:column;gap:10px}
+.spbox>b{font-size:13px;font-weight:700;color:var(--muted)}
+.spcard{display:flex;align-items:center;gap:10px;padding:12px 8px 12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.spcard div{flex:1;min-width:0;display:flex;flex-direction:column}.spcard div b{font-size:16px}.spcard div small{font-size:13px;color:var(--muted)}
+.splist{list-style:none;margin:0;padding:0;max-height:260px;overflow-y:auto;border:1px solid var(--line);border-radius:14px}
+.splist li+li{border-top:1px solid var(--line)}
+.splist button{display:flex;flex-direction:column;width:100%;min-height:48px;justify-content:center;padding:6px 14px;border:none;background:none;text-align:left}
+.splist button small{font-size:12px;color:var(--muted)}
 /* 景點、搜尋、附近 */
 .qwrap{position:relative;display:flex;align-items:center;margin-top:6px}
 .qwrap>svg{position:absolute;left:14px;width:18px;height:18px;color:var(--muted)}
@@ -428,9 +447,10 @@ grip:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx
 bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="2.5"/><path d="M4 11h16M8 17v2.5M16 17v2.5"/><circle cx="8" cy="14" r=".8"/><circle cx="16" cy="14" r=".8"/></svg>',
 check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg>',
+tix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V6.5h18V9a3 3 0 0 0 0 6v2.5H3V15a3 3 0 0 0 0-6z"/><path d="M14 6.5v2M14 11v2M14 15.5v2"/></svg>',
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'};
-const KIND={交通:"car",住宿:"bed",餐廳:"food",景點:"cam",購物:"bag",體驗:"cam"};
+const KIND={交通:"car",住宿:"bed",餐廳:"food",景點:"cam",購物:"bag",體驗:"tix"};
 // 地區顏色：照景點出現的順序從色盤依序取
 const PALETTE=["#E0B400","#4FA65A","#2B7FBF","#6F62C9","#D9516A","#2F9E8F","#E07B39","#7C5CBF"];
 const PREFC={},PREF_ORDER=[];
@@ -681,8 +701,9 @@ function drawDay(i,tag){
   const rows=d.s.map((x,j)=>{
     const sp=x[3]&&SPOTS.find(s=>s.id===x[3]),m=metaFor(i,x,j)||{};
     const k=KIND[x[2]]||"cam";
-    const desc=[x[2],m.leave?m.leave+" 離開":m.stay?"停留 "+fmtShort(m.stay):"",sp?sp.short:""].filter(Boolean).join("・");
-    const row=`<li class="stop"><span class="tile-ic k-${k}">${ICON[k]}</span><div class="sbody">${x[0]?`<span class="stime">${x[0]}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-info="${x[5]}"><span class="sb-k">資訊</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
+    const stay=stayOf(x[0],m.leave)||m.stay||0;
+    const desc=[x[2],stay?"停留 "+fmtShort(stay):"",sp?sp.short:""].filter(Boolean).join("・");
+    const row=`<li class="stop"><span class="tile-ic k-${k}">${ICON[k]}</span><div class="sbody">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-info="${x[5]}"><span class="sb-k">資訊</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
       <div class="sact">${sp&&teaser(sp)?"":`<button type="button" class="act" data-info="${x[5]}">資訊</button>`}<button type="button" class="act" data-note="${x[5]}">${m.note?"筆記":"＋筆記"}</button><button type="button" class="act" data-ed="${x[5]}">編輯</button></div></div></li>`;
     // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
     let travel="";
@@ -700,6 +721,8 @@ function drawDay(i,tag){
   $("dayEdit").onclick=()=>openDayEdit(i);
 }
 ICON.coach=ICON.bus;ICON.train=ICON.hsr=ICON.transit;
+// 停留幾分鐘：離開時間減抵達時間；少一個或算出來不是正的就回傳 0
+function stayOf(a,b){const t=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x||"");return m?+m[1]*60+ +m[2]:null},p=t(a),q=t(b);return p!=null&&q!=null&&q>p?q-p:0}
 // 這本旅遊書選的交通方式
 function tripModes(){return Array.isArray(TRIP.modes)?TRIP.modes.filter(k=>TRAVEL_K[k]):[]}
 // 一站的資訊：故事（有的話）、地圖、附近駐車場
@@ -964,23 +987,40 @@ const dayLabel=iso=>`${iso.slice(5,7)}/${iso.slice(8)}（${"日一二三四五�
 const opt=(v,label,cur)=>`<option value="${esc(v)}"${String(v)===String(cur??"")?" selected":""}>${esc(label)}</option>`;
 function openStopForm(id,date){
   const s=id?STOPS[id]:{date:date||(DAYS[selDay]&&DAYS[selDay].iso)||TRIP.start_date,type:"景點"};if(!s)return;
-  const regions=[...new Set(ALLSPOTS.map(x=>x.region||""))];
-  const hasMore=!!(s.stay_min||s.leave_time||s.mapq);
+  // 舊資料只有「停留幾分鐘」的，換算成離開時間
+  let leave=s.leave_time||"";if(!leave&&s.time&&s.stay_min>0){const m=/^(\d{1,2}):(\d{2})$/.exec(s.time),t=m?+m[1]*60+ +m[2]+s.stay_min:0;if(m&&t<1440)leave=String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}
   openSheet(id?"編輯景點":"新增景點",`<form class="edform" id="fStop">
     <label class="fld">名稱<input type="text" class="strong" name="name" required maxlength="200" value="${esc(s.name||"")}" autocomplete="off"></label>
-    <div class="two"><label class="fld">日期<select name="date">${tripDates().map(d=>opt(d,dayLabel(d),s.date)).join("")}</select></label>
-      <label class="fld">時間<input type="time" name="time" value="${esc(s.time||"")}"></label></div>
-    <fieldset class="optset"><legend>類型</legend><div class="chips">${Object.keys(KIND).map(k=>`<label class="chipopt"><input type="radio" name="type" value="${k}"${k===(s.type||"景點")?" checked":""}><span>${k}</span></label>`).join("")}</div></fieldset>
+    <fieldset class="optset"><legend>類型</legend><div class="kinds">${Object.keys(KIND).map(k=>`<label class="kindopt k-${KIND[k]}"><input type="radio" name="type" value="${k}"${k===(s.type||"景點")?" checked":""}><i>${ICON[KIND[k]]}</i><span>${k}</span></label>`).join("")}</div></fieldset>
+    <label class="fld">日期<select name="date">${tripDates().map(d=>opt(d,dayLabel(d),s.date)).join("")}</select></label>
+    <div class="two"><label class="fld">抵達時間<input type="time" name="time" value="${esc(s.time||"")}"></label>
+      <label class="fld">離開時間<input type="time" name="leave_time" value="${esc(leave)}"></label></div>
+    <p class="staycalc" id="stayCalc" role="status"></p>
     <label class="fld">筆記<textarea name="note" rows="5">${esc(s.note||"")}</textarea></label>
-    <label class="fld">景點故事<select name="spot_id">${opt("","（沒有）",s.spot_id)}${opt("__new","＋ 建立新的景點故事","")}${regions.map(r=>`<optgroup label="${esc(r||"其他")}">${ALLSPOTS.filter(x=>(x.region||"")===r).map(x=>opt(x.id,x.zh,s.spot_id)).join("")}</optgroup>`).join("")}</select></label>
-    <details class="more"${hasMore?" open":""}><summary>更多：停留時間、離開時間、地圖關鍵字</summary><div class="in">
-      <div class="two"><label class="fld">停留（分鐘）<input type="number" name="stay_min" min="0" max="1440" inputmode="numeric" value="${s.stay_min||""}"></label>
-        <label class="fld">離開時間<input type="time" name="leave_time" value="${esc(s.leave_time||"")}"></label></div>
-      <label class="fld">地圖關鍵字<input type="text" name="mapq" maxlength="200" placeholder="留空就用站名" value="${esc(s.mapq||"")}" autocomplete="off"></label></div></details>
+    <div class="spbox"><b>景點故事</b><input type="hidden" name="spot_id" value="${esc(s.spot_id||"")}"><div id="spBox"></div></div>
+    <label class="fld">地圖關鍵字<input type="text" name="mapq" maxlength="200" placeholder="留空就用名稱去找" value="${esc(s.mapq||"")}" autocomplete="off"></label>
     <p class="led-err" role="alert" hidden></p>
 </form>`,{full:true,del:!!id});
-  const f=$("fStop"),base="trips/"+encodeURIComponent(TRIP.slug)+"/stops";let madeSpot="";
-  wireForm(f,async()=>{const b={};["date","time","name","type","spot_id","stay_min","leave_time","mapq"].forEach(k=>{b[k]=fval(f,k)});b.note=f.elements.note.value;
+  const f=$("fStop"),E=f.elements,base="trips/"+encodeURIComponent(TRIP.slug)+"/stops";let madeSpot="";
+  const calc=()=>{const a=E.time.value,b=E.leave_time.value,n=stayOf(a,b);$("stayCalc").textContent=n?"停留 "+fmtStay(n):a&&b?"離開時間要比抵達時間晚。":"";$("stayCalc").style.color=!n&&a&&b?"#FF9C91":""};
+  E.time.oninput=E.leave_time.oninput=calc;calc();
+  // 景點故事：已經連上的顯示成卡片；沒有的可以寫新的，或從寫好的裡面挑
+  const drawSp=pick=>{const v=E.spot_id.value,box=$("spBox"),sp=ALLSPOTS.find(x=>x.id===v);
+    if(pick){box.innerHTML=`<div class="qwrap" style="margin:0"><input type="search" id="spQ" aria-label="找寫好的故事" placeholder="找寫好的故事" autocomplete="off" style="padding:0 16px"></div><ul class="splist" id="spList"></ul><button type="button" class="act" id="spCancel">取消</button>`;
+      const list=()=>{const q=$("spQ").value.trim().toLowerCase(),hit=x=>x.zh.toLowerCase().includes(q),l=ALLSPOTS.filter(x=>!q||(x.zh+(x.region||"")).toLowerCase().includes(q)).sort((a,b)=>q?hit(b)-hit(a):0);
+        $("spList").innerHTML=l.length?l.map(x=>`<li><button type="button" data-id="${esc(x.id)}"><span>${esc(x.zh)}</span>${x.region?`<small>${esc(x.region)}</small>`:""}</button></li>`).join(""):`<li><button type="button" disabled><small>找不到，可以取消後寫新的。</small></button></li>`;
+        $("spList").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{E.spot_id.value=b.dataset.id;drawSp()})};
+      $("spQ").oninput=list;list();$("spCancel").onclick=()=>drawSp();return}
+    if(v==="__new"){box.innerHTML=`<div class="spcard"><div><b>寫新的故事</b><small>按右上角的儲存後，會接著開啟故事的編輯畫面。</small></div><button type="button" class="act" id="spOff">取消</button></div>`}
+    else if(sp){box.innerHTML=`<div class="spcard"><div><b>${esc(sp.zh)}</b><small>${esc(sp.region||"已連上這個故事")}</small></div><button type="button" class="act" id="spOff">拿掉</button></div><div class="led-tools"><button type="button" class="act" id="spPick">換一個</button></div>`}
+    else{box.innerHTML=`<div class="led-tools"><button type="button" class="act" id="spNew">${ICON.plus}　寫新的故事</button>${ALLSPOTS.length?`<button type="button" class="act" id="spPick">用寫好的故事</button>`:""}</div>`}
+    if($("spOff"))$("spOff").onclick=()=>{E.spot_id.value="";drawSp()};
+    if($("spNew"))$("spNew").onclick=()=>{E.spot_id.value="__new";drawSp()};
+    if($("spPick"))$("spPick").onclick=()=>drawSp(true)};
+  drawSp();
+  wireForm(f,async()=>{const b={};["date","time","name","type","spot_id","leave_time","mapq"].forEach(k=>{b[k]=fval(f,k)});b.note=E.note.value;
+    if(b.time&&b.leave_time&&!stayOf(b.time,b.leave_time)){const e=new Error("x");e.user="離開時間要比抵達時間晚。";throw e}
+    b.stay_min=stayOf(b.time,b.leave_time)||"";
     ["next_min","next_mode","park"].forEach(k=>{b[k]=s[k]==null?"":s[k]});
     if(b.spot_id==="__new"){if(!madeSpot)madeSpot=(await api("spots",{zh:b.name})).id;b.spot_id=madeSpot}
     await api(id?base+"/"+id:base,b,id?"PATCH":"POST");wantDay=b.date;closeSheet();await syncData();if(madeSpot)openSpotForm(madeSpot)},
