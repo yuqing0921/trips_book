@@ -129,6 +129,8 @@ const MIGRATIONS = [
   { id: 4, run: (db) => [db.prepare(`ALTER TABLE trips ADD COLUMN theme TEXT NOT NULL DEFAULT 'journal'`)] },
   // 每一天的注意事項（建議出發時間、穿著、備案）
   { id: 5, run: (db) => [db.prepare(`ALTER TABLE trip_days ADD COLUMN note TEXT NOT NULL DEFAULT ''`)] },
+  // 這本旅遊書會用到的交通方式（JSON 陣列，例如 ["car","walk"]）
+  { id: 6, run: (db) => [db.prepare(`ALTER TABLE trips ADD COLUMN modes TEXT NOT NULL DEFAULT '[]'`)] },
 ];
 
 let ready = null; // 每個執行環境只檢查一次

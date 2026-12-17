@@ -220,6 +220,13 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .cktxt b{display:block;font-size:13px;color:var(--blue)}
 .ck.done .cktxt{color:var(--muted);text-decoration:line-through}
 .noteview{white-space:normal}
+/* 兩站之間的交通：整列可以點 */
+.travel{padding:0}
+.legbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 0 0 62px;border:none;background:none;color:var(--muted);font-size:13px;text-align:left}
+.legbtn svg{width:16px;height:16px;flex:none}
+.legbtn .chev{margin-left:auto;width:26px}
+.legbtn.unset{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+.legbtn.dflt span:first-of-type{font-style:normal;opacity:.85}
 /* 景點、搜尋、附近 */
 .qwrap{position:relative;display:flex;align-items:center;margin-top:6px}
 .qwrap>svg{position:absolute;left:14px;width:18px;height:18px;color:var(--muted)}
@@ -487,12 +494,12 @@ function wikiHTML(w){
   if(!w) return "";
   return `<section class="wiki"><h4>維基百科即時資料</h4>${w.img?`<img class="wimg" src="${esc(w.img)}" alt="${esc(w.title)}" loading="lazy">`:""}<p>${esc(w.text)}</p><p class="note">${w.lang==="ja"?"來源：日文維基百科":"來源：中文維基百科"}・<a href="${esc(w.url)}" target="_blank" rel="noopener">看全文</a></p></section>`;
 }
-function storyHTML(s){
-  const maps=Array.isArray(MAPQ[s.id])?MAPQ[s.id]:[[null,MAPQ[s.id]||s.zh]];
+function storyHTML(s,q){
+  const maps=q?[[null,q]]:Array.isArray(MAPQ[s.id])?MAPQ[s.id]:[[null,MAPQ[s.id]||s.zh]];
   return `<div class="story">
     <div class="st-photo" data-photo="${s.id}" style="--c:${PREFC[s.pref]||"#3A4778"}"></div>
     <div class="story-head"><div><div class="ja">${esc(s.ja)}${s.pref?"・"+esc(s.pref):""}</div>${s.verified?"":`<div class="badges"><span class="unv">內容未確認</span></div>`}${BADGE[s.id]?`<div class="badges">${BADGE[s.id].map(b=>`<span>${esc(b)}</span>`).join("")}</div>`:""}</div>
-      <div class="maps">${maps.map(m=>`<a class="mapbtn" href="${mapURL(m[1])}" target="_blank" rel="noopener">${ICON.map}<span>${m[0]?esc(m[0]):"Google 地圖"}</span></a>`).join("")}<a class="mapbtn park" href="${mapURL(parkQ(s))}" target="_blank" rel="noopener">${ICON.park}<span>附近駐車場</span></a></div></div>
+      <div class="maps">${maps.map(m=>`<a class="mapbtn" href="${mapURL(m[1])}" target="_blank" rel="noopener">${ICON.map}<span>${m[0]?esc(m[0]):"Google 地圖"}</span></a>`).join("")}<a class="mapbtn park" href="${mapURL(q?q+" 駐車場":parkQ(s))}" target="_blank" rel="noopener">${ICON.park}<span>附近駐車場</span></a></div></div>
     ${s.summary?`<section><h4>簡介</h4><p>${esc(s.summary)}</p></section>`:""}
     ${s.history?`<section><h4>歷史</h4><p>${esc(s.history)}</p></section>`:""}
     ${s.story?`<section><h4>${s.legend?"在地故事與傳說":"在地故事"}</h4>${s.story.split("\n").map(p=>`<p>${esc(p)}</p>`).join("")}</section>`:""}
@@ -512,8 +519,8 @@ function openSheet(title,html){
   $("sheet").hidden=false;document.body.classList.add("noscroll");$("sheetBody").scrollTop=0;$("sheetClose").focus();
   return ++sheetToken;
 }
-async function openStory(sp){
-  const tok=openSheet(sp.zh,storyHTML(sp));hydratePhotos($("sheetBody"));
+async function openStory(sp,q){
+  const tok=openSheet(sp.zh,storyHTML(sp,q));hydratePhotos($("sheetBody"));
   const eb=$("sheetBody").querySelector("[data-editspot]");if(eb)eb.onclick=()=>openSpotForm(sp.id);
   const t=WIKI[sp.id]||[sp.zh,""];
   try{const w=await bestWiki(t[0],t[1]);if(tok===sheetToken&&w&&$("wikiSlot"))$("wikiSlot").outerHTML=wikiHTML(w)}catch(e){}
@@ -607,7 +614,7 @@ function applyData(D){
     const spot=r.spot_id&&SPOTS.some(s=>s.id===r.spot_id)?r.spot_id:undefined;
     day.s.push([r.time||"",r.name,KIND[r.type]?r.type:"景點",spot,r.mapq||undefined,r.id]);STOPS[r.id]=r;
     const m={};if(r.stay_min>0)m.stay=r.stay_min;if(r.leave_time)m.leave=r.leave_time;if(String(r.note||"").trim())m.note=String(r.note);
-    if(r.next_min>0)m.next={m:r.next_min,k:r.next_mode||"car"};
+    if(r.next_min>0||r.next_mode)m.next={m:r.next_min||0,k:r.next_mode||""};
     if(r.park==="show")m.park=true;if(r.park==="hide")m.nopark=true;day.m.push(m)}
   days.sort((a,b)=>a.iso.localeCompare(b.iso));
   DAYS.length=0;DAY_GEO.length=0;
@@ -646,24 +653,46 @@ function drawDay(i,tag){
   const d=DAYS[i];
   const rows=d.s.map((x,j)=>{
     const sp=x[3]&&SPOTS.find(s=>s.id===x[3]),m=metaFor(i,x,j)||{};
-    const pm=j>0?metaFor(i,d.s[j-1],j-1):null,prevSp=j>0&&d.s[j-1][3];
-    // 駐車場那一列：有故事的景點預設會加（走路到的、跟上一站同一個景點的不加），其他站要手動設成顯示
-    const showPark=sp?(!m.nopark&&!(pm&&pm.next&&pm.next.k==="walk")&&prevSp!==sp.id):!!m.park;
-    const park=showPark?`<li class="stop"><span class="tile-ic k-park">${ICON.park}</span><div class="sbody"><b class="sname">駐車場</b><span class="sdesc">${esc(x[1])}附近</span><div class="sact"><a class="act" href="${mapURL(sp?parkQ(sp):x[1]+" 駐車場")}" target="_blank" rel="noopener">地圖</a></div></div></li>`:"";
     const k=KIND[x[2]]||"cam";
     const desc=[x[2],m.leave?m.leave+" 離開":m.stay?"停留 "+fmtShort(m.stay):"",sp?sp.short:""].filter(Boolean).join("・");
-    const row=`<li class="stop"><span class="tile-ic k-${k}">${ICON[k]}</span><div class="sbody">${x[0]?`<span class="stime">${x[0]}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-story="${sp.id}"><span class="sb-k">故事</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
-      <div class="sact">${sp&&!teaser(sp)?`<button type="button" class="act on" data-story="${sp.id}">看故事</button>`:""}<a class="act" href="${mapURL(stopMapQ(x,sp))}" target="_blank" rel="noopener">地圖</a><button type="button" class="act" data-note="${x[5]}">${m.note?"筆記":"＋筆記"}</button><button type="button" class="act" data-ed="${x[5]}">編輯</button></div></div></li>`;
-    const travel=m.next?`<li class="travel">${ICON[m.next.k]||ICON.car}${TRAVEL_K[m.next.k]||"移動"} 約 ${fmtStay(m.next.m)}</li>`:"";
-    return park+row+travel}).join("");
+    const row=`<li class="stop"><span class="tile-ic k-${k}">${ICON[k]}</span><div class="sbody">${x[0]?`<span class="stime">${x[0]}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-info="${x[5]}"><span class="sb-k">資訊</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
+      <div class="sact">${sp&&teaser(sp)?"":`<button type="button" class="act" data-info="${x[5]}">資訊</button>`}<button type="button" class="act" data-note="${x[5]}">${m.note?"筆記":"＋筆記"}</button><button type="button" class="act" data-ed="${x[5]}">編輯</button></div></div></li>`;
+    // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
+    let travel="";
+    if(j<d.s.length-1){const nx=m.next||{},dk=tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
+      travel=`<li class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}">${kk?(ICON[kk]||ICON.car)+`<span>${TRAVEL_K[kk]||"移動"}${nx.m?" 約 "+fmtStay(nx.m):""}</span>`:ICON.plus+"<span>交通方式</span>"}<span class="chev">${ICON.chev}</span></button></li>`}
+    return row+travel}).join("");
   $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">今天</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
     <section class="card stops"><ol class="route">${rows}</ol></section>`;
   loadWeather(i);
   if($("dayNote"))$("dayNote").onclick=()=>openSheet(`Day ${i+1} 要注意的事`,`<div class="notesheet"><p>${linkify(d.note)}</p></div>`);
-  $("aPage").querySelectorAll("[data-story]").forEach(b=>b.onclick=()=>openStory(SPOTS.find(s=>s.id===b.dataset.story)));
+  $("aPage").querySelectorAll("[data-info]").forEach(b=>b.onclick=()=>openInfo(+b.dataset.info));
+  $("aPage").querySelectorAll("[data-leg]").forEach(b=>b.onclick=()=>openLeg(+b.dataset.leg));
   $("aPage").querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>openNote(+b.dataset.note));
   $("aPage").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>openStopForm(+b.dataset.ed));
   $("dayEdit").onclick=()=>openDayEdit(i);
+}
+// 這本旅遊書選的交通方式；沒選過就全部都能用
+function tripModes(){return Array.isArray(TRIP.modes)?TRIP.modes.filter(k=>TRAVEL_K[k]):[]}
+// 一站的資訊：故事（有的話）、地圖、附近駐車場
+function openInfo(id){
+  const s=STOPS[id];if(!s)return;const sp=s.spot_id&&SPOTS.find(x=>x.id===s.spot_id),q=s.mapq||(sp?"":String(s.name).replace(/（.*?）/g,"").replace(/^[^：:]{1,6}[：:]/,"").trim());
+  if(sp){openStory(sp,s.mapq||"");return}
+  openSheet(s.name,`<div class="story"><div class="story-head"><div class="maps"><a class="mapbtn" href="${mapURL(q)}" target="_blank" rel="noopener">${ICON.map}<span>Google 地圖</span></a><a class="mapbtn park" href="${mapURL(q+" 駐車場")}" target="_blank" rel="noopener">${ICON.park}<span>附近駐車場</span></a></div></div>
+    <p class="note">這一站還沒有故事。按這一站的「編輯」，在「景點故事」選一個現成的，或建立新的。</p></div>`);
+}
+// 到下一站怎麼去：選交通方式、填時間，存在前面那一站上
+function openLeg(id){
+  const s=STOPS[id];if(!s)return;const day=DAYS.find(d=>d.iso===s.date),j=day?day.s.findIndex(x=>x[5]===id):-1,nxt=day&&day.s[j+1];
+  const mine=tripModes(),cur=s.next_mode||(mine.length===1?mine[0]:"");
+  const list=(mine.length?mine:Object.keys(TRAVEL_K)).slice();if(cur&&!list.includes(cur))list.push(cur);
+  openSheet("怎麼過去",`<form class="edform" id="fLeg"><p class="note">${esc(s.name)} → ${esc(nxt?nxt[1]:"下一站")}</p>
+    <fieldset class="optset"><legend>交通方式</legend><div class="chips">${list.map(k=>`<label class="chipopt"><input type="radio" name="mode" value="${k}"${k===cur?" checked":""}><span>${TRAVEL_K[k]}</span></label>`).join("")}<label class="chipopt"><input type="radio" name="mode" value=""${cur?"":" checked"}><span>不設定</span></label></div></fieldset>
+    <label class="fld">大約幾分鐘（可以不填）<input type="number" name="min" min="0" max="3000" inputmode="numeric" placeholder="例如 90" value="${s.next_min||""}"></label>
+    ${mine.length?"":`<p class="note">想只列出這趟會用到的交通方式，到封面右上角的鉛筆裡選。</p>`}
+    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>儲存</button></form>`);
+  const f=$("fLeg");wireForm(f,async()=>{const b={};STOP_KEYS.forEach(k=>{b[k]=s[k]==null?"":s[k]});b.next_mode=f.elements.mode.value;b.next_min=b.next_mode?fval(f,"min"):"";
+    await api("trips/"+encodeURIComponent(TRIP.slug)+"/stops/"+id,b,"PATCH");wantDay=s.date;closeSheet();await syncData()});
 }
 // 一站的筆記：直接看、直接改、直接存，不用進整站的編輯
 const STOP_KEYS=["date","time","name","type","spot_id","stay_min","leave_time","note","next_min","next_mode","park","mapq"];
@@ -873,7 +902,7 @@ function showHome(){
 function openTrip(slug){
   view="trip";editing=false;closeSheet();selDay=null;allDrawn=false;haveData=false;lastRaw="";
   DAYS.length=0;SPOTS.length=0;[PAID,BUDGET,BOOKED,DEADLINES,PREP].forEach(a=>{a.length=0});PREPS=[];
-  Object.assign(TRIP,{slug,name:"",subtitle:"",stamp:""},TRIPS.find(t=>t.slug===slug)||{});
+  Object.assign(TRIP,{slug,name:"",subtitle:"",stamp:"",modes:[]},TRIPS.find(t=>t.slug===slug)||{});
   try{lastRaw=localStorage.getItem(DKEY+":"+slug)||"";if(lastRaw)haveData=applyData(JSON.parse(lastRaw))}catch(e){lastRaw=""}
   bootMsg="載入行程中…";$("vHome").hidden=true;$("tripWrap").hidden=false;$("q").value="";syncClear();
   drawCover();renderTrip();setTab("trip");syncData()}
@@ -899,7 +928,7 @@ const opt=(v,label,cur)=>`<option value="${esc(v)}"${String(v)===String(cur??"")
 function openStopForm(id,date){
   const s=id?STOPS[id]:{date:date||(DAYS[selDay]&&DAYS[selDay].iso)||TRIP.start_date,type:"景點"};if(!s)return;
   const regions=[...new Set(ALLSPOTS.map(x=>x.region||""))];
-  const hasMore=!!(s.stay_min||s.leave_time||s.park||s.mapq);
+  const hasMore=!!(s.stay_min||s.leave_time||s.mapq);
   openSheet(id?"編輯一站":"新增一站",`<form class="edform" id="fStop">
     <label class="fld">站名<input type="text" class="strong" name="name" required maxlength="200" value="${esc(s.name||"")}" autocomplete="off"></label>
     <div class="two"><label class="fld">日期<select name="date">${tripDates().map(d=>opt(d,dayLabel(d),s.date)).join("")}</select></label>
@@ -907,17 +936,15 @@ function openStopForm(id,date){
     <fieldset class="optset"><legend>類型</legend><div class="chips">${Object.keys(KIND).map(k=>`<label class="chipopt"><input type="radio" name="type" value="${k}"${k===(s.type||"景點")?" checked":""}><span>${k}</span></label>`).join("")}</div></fieldset>
     <label class="fld">筆記<textarea name="note" rows="5">${esc(s.note||"")}</textarea></label>
     <label class="fld">景點故事<select name="spot_id">${opt("","（沒有）",s.spot_id)}${opt("__new","＋ 建立新的景點故事","")}${regions.map(r=>`<optgroup label="${esc(r||"其他")}">${ALLSPOTS.filter(x=>(x.region||"")===r).map(x=>opt(x.id,x.zh,s.spot_id)).join("")}</optgroup>`).join("")}</select></label>
-    <div class="two"><label class="fld">到下一站（分鐘）<input type="number" name="next_min" min="0" max="3000" inputmode="numeric" placeholder="例如 90" value="${s.next_min||""}"></label>
-      <label class="fld">交通方式<select name="next_mode">${Object.keys(TRAVEL_K).map(k=>opt(k,TRAVEL_K[k],s.next_mode||"car")).join("")}</select></label></div>
-    <details class="more"${hasMore?" open":""}><summary>更多：停留時間、離開時間、駐車場、地圖關鍵字</summary><div class="in">
+    <details class="more"${hasMore?" open":""}><summary>更多：停留時間、離開時間、地圖關鍵字</summary><div class="in">
       <div class="two"><label class="fld">停留（分鐘）<input type="number" name="stay_min" min="0" max="1440" inputmode="numeric" value="${s.stay_min||""}"></label>
         <label class="fld">離開時間<input type="time" name="leave_time" value="${esc(s.leave_time||"")}"></label></div>
-      <label class="fld">前面加一列駐車場<select name="park">${opt("","照預設",s.park)}${opt("show","顯示",s.park)}${opt("hide","不顯示",s.park)}</select></label>
       <label class="fld">地圖關鍵字<input type="text" name="mapq" maxlength="200" placeholder="留空就用站名" value="${esc(s.mapq||"")}" autocomplete="off"></label></div></details>
     <p class="led-err" role="alert" hidden></p>
     <button type="submit" class="btn" data-go>儲存</button>${id?`<button type="button" class="btn danger" data-rm>刪除這一站</button>`:""}</form>`);
   const f=$("fStop"),base="trips/"+encodeURIComponent(TRIP.slug)+"/stops";let madeSpot="";
-  wireForm(f,async()=>{const b={};["date","time","name","type","spot_id","stay_min","leave_time","next_min","next_mode","park","mapq"].forEach(k=>{b[k]=fval(f,k)});b.note=f.elements.note.value;
+  wireForm(f,async()=>{const b={};["date","time","name","type","spot_id","stay_min","leave_time","mapq"].forEach(k=>{b[k]=fval(f,k)});b.note=f.elements.note.value;
+    ["next_min","next_mode","park"].forEach(k=>{b[k]=s[k]==null?"":s[k]});
     if(b.spot_id==="__new"){if(!madeSpot)madeSpot=(await api("spots",{zh:b.name})).id;b.spot_id=madeSpot}
     await api(id?base+"/"+id:base,b,id?"PATCH":"POST");wantDay=b.date;closeSheet();await syncData();if(madeSpot)openSpotForm(madeSpot)},
     async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()});
@@ -999,10 +1026,12 @@ function openTripForm(t){
       <label class="fld">回程日<input type="date" name="end_date" required value="${esc(t.end_date)}"></label></div>
     <label class="fld">副標<input type="text" name="subtitle" maxlength="200" placeholder="例如：道東・札幌・小樽" value="${esc(t.subtitle||"")}" autocomplete="off"></label>
     <label class="fld">封面標籤<input type="text" name="stamp" maxlength="60" placeholder="例如：HOKKAIDO・2027.03" value="${esc(String(t.stamp||"").split(/\n+/).filter(Boolean).join("・"))}" autocomplete="off"></label>
+    <fieldset class="optset"><legend>這趟的交通方式（可以多選）</legend><div class="chips">${Object.keys(TRAVEL_K).map(k=>`<label class="chipopt"><input type="checkbox" name="modes" value="${k}"${(t.modes||[]).includes(k)?" checked":""}><span>${TRAVEL_K[k]}</span></label>`).join("")}</div><p class="note">只選一種的話，每一段移動都先當成它，之後可以個別改。</p></fieldset>
     <fieldset class="optset"><legend>主題：版面都一樣，只換封面插畫和顏色</legend><div class="themes">${Object.keys(THEMES).map(k=>`<label class="thopt"><input type="radio" name="theme" value="${k}"${k===cur?" checked":""}><span class="thart" style="background:${SKY[k]}">${THUMB[k]}</span><span>${THEMES[k]}</span></label>`).join("")}</div></fieldset>
     <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>${isNew?"建立":"儲存"}</button>${isNew?"":`<button type="button" class="btn ghost" id="tImport">匯入行程檔</button>`}</form>`);
   if($("tImport"))$("tImport").onclick=openImport;
-  const f=$("fTrip");wireForm(f,async()=>{const b={name:fval(f,"name"),start_date:fval(f,"start_date"),end_date:fval(f,"end_date"),subtitle:fval(f,"subtitle"),stamp:fval(f,"stamp"),theme:fval(f,"theme")};
+  const f=$("fTrip");wireForm(f,async()=>{const b={name:fval(f,"name"),start_date:fval(f,"start_date"),end_date:fval(f,"end_date"),subtitle:fval(f,"subtitle"),stamp:fval(f,"stamp"),theme:fval(f,"theme"),modes:[...f.querySelectorAll("[name=modes]:checked")].map(c=>c.value)};
+    if(!b.modes.length){const e=new Error("x");e.user="至少選一種這趟會用到的交通方式。";throw e}
     if(b.end_date<b.start_date){const e=new Error("x");e.user="回程日不能比出發日早。";throw e}
     if(isNew){const r=await api("trips",b);closeSheet();location.hash="#/t/"+encodeURIComponent(r.slug)}
     else{await api("trips/"+encodeURIComponent(TRIP.slug),b,"PATCH");Object.assign(TRIP,b);closeSheet();drawCover();renderTrip();await syncData()}});

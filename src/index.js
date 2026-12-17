@@ -73,7 +73,7 @@ async function readJson(request) {
 const parse = (s, fallback) => { try { return s ? JSON.parse(s) : fallback; } catch (e) { return fallback; } };
 
 function tripOut(t) {
-  return { slug: t.slug, name: t.name, start_date: t.start_date, end_date: t.end_date, subtitle: t.subtitle, stamp: t.stamp, year: t.year, theme: t.theme || "journal", budget_cols: parse(t.budget_cols, ["", ""]) };
+  return { slug: t.slug, name: t.name, start_date: t.start_date, end_date: t.end_date, subtitle: t.subtitle, stamp: t.stamp, year: t.year, theme: t.theme || "journal", modes: parse(t.modes, []), budget_cols: parse(t.budget_cols, ["", ""]) };
 }
 
 async function listTrips(db) {
@@ -110,6 +110,7 @@ async function fullTrip(db, trip) {
 const ISO = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const bad = (msg) => json({ ok: false, error: msg }, 400);
 
+const MODES = ["car", "walk", "ship", "plane", "transit"];
 const THEMES = ["journal", "snow", "maple", "sea"];
 function tripFields(b) {
   const name = str(b && b.name, 100).trim();
@@ -118,7 +119,8 @@ function tripFields(b) {
   if (!ISO.test(start) || !ISO.test(end) || isNaN(Date.parse(start)) || isNaN(Date.parse(end))) return { error: "bad date" };
   if (end < start) return { error: "end before start" };
   if ((Date.parse(end) - Date.parse(start)) / 86400e3 > 366) return { error: "trip too long" };
-  return { name, start, end, subtitle: str(b.subtitle, 200).trim(), stamp: str(b.stamp, 60).trim(), year: +start.slice(0, 4), theme: THEMES.includes(b.theme) ? b.theme : "journal" };
+  return { name, start, end, subtitle: str(b.subtitle, 200).trim(), stamp: str(b.stamp, 60).trim(), year: +start.slice(0, 4), theme: THEMES.includes(b.theme) ? b.theme : "journal",
+    modes: JSON.stringify(Array.isArray(b.modes) ? MODES.filter((m) => b.modes.includes(m)) : []) };
 }
 
 async function createTrip(db, body) {
@@ -126,21 +128,20 @@ async function createTrip(db, body) {
   if (f.error) return bad(f.error);
   const rand = [...crypto.getRandomValues(new Uint8Array(3))].map((x) => x.toString(16).padStart(2, "0")).join("");
   const slug = `t${f.start.replace(/-/g, "")}-${rand}`;
-  await db.prepare(`INSERT INTO trips (slug, name, start_date, end_date, subtitle, stamp, year, theme) VALUES (?,?,?,?,?,?,?,?)`)
-    .bind(slug, f.name, f.start, f.end, f.subtitle, f.stamp, f.year, f.theme).run();
+  await db.prepare(`INSERT INTO trips (slug, name, start_date, end_date, subtitle, stamp, year, theme, modes) VALUES (?,?,?,?,?,?,?,?,?)`)
+    .bind(slug, f.name, f.start, f.end, f.subtitle, f.stamp, f.year, f.theme, f.modes).run();
   return json({ ok: true, slug });
 }
 
 async function updateTrip(db, trip, body) {
   const f = tripFields(body);
   if (f.error) return bad(f.error);
-  await db.prepare(`UPDATE trips SET name = ?, start_date = ?, end_date = ?, subtitle = ?, stamp = ?, year = ?, theme = ? WHERE id = ?`)
-    .bind(f.name, f.start, f.end, f.subtitle, f.stamp, f.year, f.theme, trip.id).run();
+  await db.prepare(`UPDATE trips SET name = ?, start_date = ?, end_date = ?, subtitle = ?, stamp = ?, year = ?, theme = ?, modes = ? WHERE id = ?`)
+    .bind(f.name, f.start, f.end, f.subtitle, f.stamp, f.year, f.theme, f.modes, trip.id).run();
   return json({ ok: true });
 }
 
 // ---- 站點 ----
-const MODES = ["car", "walk", "ship", "plane", "transit"];
 async function stopFields(db, b) {
   const date = str(b && b.date, 10), name = str(b && b.name, 200).trim();
   if (!ISO.test(date) || isNaN(Date.parse(date))) return { error: "bad date" };
@@ -151,7 +152,8 @@ async function stopFields(db, b) {
   return {
     date, name, time: hhmm(b.time), type: TYPES.includes(b.type) ? b.type : "景點", spot_id: spot || null,
     stay_min: posInt(b.stay_min), leave_time: hhmm(b.leave_time), note: str(b.note),
-    next_min: nextMin, next_mode: nextMin ? (MODES.includes(b.next_mode) ? b.next_mode : "car") : "",
+    // 交通方式可以先選、時間之後再填
+    next_min: nextMin, next_mode: MODES.includes(b.next_mode) ? b.next_mode : nextMin ? "car" : "",
     park: b.park === "show" || b.park === "hide" ? b.park : "", mapq: str(b.mapq, 200).trim(),
   };
 }
