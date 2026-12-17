@@ -241,6 +241,12 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .hdbtn.rm{color:#FF9C91}
 .hdbtn.rm.warn{width:auto;padding:0 14px;border-radius:999px;background:var(--red);border-color:var(--red);color:#fff}
 .hdbtn:disabled{opacity:.5}
+/* 確認對話框 */
+.ask{position:fixed;inset:0;z-index:60;background:rgba(5,8,18,.7);display:flex;align-items:center;justify-content:center;padding:24px}
+.ask-box{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px 16px;display:flex;flex-direction:column;gap:8px}
+.ask-box h3{font-size:18px;font-weight:900}
+.ask-box p{font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+.ask-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 /* 景點、搜尋、附近 */
 .qwrap{position:relative;display:flex;align-items:center;margin-top:6px}
 .qwrap>svg{position:absolute;left:14px;width:18px;height:18px;color:var(--muted)}
@@ -325,6 +331,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
   </div>
   <p class="note foot">內容為旅遊參考，開放時間與票價請以現場公告為準。</p>
 </div>
+<div class="ask" id="ask" hidden role="alertdialog" aria-modal="true" aria-labelledby="askTitle"><div class="ask-box"><h3 id="askTitle"></h3><p id="askText"></p><div class="ask-btns"><button type="button" class="btn ghost" id="askNo">取消</button><button type="button" class="btn warn" id="askYes">刪除</button></div></div></div>
 <button type="button" class="fab" id="fab" aria-label="新增" hidden></button>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheet-box"><div class="sheet-head"><h3 id="sheetTitle"></h3><div class="sheet-acts" id="sheetActs"></div><button type="button" class="sheet-close" id="sheetClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="sheet-body" id="sheetBody"></div></div></div>
 <script>
@@ -934,15 +941,22 @@ $("btnHome").onclick=()=>{location.hash="#/"};
 $("btnEdit").onclick=()=>openTripForm(TRIP);
 const fval=(f,n)=>String(f.elements[n].value||"").trim();
 function formErr(e){return e&&e.login?"需要重新登入後再存。":navigator.onLine===false?"現在沒有網路，沒有存進去。":"儲存失敗，請再試一次。"}
-function wireForm(form,save,del){
+// 確認對話框：按「刪除」回傳 true，取消、按旁邊或 Esc 回傳 false
+function askDelete(title,text){return new Promise(res=>{
+  $("askTitle").textContent=title;$("askText").textContent=text||"";$("ask").hidden=false;$("askNo").focus();
+  const done=v=>{$("ask").hidden=true;document.removeEventListener("keydown",key,true);res(v)};
+  const key=e=>{if(e.key==="Escape"){e.stopPropagation();done(false)}};
+  document.addEventListener("keydown",key,true);
+  $("askYes").onclick=()=>done(true);$("askNo").onclick=()=>done(false);$("ask").onclick=e=>{if(e.target===$("ask"))done(false)}})}
+function wireForm(form,save,del,ask){
   // 儲存和刪除的按鈕可能在表單裡，也可能在整頁模式的右上角
   const acts=$("sheetActs"),msg=form.querySelector(".led-err"),go=form.querySelector("[data-go]")||acts.querySelector("[data-go]"),rm=form.querySelector("[data-rm]")||acts.querySelector("[data-rm]");
   const icon=go.classList.contains("hdbtn"),fail=e=>{msg.textContent=e.user||formErr(e);msg.hidden=false;msg.scrollIntoView({block:"center"})};
   if(icon)go.onclick=()=>form.requestSubmit();
   form.onsubmit=async ev=>{ev.preventDefault();if(go.disabled)return;go.disabled=true;const t=go.textContent;if(!icon)go.textContent="儲存中…";msg.hidden=true;
     try{await save()}catch(e){go.disabled=false;if(!icon)go.textContent=t;fail(e)}};
-  if(rm){let armed=false;rm.onclick=async()=>{if(!armed){armed=true;rm.textContent="確定刪除";rm.classList.add("warn");return}
-    rm.disabled=true;try{await del()}catch(e){rm.disabled=false;fail(e)}}}}
+  if(rm)rm.onclick=async()=>{if(!(await askDelete(...(ask||["確定要刪除嗎？",""]))))return;
+    rm.disabled=true;try{await del()}catch(e){rm.disabled=false;fail(e)}}}
 function tripDates(){const out=[];
   if(TRIP.start_date&&TRIP.end_date){const e=Date.parse(TRIP.end_date+"T00:00:00Z");for(let d=Date.parse(TRIP.start_date+"T00:00:00Z");d<=e&&out.length<400;d+=86400e3)out.push(new Date(d).toISOString().slice(0,10))}
   DAYS.forEach(x=>{if(!out.includes(x.iso))out.push(x.iso)});return out.sort()}
@@ -970,7 +984,7 @@ function openStopForm(id,date){
     ["next_min","next_mode","park"].forEach(k=>{b[k]=s[k]==null?"":s[k]});
     if(b.spot_id==="__new"){if(!madeSpot)madeSpot=(await api("spots",{zh:b.name})).id;b.spot_id=madeSpot}
     await api(id?base+"/"+id:base,b,id?"PATCH":"POST");wantDay=b.date;closeSheet();await syncData();if(madeSpot)openSpotForm(madeSpot)},
-    async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()});
+    async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()},["刪除這個景點？",id?`「${s.name}」會從行程裡拿掉，筆記也會一起刪除。`:""]);
 }
 // ---- 匯入行程檔：整批取代這本旅遊書的行程 ----
 function openImport(){
@@ -1021,8 +1035,7 @@ function openSpotForm(id){
       <div class="two"><label class="fld">緯度<input name="lat" inputmode="decimal" value="${v(s.lat)}"></label><label class="fld">經度<input name="lon" inputmode="decimal" value="${v(s.lon)}"></label></div></div></details>
     <label class="setrow"><span>內容已確認<small>自動帶入的內容看過、改過再打勾</small></span><span class="switch"><input type="checkbox" name="verified"${s.verified?" checked":""}><i></i></span></label>
     <p class="note">景點不綁旅遊書，這裡改了，用到這個景點的每一本都會一起變。</p>
-    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>儲存</button><button type="button" class="btn danger" data-rm>刪除這個景點故事</button>
-    <p class="note">刪除後，用到它的站還在，只是不再有故事。</p></form>`);
+    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>儲存</button><button type="button" class="btn danger" data-rm>刪除這個景點故事</button></form>`);
   const f=$("fSpot"),E=f.elements;
   $("wkGo").onclick=async()=>{const g=$("wkGo"),msg=$("wkMsg");g.disabled=true;g.textContent="查詢中…";
     let w=null;try{w=await wikiDraft(E.zh.value.trim(),E.ja.value.trim())}catch(e){}
@@ -1039,7 +1052,7 @@ function openSpotForm(id){
     ["zh","ja","region","short","summary","history","story","mapq","wiki_zh","wiki_ja","source_url","lat","lon"].forEach(k=>{b[k]=E[k].value.trim()});
     if(b.source_url&&!/^https?:\/\//i.test(b.source_url)){const e=new Error("x");e.user="出處連結要是 http 或 https 開頭的網址。";throw e}
     await api("spots/"+encodeURIComponent(id),b,"PATCH");closeSheet();await syncData()},
-    async()=>{await api("spots/"+encodeURIComponent(id),null,"DELETE");closeSheet();await syncData()});
+    async()=>{await api("spots/"+encodeURIComponent(id),null,"DELETE");closeSheet();await syncData()},["刪除這個景點故事？",`「${s.zh}」的簡介、歷史和故事都會刪除；用到它的景點還在，只是不再有故事。`]);
 }
 function openTripForm(t){
   const isNew=!t;t=t||{name:"",start_date:"",end_date:"",subtitle:"",stamp:"",theme:"snow"};const cur=isNew?"snow":themeOf(t);
@@ -1089,7 +1102,7 @@ function openPrepForm(id){
   wireForm(f,async()=>{const b={kind:f.elements.kind.value,title:f.elements.kind.value==="期限"?fval(f,"title"):"",text:fval(f,"text")};
     if(!b.text){const e=new Error("x");e.user="內容不能是空的。";throw e}
     await api(id?base+"/"+id:base,b,id?"PATCH":"POST");closeSheet();await syncData()},
-    async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()});
+    async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()},["刪除這一條？",p.text?`「${String(p.text).slice(0,40)}」`:""]);
   if(!id)f.elements.text.focus();
 }
 
