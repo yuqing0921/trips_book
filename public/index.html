@@ -271,6 +271,16 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .fld input::-webkit-date-and-time-value{text-align:left;min-height:1.2em;margin:0}
 .fld input::-webkit-datetime-edit{padding:0}
 .two>.fld{overflow:hidden;padding:3px;margin:-3px}
+/* 行程上直接拖曳：一個景點和它下面那段交通是一組 */
+.stop{border-top:none}
+.sgrp{border-top:1px dashed var(--line);background:var(--card);position:relative}
+.route>.sgrp:first-child{border-top:none}
+.sgrp:not(.drag){transition:transform .12s}
+.sgrp.drag{z-index:5;border-top-color:transparent;border-radius:14px;box-shadow:0 0 0 1px var(--blue),0 12px 28px -8px rgba(0,0,0,.7)}
+.sside{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.grip.sg{width:48px;height:40px}
+.grip.sg svg{width:18px;height:18px}
+body.dragging{user-select:none;-webkit-user-select:none}
 /* 景點、搜尋、附近 */
 .qwrap{position:relative;display:flex;align-items:center;margin-top:6px}
 .qwrap>svg{position:absolute;left:14px;width:18px;height:18px;color:var(--muted)}
@@ -708,13 +718,15 @@ function drawDay(i,tag){
     const k=KIND[x[2]]||"cam";
     const stay=stayOf(x[0],m.leave)||m.stay||0;
     const desc=[x[2],stay?"停留 "+fmtShort(stay):"",sp?sp.short:""].filter(Boolean).join("・");
-    const row=`<li class="stop"><span class="tile-ic k-${k}">${ICON[x[2]==="交通"?rideOf(x[1]):k]}</span><div class="sbody">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-info="${x[5]}"><span class="sb-k">資訊</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
-      <div class="sact">${sp&&teaser(sp)?"":`<button type="button" class="act" data-info="${x[5]}">資訊</button>`}<button type="button" class="act" data-note="${x[5]}">${m.note?"筆記":"＋筆記"}</button><button type="button" class="act" data-ed="${x[5]}">編輯</button></div></div></li>`;
+    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic k-${k}">${ICON[x[2]==="交通"?rideOf(x[1]):k]}</span>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</span><div class="sbody">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-info="${x[5]}"><span class="sb-k">資訊</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
+      <div class="sact">${sp&&teaser(sp)?"":`<button type="button" class="act" data-info="${x[5]}">資訊</button>`}<button type="button" class="act" data-note="${x[5]}">${m.note?"筆記":"＋筆記"}</button><button type="button" class="act" data-ed="${x[5]}">編輯</button></div></div></div>`;
     // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
     let travel="";
     if(j<d.s.length-1){const nx=m.next||{},dk=x[2]==="交通"&&rideOf(x[1])==="plane"?"plane":tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
-      travel=`<li class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}">${kk?(ICON[kk]||ICON.car)+`<span>${TRAVEL_K[kk]||"移動"}${nx.m?" 約 "+fmtStay(nx.m):""}</span>`:ICON.plus+"<span>交通方式</span>"}<span class="chev">${ICON.chev}</span></button></li>`}
-    return row+travel}).join("");
+      // 沒填幾分鐘的，用「這裡的離開時間」到「下一個的抵達時間」算
+      const mins=nx.m||stayOf(m.leave,d.s[j+1][0]),t=mins?" 約 "+fmtStay(mins):"";
+      travel=`<div class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}">${kk?(ICON[kk]||ICON.car)+`<span>${TRAVEL_K[kk]||"移動"}${t}</span>`:ICON.plus+`<span>交通方式${t}</span>`}<span class="chev">${ICON.chev}</span></button></div>`}
+    return row+travel+"</li>"}).join("");
   $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">今天</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
     <section class="card stops"><ol class="route">${rows}</ol></section>`;
   loadWeather(i);
@@ -724,6 +736,8 @@ function drawDay(i,tag){
   $("aPage").querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>openNote(+b.dataset.note));
   $("aPage").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>openStopForm(+b.dataset.ed));
   $("dayEdit").onclick=()=>openDayEdit(i);
+  const route=$("aPage").querySelector(".route");
+  wireDrag(route,async ids=>{try{await api("trips/"+encodeURIComponent(TRIP.slug)+"/days/"+d.iso,{order:ids},"PUT");wantDay=d.iso;await syncData()}catch(e){renderTrip()}});
 }
 ICON.coach=ICON.bus;ICON.train=ICON.hsr=ICON.transit;
 // 交通類的景點看名稱挑圖示：航班用飛機，鐵路用電車，其他用汽車
@@ -742,11 +756,12 @@ function openInfo(id){
 // 到下一站怎麼去：選交通方式、填時間，存在前面那一站上
 function openLeg(id){
   const s=STOPS[id];if(!s)return;const day=DAYS.find(d=>d.iso===s.date),j=day?day.s.findIndex(x=>x[5]===id):-1,nxt=day&&day.s[j+1];
-  const mine=tripModes(),cur=s.next_mode||(mine.length===1?mine[0]:"");
+  const mine=tripModes(),cur=s.next_mode||(s.type==="交通"&&rideOf(s.name)==="plane"?"plane":mine.length===1?mine[0]:""),auto=stayOf(s.leave_time,nxt&&nxt[0]);
   const list=[...mine,...Object.keys(TRAVEL_K).filter(k=>!mine.includes(k))];
   openSheet("怎麼過去",`<form class="edform" id="fLeg"><p class="note">${esc(s.name)} → ${esc(nxt?nxt[1]:"下一站")}</p>
     <fieldset class="optset"><legend>交通方式</legend><div class="chips">${list.map(k=>`<label class="chipopt"><input type="radio" name="mode" value="${k}"${k===cur?" checked":""}><span>${TRAVEL_K[k]}</span></label>`).join("")}<label class="chipopt"><input type="radio" name="mode" value=""${cur?"":" checked"}><span>不設定</span></label></div></fieldset>
-    <label class="fld">大約幾分鐘（可以不填）<input type="number" name="min" min="0" max="3000" inputmode="numeric" placeholder="例如 90" value="${s.next_min||""}"></label>
+    <label class="fld">大約幾分鐘<input type="number" name="min" min="0" max="3000" inputmode="numeric" placeholder="${auto?"不填就照時間算："+auto+" 分":"例如 90"}" value="${s.next_min||""}"></label>
+    <p class="note">${auto?`不填的話，會用這裡的離開時間到下一個的抵達時間來算，現在是 ${fmtStay(auto)}。`:"這裡填了離開時間、下一個填了抵達時間的話，不填也會自動算。"}</p>
     <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>儲存</button></form>`);
   const f=$("fLeg");wireForm(f,async()=>{const b={};STOP_KEYS.forEach(k=>{b[k]=s[k]==null?"":s[k]});b.next_mode=f.elements.mode.value;b.next_min=b.next_mode?fval(f,"min"):"";
     await api("trips/"+encodeURIComponent(TRIP.slug)+"/stops/"+id,b,"PATCH");wantDay=s.date;closeSheet();await syncData()});
@@ -777,15 +792,25 @@ function openDayEdit(i){
 }
 // 拖曳排序：每一列一樣高，拖的時候其他列用位移讓出位置，放開才真的換順序
 function wireDrag(list,onDone){
+  // 每一列可以不一樣高。拖的那一列跟著手指走，其他列看它的中心點過了誰，就往上或往下讓出它的高度
   list.querySelectorAll(".grip").forEach(g=>{g.onpointerdown=e=>{
-    e.preventDefault();const row=g.closest(".edrow"),rows=[...list.children],from=rows.indexOf(row);
-    const step=rows.length>1?rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().top:74;let to=from;const y0=e.clientY;
+    e.preventDefault();const rows=[...list.children],row=g.closest("li"),from=rows.indexOf(row);if(from<0)return;
+    const sy=()=>window.scrollY,box=rows.map(r=>{const b=r.getBoundingClientRect();return{top:b.top+sy(),h:b.height}});
+    const gap=rows.length>1?Math.max(0,box[1].top-box[0].top-box[0].h):0,H=box[from].h+gap,mid0=box[from].top+box[from].h/2,inSheet=!!list.closest(".sheet");
+    let to=from,cy=e.clientY,timer=null;const y0=e.clientY+sy(),maxY=document.documentElement.scrollHeight-innerHeight;
     try{g.setPointerCapture(e.pointerId)}catch(x){}
-    row.classList.add("drag");
-    g.onpointermove=ev=>{const dy=ev.clientY-y0;to=Math.max(0,Math.min(rows.length-1,from+Math.round(dy/step)));
+    row.classList.add("drag");document.body.classList.add("dragging");
+    const place=()=>{const dy=cy+sy()-y0,mid=mid0+dy;to=from;
       row.style.transform=`translateY(${dy}px)`;
-      rows.forEach((r,k)=>{if(r!==row)r.style.transform=from<to&&k>from&&k<=to?`translateY(${-step}px)`:to<from&&k>=to&&k<from?`translateY(${step}px)`:""})};
-    g.onpointerup=g.onpointercancel=()=>{g.onpointermove=g.onpointerup=g.onpointercancel=null;row.classList.remove("drag");rows.forEach(r=>{r.style.transition="none";r.style.transform=""});
+      rows.forEach((r,k)=>{if(r===row)return;const c=box[k].top+box[k].h/2;let t="";
+        if(k<from&&mid<c){t=`translateY(${H}px)`;to=Math.min(to,k)}
+        if(k>from&&mid>c){t=`translateY(${-H}px)`;to=Math.max(to,k)}
+        r.style.transform=t})};
+    // 拖到畫面上下邊緣時自動捲動（彈出頁裡的清單不捲）
+    const edge=()=>{if(inSheet)return;const v=cy<190&&sy()>0?-10:cy>innerHeight-90&&sy()<maxY?10:0;if(v){window.scrollTo(0,Math.max(0,Math.min(maxY,sy()+v)));place()}};
+    g.onpointermove=ev=>{cy=ev.clientY;place();if(!timer)timer=setInterval(edge,16)};
+    g.onpointerup=g.onpointercancel=()=>{clearInterval(timer);g.onpointermove=g.onpointerup=g.onpointercancel=null;row.classList.remove("drag");document.body.classList.remove("dragging");
+      rows.forEach(r=>{r.style.transition="none";r.style.transform=""});
       if(to!==from){rows.splice(to,0,rows.splice(from,1)[0]);rows.forEach(r=>list.appendChild(r));onDone(rows.map(r=>+r.dataset.id))}
       requestAnimationFrame(()=>rows.forEach(r=>{r.style.transition=""}))}}})}
 // ---- 全部景點 ----
