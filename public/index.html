@@ -266,6 +266,11 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .splist li+li{border-top:1px solid var(--line)}
 .splist button{display:flex;flex-direction:column;width:100%;min-height:48px;justify-content:center;padding:6px 14px;border:none;background:none;text-align:left}
 .splist button small{font-size:12px;color:var(--muted)}
+/* iPhone 的日期、時間欄位有自己的最小寬度，會撐出格子外；關掉原生外觀讓它照格子的寬度排 */
+.fld input[type=date],.fld input[type=time]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;line-height:46px;text-align:left}
+.fld input::-webkit-date-and-time-value{text-align:left;min-height:1.2em;margin:0}
+.fld input::-webkit-datetime-edit{padding:0}
+.two>.fld{overflow:hidden;padding:3px;margin:-3px}
 /* 景點、搜尋、附近 */
 .qwrap{position:relative;display:flex;align-items:center;margin-top:6px}
 .qwrap>svg{position:absolute;left:14px;width:18px;height:18px;color:var(--muted)}
