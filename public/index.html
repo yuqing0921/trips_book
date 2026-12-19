@@ -708,11 +708,11 @@ function drawDay(i,tag){
     const k=KIND[x[2]]||"cam";
     const stay=stayOf(x[0],m.leave)||m.stay||0;
     const desc=[x[2],stay?"停留 "+fmtShort(stay):"",sp?sp.short:""].filter(Boolean).join("・");
-    const row=`<li class="stop"><span class="tile-ic k-${k}">${ICON[k]}</span><div class="sbody">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-info="${x[5]}"><span class="sb-k">資訊</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
+    const row=`<li class="stop"><span class="tile-ic k-${k}">${ICON[x[2]==="交通"?rideOf(x[1]):k]}</span><div class="sbody">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-info="${x[5]}"><span class="sb-k">資訊</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
       <div class="sact">${sp&&teaser(sp)?"":`<button type="button" class="act" data-info="${x[5]}">資訊</button>`}<button type="button" class="act" data-note="${x[5]}">${m.note?"筆記":"＋筆記"}</button><button type="button" class="act" data-ed="${x[5]}">編輯</button></div></div></li>`;
     // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
     let travel="";
-    if(j<d.s.length-1){const nx=m.next||{},dk=tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
+    if(j<d.s.length-1){const nx=m.next||{},dk=x[2]==="交通"&&rideOf(x[1])==="plane"?"plane":tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
       travel=`<li class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}">${kk?(ICON[kk]||ICON.car)+`<span>${TRAVEL_K[kk]||"移動"}${nx.m?" 約 "+fmtStay(nx.m):""}</span>`:ICON.plus+"<span>交通方式</span>"}<span class="chev">${ICON.chev}</span></button></li>`}
     return row+travel}).join("");
   $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">今天</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
@@ -726,6 +726,8 @@ function drawDay(i,tag){
   $("dayEdit").onclick=()=>openDayEdit(i);
 }
 ICON.coach=ICON.bus;ICON.train=ICON.hsr=ICON.transit;
+// 交通類的景點看名稱挑圖示：航班用飛機，鐵路用電車，其他用汽車
+function rideOf(n){return /租車|取車|還車|加油/.test(n)?"car":/航|機場|飛|[A-Z]{2}\d{2,4}/.test(n)?"plane":/JR|鐵|電車|火車|新幹線|列車|車站|地鐵|捷運/.test(n)?"transit":/船|渡輪|フェリー/.test(n)?"ship":"car"}
 // 停留幾分鐘：離開時間減抵達時間；少一個或算出來不是正的就回傳 0
 function stayOf(a,b){const t=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x||"");return m?+m[1]*60+ +m[2]:null},p=t(a),q=t(b);return p!=null&&q!=null&&q>p?q-p:0}
 // 這本旅遊書選的交通方式
