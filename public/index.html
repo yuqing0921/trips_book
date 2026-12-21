@@ -122,7 +122,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .sname{font-size:17px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .sdesc{font-size:14px;color:var(--muted);line-height:1.5}
 .snote{font-size:14px;color:var(--soft);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.sact{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.act.ico{width:44px;padding:0;justify-content:center;color:var(--muted)}.act.ico svg{width:19px;height:19px}
+.sact{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}.act.ico{width:44px;padding:0;justify-content:center;color:var(--muted)}.act.ico svg{width:19px;height:19px}.act.ico.has{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 50%,transparent)}
 .act{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:14px;font-weight:700;display:inline-flex;align-items:center;text-decoration:none}
 .act.on{background:var(--sel);border-color:var(--sel);color:#fff}
 .travel{display:flex;align-items:center;gap:8px;padding:10px 0 10px 62px;font-size:13px;color:var(--muted);border-top:1px dashed var(--line)}
@@ -730,8 +730,8 @@ function drawDay(i,tag){
     const k=KIND[x[2]]||"cam";
     const stay=stayOf(x[0],m.leave)||m.stay||0;
     const desc=[x[2],stay?"停留 "+fmtShort(stay):"",sp?sp.short:""].filter(Boolean).join("・");
-    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic k-${k}">${ICON[x[2]==="交通"?rideOf(x[1]):k]}</span></span><div class="sbody">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${sp&&teaser(sp)?`<button type="button" class="storybtn" data-info="${x[5]}"><span class="sb-k">資訊</span><span class="sb-t">${esc(teaser(sp))}</span><span class="chev">${ICON.chev}</span></button>`:""}${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
-      <div class="sact">${sp&&teaser(sp)?"":`<button type="button" class="act ico" data-info="${x[5]}" aria-label="資訊">${ICON.info}</button>`}<button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div></div>`;
+    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic k-${k}">${ICON[x[2]==="交通"?rideOf(x[1]):k]}</span></span><div class="sbody">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
+      <div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div></div>`;
     // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
     let travel="";
     if(j<d.s.length-1){const nx=m.next||{},dk=x[2]==="交通"&&rideOf(x[1])==="plane"?"plane":tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
