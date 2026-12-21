@@ -232,15 +232,18 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .noteview{white-space:normal}
 /* 兩站之間的交通：整列可以點 */
 .travel{padding:0;border-top:none}
-.legbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:68px;padding:0;border:none;background:none;color:var(--muted);font-size:13px;text-align:left}
+.legbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:60px;padding:0;border:none;background:none;color:var(--muted);font-size:13px;text-align:left}
 .legbtn svg{width:16px;height:16px;flex:none}.legdn{flex:none;align-self:stretch;width:36px;margin-right:6px;display:flex;flex-direction:column;align-items:center;--dot:color-mix(in srgb,var(--muted) 45%,transparent)}
 .legdn::before,.legdn::after,.sgrp:not(:last-child) .sside::after{content:"";flex:1;min-height:6px;width:2px;background:radial-gradient(circle,var(--dot) 1px,transparent 1.2px) center top/2px 6px repeat-y}
 .sside{--dot:color-mix(in srgb,var(--muted) 45%,transparent)}
 .legdn i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--raise);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .legbtn.unset .legdn i{background:none;border-style:dashed;color:var(--muted)}
 .legbtn .legdn svg{width:16px;height:16px}
-.legdn b{flex:none;width:8px;height:8px;border:solid color-mix(in srgb,var(--muted) 80%,transparent);border-width:0 2px 2px 0;transform:rotate(45deg);border-radius:1px}
-.legdn .a1{order:1;margin:-5px 0 6px}.legdn i{order:2}.legdn::after{order:3}.legdn .a2{order:4;margin:-5px 0 5px}
+.legdn b{flex:none;width:9px;height:9px;border:solid color-mix(in srgb,var(--muted) 80%,transparent);border-width:0 2px 2px 0;transform:rotate(45deg);border-radius:1px}
+.legdn i{order:2}.legdn::after{order:3}.legdn .a2{order:4;margin:-6px 0 4px}
+@keyframes flow{to{background-position-y:6px}}
+html:not([data-motion=off]) .legdn::before,html:not([data-motion=off]) .legdn::after,html:not([data-motion=off]) .sgrp:not(:last-child) .sside::after{animation:flow .9s linear infinite}
+@media (prefers-reduced-motion:reduce){.legdn::before,.legdn::after,.sside::after{animation:none!important}}
 .legbtn .chev{margin-left:auto;width:26px}
 .legbtn.unset{color:color-mix(in srgb,var(--muted) 70%,transparent)}
 .legbtn.dflt span:first-of-type{font-style:normal;opacity:.85}
@@ -745,7 +748,7 @@ function drawDay(i,tag){
     if(j<d.s.length-1){const nx=m.next||{},dk=x[2]==="交通"&&rideOf(x[1])==="plane"?"plane":tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
       // 沒填幾分鐘的，用「這裡的離開時間」到「下一個的抵達時間」算
       const mins=nx.m||stayOf(m.leave,d.s[j+1][0]),t=mins?" 約 "+fmtStay(mins):"";
-      travel=`<div class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}"><span class="legdn"><b class="a1"></b><i>${kk?ICON[kk]||ICON.car:ICON.plus}</i><b class="a2"></b></span>${kk?`<span>${TRAVEL_K[kk]||"移動"}${t}</span>`:`<span>交通方式${t}</span>`}<span class="chev">${ICON.chev}</span></button></div>`}
+      travel=`<div class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}"><span class="legdn"><i>${kk?ICON[kk]||ICON.car:ICON.plus}</i><b class="a2"></b></span>${kk?`<span>${TRAVEL_K[kk]||"移動"}${t}</span>`:`<span>交通方式${t}</span>`}<span class="chev">${ICON.chev}</span></button></div>`}
     return row+travel+"</li>"}).join("");
   $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">今天</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
     <section class="card stops"><ol class="route">${rows}</ol></section>`;
@@ -985,7 +988,7 @@ async function openSettings(){
     <div class="setgrp"><h4>APP 主題</h4>${[["深色",0],["淺色",1]].map(([t,l])=>`<p class="swlab">${t}</p><div class="swatches">${Object.keys(APPS).filter(k=>!!APPS[k][3]==!!l).map(k=>`<label class="swopt"><input type="radio" name="app" value="${k}"${k===SET.app?" checked":""}><i style="background:${APPS[k][1]};--a:${APPS[k][2]}"></i><span>${APPS[k][0]}</span></label>`).join("")}</div>`).join("")}
       <p class="note">整個 App 的底色。每本旅遊書的封面主題在各自的「編輯」裡選。</p></div>
     <div class="setgrp"><h4>顯示</h4>
-      <label class="setrow"><span>封面動畫<small>飄雪和小火車</small></span><span class="switch"><input type="checkbox" id="setMotion"${SET.motion?" checked":""}><i></i></span></label>
+      <label class="setrow"><span>動畫<small>飄雪、小火車和行程上流動的點線</small></span><span class="switch"><input type="checkbox" id="setMotion"${SET.motion?" checked":""}><i></i></span></label>
       <label class="setrow"><span>打開 App 時直接進下一趟<small>關掉的話先到書架</small></span><span class="switch"><input type="checkbox" id="setStart"${SET.start==="next"?" checked":""}><i></i></span></label></div>
     <div class="setgrp"><h4>帳號與資料</h4><p id="acctWho" class="note">讀取中…</p><p class="note">${esc(syncMsg||"")}</p>
       <div class="led-tools"><button type="button" class="btn ghost" id="setSync">重新同步</button><button type="button" class="btn ghost" id="acctOut">登出</button></div>
