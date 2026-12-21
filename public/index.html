@@ -231,7 +231,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .ck.done .cktxt{color:var(--muted);text-decoration:line-through}
 .noteview{white-space:normal}
 /* 兩站之間的交通：整列可以點 */
-.travel{padding:0;border-top:none}
+.travel{padding:0;border-top:none;position:relative}.travel::before{content:"";position:absolute;left:50px;right:0;top:0;border-top:1px dashed var(--line)}
 .legbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:60px;padding:0;border:none;background:none;color:var(--muted);font-size:13px;text-align:left}
 .legbtn svg{width:16px;height:16px;flex:none}.legdn{flex:none;align-self:stretch;width:36px;margin-right:6px;display:flex;flex-direction:column;align-items:center;--dot:color-mix(in srgb,var(--muted) 45%,transparent)}
 .legdn::before,.legdn::after,.sgrp:not(:last-child) .sside::after{content:"";flex:1;min-height:6px;width:2px;background:radial-gradient(circle,var(--dot) 1px,transparent 1.2px) center top/2px 6px repeat-y}
