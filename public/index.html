@@ -231,8 +231,8 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .ck.done .cktxt{color:var(--muted);text-decoration:line-through}
 .noteview{white-space:normal}
 /* 兩站之間的交通：整列可以點 */
-.travel{padding:0;border-top:none;position:relative}.travel::before{content:"";position:absolute;left:50px;right:0;top:0;border-top:1px dashed var(--line)}
-.legbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:60px;padding:0;border:none;background:none;color:var(--muted);font-size:13px;text-align:left}
+.travel{padding:0;border-top:none;position:relative}.travel::before,.travel::after{content:"";position:absolute;left:50px;right:0;top:0;border-top:1px dashed var(--line)}.travel::after{top:auto;bottom:0}
+.legbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:0;border:none;background:none;color:var(--muted);font-size:13px;text-align:left}
 .legbtn svg{width:16px;height:16px;flex:none}.legdn{flex:none;align-self:stretch;width:36px;margin-right:6px;display:flex;flex-direction:column;align-items:center;--dot:color-mix(in srgb,var(--muted) 45%,transparent)}
 .legdn::before,.legdn::after,.sgrp:not(:last-child) .sside::after{content:"";flex:1;min-height:6px;width:2px;background:radial-gradient(circle,var(--dot) 1px,transparent 1.2px) center top/2px 6px repeat-y}
 .sside{--dot:color-mix(in srgb,var(--muted) 45%,transparent)}
@@ -748,7 +748,7 @@ function drawDay(i,tag){
     if(j<d.s.length-1){const nx=m.next||{},dk=x[2]==="交通"&&rideOf(x[1])==="plane"?"plane":tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
       // 沒填幾分鐘的，用「這裡的離開時間」到「下一個的抵達時間」算
       const mins=nx.m||stayOf(m.leave,d.s[j+1][0]),t=mins?" 約 "+fmtStay(mins):"";
-      travel=`<div class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}"><span class="legdn"><i>${kk?ICON[kk]||ICON.car:ICON.plus}</i><b class="a2"></b></span>${kk?`<span>${TRAVEL_K[kk]||"移動"}${t}</span>`:`<span>交通方式${t}</span>`}<span class="chev">${ICON.chev}</span></button></div>`}
+      travel=`<div class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}"><span class="legdn"><i>${kk?ICON[kk]||ICON.car:ICON.plus}</i></span>${kk?`<span>${TRAVEL_K[kk]||"移動"}${t}</span>`:`<span>交通方式${t}</span>`}<span class="chev">${ICON.chev}</span></button></div>`}
     return row+travel+"</li>"}).join("");
   $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">今天</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
     <section class="card stops"><ol class="route">${rows}</ol></section>`;
