@@ -156,6 +156,17 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .optset{display:flex;flex-direction:column;gap:8px;border:none;margin:0;padding:0;min-width:0}
 .optset legend{font-size:13px;font-weight:700;color:var(--muted);padding:0;margin-bottom:8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.kinds.modes{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px}.modes .kindopt input:checked+i{color:#1F2A4D}html[data-light] .modes .kindopt input:checked+i{background:var(--sel);border-color:var(--sel);color:#fff}
+.legends{list-style:none;margin:0;padding:4px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.legends li{display:flex;align-items:center;gap:12px;min-height:50px;position:relative}
+.legends li+li::before{content:"";position:absolute;left:11px;top:-10px;height:20px;width:2px;background:radial-gradient(circle,var(--muted) 1px,transparent 1.2px) center top/2px 6px repeat-y}
+.legends span{flex:none;width:24px;height:24px;color:color-mix(in srgb,var(--k,#5B6686) 50%,var(--ink))}.legends svg{width:24px;height:24px}
+.legends b{flex:1;min-width:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.legends small{flex:none;font-size:13px;color:var(--blue);font-weight:700}
+.stepper{display:flex;align-items:center;gap:4px;height:56px;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:0 5px}
+.stepper button{flex:none;width:46px;height:46px;border:none;border-radius:12px;background:var(--raise);color:var(--ink);font-size:20px;font-weight:700}
+.stepper input{flex:1;min-height:0!important;height:46px;border:none!important;background:none!important;text-align:right;font-size:22px;font-weight:800!important;padding:0!important;-moz-appearance:textfield}.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.stepper em{flex:1;font-style:normal;padding-left:6px}.fld .note{font-weight:400;font-size:13px}.note.bad{color:var(--warn)}
+.spcard+.led-tools{margin-top:8px}#legMap{text-decoration:none}
 .chipopt{position:relative}
 .chipopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .chipopt span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
@@ -397,7 +408,7 @@ const META_FIRST={};
 function metaFor(di,x,j){const k=di+":"+x[1];const base=META[di+"#"+j]||META[k+"@"+x[0]]||META[k]||null;const first=j===0&&META_FIRST[k];return first?Object.assign({},base||{},first):base}
 function fmtStay(m){if(m==null)return"";if(m===0)return"";return m>=60?(m%60?`${Math.floor(m/60)} 小時 ${m%60} 分`:`${m/60} 小時`):`${m} 分`}
 const NOCAR_DAYS=[];
-const TRAVEL_K={car:"開車",walk:"步行",bus:"公車",coach:"客運",train:"火車",hsr:"高鐵",transit:"地鐵・其他大眾運輸",ship:"搭船",plane:"飛行"};
+const TRAVEL_K={car:"開車",walk:"步行",bus:"公車",coach:"客運",train:"火車",hsr:"高鐵",transit:"地鐵電車",ship:"搭船",plane:"飛行"};
 // ---- 花費與行前準備 ----
 const PAID=[],BUDGET=[],PREP=[],DEADLINES=[],BOOKED=[];
 
@@ -633,7 +644,8 @@ function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.
   $("vTrip").hidden=t!=="trip";$("vSpots").hidden=t!=="spots";$("vCost").hidden=t!=="cost";$("vPrep").hidden=t!=="prep";
   if(t==="spots"){$("q").value="";syncClear();showSub("all")}
   refreshTab()}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+function toTop(){const h=$("cover").offsetHeight;if(scrollY>h)window.scrollTo(0,h)}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{setTab(b.dataset.t);toTop()});
 
 // ---- 主題：每本旅遊書只換封面底色和插畫，版面都一樣 ----
 const THEMES={snow:"雪夜",maple:"楓紅",sea:"海島",journal:"手帳"};
@@ -730,7 +742,7 @@ function renderTrip(){
   $("vTrip").innerHTML=`<nav class="days" aria-label="日期">${DAYS.map((d,i)=>`<button type="button" data-i="${i}"><b>${+d.d.slice(0,2)}/${+d.d.slice(3)}</b><small>週${d.w}</small></button>`).join("")}</nav><main id="aPage"></main>`;
   const nav=[...$("vTrip").querySelectorAll(".days button")];
   const draw=i=>{selDay=i;nav.forEach((x,k)=>x.setAttribute("aria-pressed",k===i));drawDay(i,i===ti?tag:"")};
-  nav.forEach(b=>b.onclick=()=>{draw(+b.dataset.i);b.scrollIntoView({inline:"center",block:"nearest"})});
+  nav.forEach(b=>b.onclick=()=>{draw(+b.dataset.i);toTop();b.scrollIntoView({inline:"center",block:"nearest"})});
   draw(selDay!=null&&selDay<DAYS.length?selDay:ti);updateFab();
 }
 // 一般檢視：當天的每一站
@@ -741,7 +753,7 @@ function drawDay(i,tag){
     const k=KIND[x[2]]||"cam";
     const stay=stayOf(x[0],m.leave)||m.stay||0;
     const desc=[x[2],stay?"停留 "+fmtShort(stay):"",sp?sp.short:""].filter(Boolean).join("・");
-    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic k-${k}">${ICON[x[2]==="交通"?rideOf(x[1]):k]}</span></span><div class="sbody"><div class="shead">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div><b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(m.note)}</p>`:""}
+    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic k-${k}">${ICON[x[2]==="交通"?rideOf(x[1]):k]}</span></span><div class="sbody"><div class="shead">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div><b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(notePrev(m.note))}</p>`:""}
       </div></div>`;
     // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
     let travel="";
@@ -750,7 +762,7 @@ function drawDay(i,tag){
       const mins=nx.m||stayOf(m.leave,d.s[j+1][0]),t=mins?" 約 "+fmtStay(mins):"";
       travel=`<div class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}"><span class="legdn"><i>${kk?ICON[kk]||ICON.car:ICON.plus}</i></span>${kk?`<span>${TRAVEL_K[kk]||"移動"}${t}</span>`:`<span>交通方式${t}</span>`}<span class="chev">${ICON.chev}</span></button></div>`}
     return row+travel+"</li>"}).join("");
-  $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">今天</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
+  $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">提醒</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
     <section class="card stops"><ol class="route">${rows}</ol></section>`;
   loadWeather(i);
   if($("dayNote"))$("dayNote").onclick=()=>openSheet(`Day ${i+1} 要注意的事`,`<div class="notesheet"><p>${linkify(d.note)}</p></div>`);
@@ -762,7 +774,7 @@ function drawDay(i,tag){
   const route=$("aPage").querySelector(".route");
   wireDrag(route,async ids=>{try{await api("trips/"+encodeURIComponent(TRIP.slug)+"/days/"+d.iso,{order:ids},"PUT");wantDay=d.iso;await syncData()}catch(e){renderTrip()}});
 }
-ICON.coach=ICON.bus;ICON.train=ICON.hsr=ICON.transit;
+ICON.coach='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M5 6.500h14v6H5z"/><path d="M5 18V6a2.500 2.500 0 0 1 2.500-2.500h9A2.500 2.500 0 0 1 19 6v12zM5 12.500h14M7 18v2.500M17 18v2.500M3 8.500v3M21 8.500v3M9.500 6.500h5"/><circle cx="8.200" cy="15.300" r=".6" fill="currentColor"/><circle cx="15.800" cy="15.300" r=".6" fill="currentColor"/></svg>';ICON.train='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect fill="currentColor" fill-opacity=".2" x="7.500" y="6.500" width="9" height="4.500" rx="1"/><path d="M5 6.500A3.500 3.500 0 0 1 8.500 3h7A3.500 3.500 0 0 1 19 6.500V17H5zM5 13.500h14M9.500 17v-3.500M14.500 17v-3.500"/><rect x="7.500" y="6.500" width="9" height="4.500" rx="1"/><path d="M7.500 17 6 21M16.500 17l1.500 4M7 19h10"/></svg>';ICON.hsr='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M12.500 7.500h3.200l3.600 4h-6.800z"/><path d="M2.500 7.500h12.700c1.600 0 2.900.500 3.900 1.600l1.900 2.300c1.300 1.700.4 4.100-1.700 4.100H2.500M12.500 7.500v4h7.300M2.500 11.500h7M2.500 19h19"/></svg>';
 // 交通類的景點看名稱挑圖示：航班用飛機，鐵路用電車，其他用汽車
 function rideOf(n){return /租車|取車|還車|加油/.test(n)?"car":/航|機場|飛|[A-Z]{2}\d{2,4}/.test(n)?"plane":/JR|鐵|電車|火車|新幹線|列車|車站|地鐵|捷運/.test(n)?"transit":/船|渡輪|フェリー/.test(n)?"ship":"car"}
 // 停留幾分鐘：離開時間減抵達時間；少一個或算出來不是正的就回傳 0
@@ -781,11 +793,22 @@ function openLeg(id){
   const s=STOPS[id];if(!s)return;const day=DAYS.find(d=>d.iso===s.date),j=day?day.s.findIndex(x=>x[5]===id):-1,nxt=day&&day.s[j+1];
   const mine=tripModes(),cur=s.next_mode||(s.type==="交通"&&rideOf(s.name)==="plane"?"plane":mine.length===1?mine[0]:""),auto=stayOf(s.leave_time,nxt&&nxt[0]);
   const list=[...mine,...Object.keys(TRAVEL_K).filter(k=>!mine.includes(k))];
-  openSheet("怎麼過去",`<form class="edform" id="fLeg"><p class="note">${esc(s.name)} → ${esc(nxt?nxt[1]:"下一站")}</p>
-    <fieldset class="optset"><legend>交通方式</legend><div class="chips">${list.map(k=>`<label class="chipopt"><input type="radio" name="mode" value="${k}"${k===cur?" checked":""}><span>${TRAVEL_K[k]}</span></label>`).join("")}<label class="chipopt"><input type="radio" name="mode" value=""${cur?"":" checked"}><span>不設定</span></label></div></fieldset>
-    <label class="fld">大約幾分鐘<input type="number" name="min" min="0" max="3000" inputmode="numeric" placeholder="${auto?"不填就照時間算："+auto+" 分":"例如 90"}" value="${s.next_min||""}"></label>
-    <p class="note">${auto?`不填的話，會用這裡的離開時間到下一個的抵達時間來算，現在是 ${fmtStay(auto)}。`:"這裡填了離開時間、下一個填了抵達時間的話，不填也會自動算。"}</p>
+  const opt=(k,l,ic)=>`<label class="kindopt"><input type="radio" name="mode" value="${k}"${k===cur?" checked":""}><i>${ic}</i><span>${l}</span></label>`;
+  const kOf=r=>r?r[2]==="交通"?rideOf(r[1]):KIND[r[2]]||"pin":"pin",a=day&&day.s[j];
+  const end=(r,name,t)=>`<li><span class="k-${r?KIND[r[2]]||"spot":"spot"}">${ICON[kOf(r)]||ICON.pin}</span><b>${esc(name)}</b><small>${t}</small></li>`;
+  openSheet("怎麼過去",`<form class="edform" id="fLeg">
+    <ol class="legends">${end(a,s.name,s.leave_time?s.leave_time+" 離開":"")}${end(nxt,nxt?nxt[1]:"下一站",nxt&&nxt[0]?nxt[0]+" 抵達":"")}</ol>
+    <fieldset class="optset"><legend>交通方式</legend><div class="kinds modes">${list.map(k=>opt(k,TRAVEL_K[k],ICON[k])).join("")}${opt("","不設定",ICON.x)}</div></fieldset>
+    <div class="fld" id="legMin"><label for="legN">大約多久</label><div class="stepper"><button type="button" data-d="-5" aria-label="少 5 分鐘">−</button><input id="legN" type="number" name="min" min="0" max="3000" inputmode="numeric" placeholder="${auto||"—"}" value="${s.next_min||""}"><em>分鐘</em><button type="button" data-d="5" aria-label="多 5 分鐘">＋</button></div><p class="note" id="legHint"></p></div>
+    <a class="btn ghost" id="legMap" target="_blank" rel="noopener">${ICON.map}在 Google 地圖看路線</a>
     <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>儲存</button></form>`);
+  {const f=$("fLeg"),n=f.elements.min,q=(r,o)=>(o&&o.mapq)||(r&&r[1])||"",ns=nxt&&STOPS[nxt[5]];
+    const upd=()=>{const k=f.elements.mode.value,v=+n.value||0;$("legMin").hidden=!k;$("legMap").hidden=!k||!nxt||k==="plane"||k==="ship";
+      $("legHint").textContent=v?(v>=60?"約 "+fmtStay(v)+"。":"")+(auto&&v!==auto?`行程上兩站之間留了 ${fmtStay(auto)}${v>auto?"，不夠用":""}。`:""):auto?`沒填，先照行程時間算 ${fmtStay(auto)}。`:"填了離開和抵達時間的話，會自動算。";
+      $("legHint").classList.toggle("bad",!!(auto&&v>auto));
+      if(nxt)$("legMap").href="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(q(a,s))+"&destination="+encodeURIComponent(q(nxt,ns))+"&travelmode="+(k==="car"?"driving":k==="walk"?"walking":"transit")};
+    f.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const v=Math.max(0,Math.min(3000,(+n.value||auto||0)+ +b.dataset.d));n.value=v||"";upd()});
+    f.addEventListener("input",upd);f.addEventListener("change",upd);upd()}
   const f=$("fLeg");wireForm(f,async()=>{const b={};STOP_KEYS.forEach(k=>{b[k]=s[k]==null?"":s[k]});b.next_mode=f.elements.mode.value;b.next_min=b.next_mode?fval(f,"min"):"";
     await api("trips/"+encodeURIComponent(TRIP.slug)+"/stops/"+id,b,"PATCH");wantDay=s.date;closeSheet();await syncData()});
 }
@@ -799,6 +822,8 @@ function openNote(id,edit){
     await api("trips/"+encodeURIComponent(TRIP.slug)+"/stops/"+id,b,"PATCH");wantDay=s.date;closeSheet();await syncData()});
   if(!has)f.elements.note.focus();
 }
+// 行程上的筆記預覽：把換行和「- 」清單符號接成一句
+function notePrev(t){return String(t).split(/\n+/).map(l=>l.replace(/^\s*[-*・•]\s+/,"").trim()).filter(Boolean).map((l,i,a)=>i<a.length-1&&!/[。！？；：，、.!?;:,]$/.test(l)?l+"・":l).join("")}
 // 故事的第一句（沒有故事就用簡介）
 function teaser(sp){const t=String(sp.story||sp.summary||"").replace(/\s+/g," ").trim();if(!t)return"";const m=/^(.{12,90}?[。！？])/.exec(t);return m?m[1]:t.slice(0,80)+(t.length>80?"…":"")}
 // 編輯一天：改標題、拖把手換順序；每個動作各自馬上存
@@ -1156,9 +1181,9 @@ function openTripForm(t){
       <label class="fld">回程日<input type="date" name="end_date" required value="${esc(t.end_date)}"></label></div>
     <label class="fld">副標<input type="text" name="subtitle" maxlength="200" placeholder="例如：道東・札幌・小樽" value="${esc(t.subtitle||"")}" autocomplete="off"></label>
     <label class="fld">封面標籤<input type="text" name="stamp" maxlength="60" placeholder="例如：HOKKAIDO・2027.03" value="${esc(String(t.stamp||"").split(/\n+/).filter(Boolean).join("・"))}" autocomplete="off"></label>
-    <fieldset class="optset"><legend>這趟的交通方式（可以多選）</legend><div class="chips">${Object.keys(TRAVEL_K).map(k=>`<label class="chipopt"><input type="checkbox" name="modes" value="${k}"${(t.modes||[]).includes(k)?" checked":""}><span>${TRAVEL_K[k]}</span></label>`).join("")}</div><p class="note">只選一種的話，每一段移動都先當成它，之後可以個別改。</p></fieldset>
+    <fieldset class="optset"><legend>這趟的交通方式（可以多選）</legend><div class="kinds modes">${Object.keys(TRAVEL_K).map(k=>`<label class="kindopt"><input type="checkbox" name="modes" value="${k}"${(t.modes||[]).includes(k)?" checked":""}><i>${ICON[k]}</i><span>${TRAVEL_K[k]}</span></label>`).join("")}</div><p class="note">只選一種的話，每一段移動都先當成它，之後可以個別改。</p></fieldset>
     <fieldset class="optset"><legend>主題：版面都一樣，只換封面插畫和顏色</legend><div class="themes">${Object.keys(THEMES).map(k=>`<label class="thopt"><input type="radio" name="theme" value="${k}"${k===cur?" checked":""}><span class="thart" style="background:${SKY[k]}">${THUMB[k]}</span><span>${THEMES[k]}</span></label>`).join("")}</div></fieldset>
-    <p class="led-err" role="alert" hidden></p><button type="submit" class="btn" data-go>${isNew?"建立":"儲存"}</button>${isNew?"":`<button type="button" class="btn ghost" id="tImport">匯入行程檔</button>`}</form>`);
+    <p class="led-err" role="alert" hidden></p>${isNew?"":`<button type="button" class="btn ghost" id="tImport">匯入行程檔</button>`}</form>`,{full:true});
   if($("tImport"))$("tImport").onclick=openImport;
   const f=$("fTrip");wireForm(f,async()=>{const b={name:fval(f,"name"),start_date:fval(f,"start_date"),end_date:fval(f,"end_date"),subtitle:fval(f,"subtitle"),stamp:fval(f,"stamp"),theme:fval(f,"theme"),modes:[...f.querySelectorAll("[name=modes]:checked")].map(c=>c.value)};
     if(!b.modes.length){const e=new Error("x");e.user="至少選一種這趟會用到的交通方式。";throw e}
