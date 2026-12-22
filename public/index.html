@@ -226,7 +226,14 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .fab{position:fixed;right:max(20px,calc(50vw - 260px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:25;width:56px;height:56px;border-radius:50%;border:none;background:var(--ink);color:var(--on);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px -6px rgba(0,0,0,.6)}
 .fab svg{width:24px;height:24px}
 .circ.sm{width:36px;height:36px;background:transparent}.circ.sm svg{width:16px;height:16px}
-#vTrip,#vPrep,#vHome{padding-bottom:72px}
+#vTrip,#vPrep,#vHome,#vCost{padding-bottom:72px}
+.cktxt[data-pe],.cost[data-ce]{cursor:pointer}.cktxt[data-pe]:active,.cost[data-ce]:active{opacity:.6}.foot{padding-left:64px!important;padding-right:64px!important}.taphint{text-align:center;font-size:13px;margin-top:14px}
+.costsum{display:flex;flex-direction:column;gap:14px}.costsum small{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.costsum>div>b{display:block;font-size:32px;font-weight:900;line-height:1.25;font-variant-numeric:tabular-nums}.costsum>div>b+b{font-size:24px;color:var(--soft)}
+.costsum .bud{border-top:1px dashed var(--line);padding-top:12px}.costsum p{display:flex;justify-content:space-between;gap:12px;font-size:15px;line-height:1.8;margin:0;color:var(--soft)}.costsum p b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cost{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:12px 0;border-top:1px dashed var(--line);font-size:15px;line-height:1.5}.costs>.cost:first-child{border-top:none;padding-top:2px}
+.c2>.cost{grid-template-columns:minmax(0,1fr) 82px 88px;gap:6px}.c2>.cost b{font-size:14px;letter-spacing:-.2px}.cost span{overflow-wrap:anywhere}.cost b{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.cost.hd b{font-size:12px;color:var(--muted);line-height:1.35}.cost.sum{font-weight:800;border-top:1px solid var(--muted)}.cost.sum span{font-weight:800}
 /* 行前準備清單 */
 .cklist{list-style:none;margin:0;padding:0}
 .ck{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px dashed var(--line)}
@@ -410,7 +417,7 @@ function fmtStay(m){if(m==null)return"";if(m===0)return"";return m>=60?(m%60?`${
 const NOCAR_DAYS=[];
 const TRAVEL_K={car:"開車",walk:"步行",bus:"公車",coach:"客運",train:"火車",hsr:"高鐵",transit:"地鐵電車",ship:"搭船",plane:"飛行"};
 // ---- 花費與行前準備 ----
-const PAID=[],BUDGET=[],PREP=[],DEADLINES=[],BOOKED=[];
+let COSTS=[];const PREP=[],DEADLINES=[],BOOKED=[];
 
 const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
 async function fetchT(url,opts,ms){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...(opts||{}),signal:c.signal})}finally{clearTimeout(t)}}
@@ -637,7 +644,7 @@ let tab="trip",sub="all";
 function showSub(s){sub=s;$("vAll").hidden=s!=="all";$("vNear").hidden=s!=="near";$("vSearch").hidden=s!=="search";if(s==="all")renderAll();if(s==="near")findNear()}
 function refreshTab(){
   if(tab==="spots"&&sub==="all")renderAll();
-  if(tab==="cost")$("vCost").innerHTML=`<section class="card">${costHTML()}</section>`;
+  if(tab==="cost"){$("vCost").innerHTML=costHTML();tapRows($("vCost"),"ce",openCostForm)}
   if(tab==="prep"){$("vPrep").innerHTML=prepHTML();bindPrep()}
   updateFab()}
 function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
@@ -687,8 +694,8 @@ function drawCover(){
   $("cvCount").innerHTML=countdown(TRIP).big;$("cvArt").innerHTML=ART[th];
   $("btnHome").innerHTML=ICON.back;$("btnEdit").innerHTML=ICON.pen;$("fab").innerHTML=ICON.plus;$("nearBtn").innerHTML=ICON.pin+"找附近的景點"}
 // 右下角的新增鈕：行程頁加一站，準備頁加一條
-function updateFab(){const home=view==="home",on=home?!needLogin:haveData&&(tab==="trip"||tab==="prep");$("fab").hidden=!on;if(!$("fab").firstChild)$("fab").innerHTML=ICON.plus;$("fab").setAttribute("aria-label",home?"新增旅遊書":tab==="prep"?"新增行前準備":"新增景點")}
-$("fab").onclick=()=>{if(view==="home")openTripForm(null);else if(tab==="prep")openPrepForm(null);else openStopForm(null,(DAYS[selDay]&&DAYS[selDay].iso)||TRIP.start_date)};
+function updateFab(){const home=view==="home",on=home?!needLogin:haveData&&(tab==="trip"||tab==="prep"||tab==="cost");$("fab").hidden=!on;if(!$("fab").firstChild)$("fab").innerHTML=ICON.plus;$("fab").setAttribute("aria-label",home?"新增旅遊書":tab==="prep"?"新增行前準備":tab==="cost"?"新增花費":"新增景點")}
+$("fab").onclick=()=>{if(view==="home")openTripForm(null);else if(tab==="prep")openPrepForm(null);else if(tab==="cost")openCostForm(null);else openStopForm(null,(DAYS[selDay]&&DAYS[selDay].iso)||TRIP.start_date)};
 function applyData(D){
   if(!D||!D.trip||!Array.isArray(D.stops))return false;
   Object.assign(TRIP,D.trip);if(!Array.isArray(TRIP.budget_cols))TRIP.budget_cols=["",""];
@@ -720,8 +727,7 @@ function applyData(D){
     DAY_GEO[i]=d.s.map(x=>x[3]&&GEO[x[3]]).filter(Boolean).pop()||DAY_GEO[i-1]||null});
   for(let i=DAYS.length-2;i>=0;i--)if(!DAY_GEO[i])DAY_GEO[i]=DAY_GEO[i+1];
   const ex=D.expenses||[],pr=(D.prep||[]).filter(x=>x&&String(x.text||"").trim());
-  PAID.length=0;ex.filter(x=>x.kind==="paid"&&x.amount>0).forEach(x=>PAID.push([String(x.name),Number(x.amount),x.currency==="JPY"?"¥":""]));
-  BUDGET.length=0;ex.filter(x=>x.kind==="budget").forEach(x=>BUDGET.push([String(x.name),String(x.text_a||""),String(x.text_b||"")]));
+  COSTS=ex;
   PREPS=pr;
   BOOKED.length=0;pr.filter(x=>x.kind==="已訂").forEach(x=>BOOKED.push(String(x.text)));
   DEADLINES.length=0;pr.filter(x=>x.kind==="期限").forEach(x=>DEADLINES.push([String(x.title||""),String(x.text)]));
@@ -992,11 +998,11 @@ function renderHome(){
   // 最上面的大卡片：正在旅行的那本，沒有的話就是最近要出發的那本
   const next=list.filter(t=>t.end_date>=now).sort((a,b)=>a.start_date.localeCompare(b.start_date))[0];
   const hero=t=>{const c=countdown(t),th=themeOf(t);return `<button type="button" class="hero" data-slug="${esc(t.slug)}" style="--sky:${SKY[th]}"><span class="hero-in"><span class="hero-l"><span class="cv-tag">${c.state==="now"?"旅行中":"下一趟"}</span><b>${esc(t.name)}</b><small>${fmtRange(t)}・${dayDiff(t.start_date,t.end_date)+1} 天</small></span><span class="cv-count">${c.state==="now"?c.big:c.big.replace("天後出發","<span>天後出發</span>")}</span></span><span class="cv-art">${ART[th]}</span></button>`};
-  const book=t=>{const c=countdown(t),th=themeOf(t);return `<li><button type="button" class="book" data-slug="${esc(t.slug)}"><span class="book-art" style="background:${SKY[th]}">${THUMB[th]}</span><span class="book-t"><b>${esc(t.name)}</b><small>${fmtRange(t)}・${THEMES[th]}</small></span><span class="chip${c.state==="done"?"":" hot"}">${c.chip}</span></button></li>`};
+  const book=t=>{const c=countdown(t),th=themeOf(t);return `<li><button type="button" class="book" data-slug="${esc(t.slug)}"><span class="book-art" style="background:${SKY[th]}">${THUMB[th]}</span><span class="book-t"><b>${esc(t.name)}</b><small>${fmtRange(t)}</small></span><span class="chip${c.state==="done"?"":" hot"}">${c.chip}</span></button></li>`};
   $("vHome").innerHTML=`<div class="home-head"><div><h1>旅遊手帳</h1><p>${list.length?list.length+" 本旅遊書":"每一趟旅行一本"}</p></div>${needLogin?"":`<button type="button" class="circ" id="hAcct" aria-label="系統設定">${ICON.gear}</button>`}</div>
     ${needLogin?`<section class="card"><p class="note">${esc(syncMsg)}</p><div class="gbtn" style="margin-top:12px"></div></section>`:""}
     ${next?hero(next):""}
-    ${list.length?`<h2 class="sec-h">所有旅遊書</h2><ul class="books">${list.map(book).join("")}</ul>`:needLogin?"":`<section class="card"><p class="note">${syncing?"載入中…":syncErr?esc(syncMsg):"還沒有旅遊書，先新增一本。"}</p></section>`}
+    ${list.length?(rest=>rest.length?`<h2 class="sec-h">${next?"其他旅遊書":"所有旅遊書"}</h2><ul class="books">${rest.map(book).join("")}</ul>`:"")(list.filter(t=>t!==next)):needLogin?"":`<section class="card"><p class="note">${syncing?"載入中…":syncErr?esc(syncMsg):"還沒有旅遊書，先新增一本。"}</p></section>`}
 `;updateFab();
   $("vHome").querySelectorAll("[data-slug]").forEach(b=>b.onclick=()=>{location.hash="#/t/"+encodeURIComponent(b.dataset.slug)});
   if($("hAcct"))$("hAcct").onclick=openSettings;
@@ -1030,7 +1036,7 @@ function showHome(){
   $("tripWrap").hidden=true;$("vHome").hidden=false;drawCover();renderHome();window.scrollTo(0,0);syncData()}
 function openTrip(slug){
   view="trip";editing=false;closeSheet();selDay=null;allDrawn=false;haveData=false;lastRaw="";
-  DAYS.length=0;SPOTS.length=0;[PAID,BUDGET,BOOKED,DEADLINES,PREP].forEach(a=>{a.length=0});PREPS=[];
+  DAYS.length=0;SPOTS.length=0;[BOOKED,DEADLINES,PREP].forEach(a=>{a.length=0});PREPS=[];COSTS=[];
   Object.assign(TRIP,{slug,name:"",subtitle:"",stamp:"",modes:[]},TRIPS.find(t=>t.slug===slug)||{});
   try{lastRaw=localStorage.getItem(DKEY+":"+slug)||"";if(lastRaw)haveData=applyData(JSON.parse(lastRaw))}catch(e){lastRaw=""}
   bootMsg="載入行程中…";$("vHome").hidden=true;$("tripWrap").hidden=false;$("q").value="";syncClear();
@@ -1194,20 +1200,63 @@ function openTripForm(t){
 
 // ---- 花費、行前準備 ----
 const nt=n=>"NT$"+n.toLocaleString("en-US");
-const NEEDSHEET=`<p class="note">這趟旅程還沒有這部分的資料，或是資料還沒載入。</p>`;
-function costHTML(){return `<div class="story">${PAID.length?`<section><h4>目前已付（每人）</h4><table class="tbl"><tbody>${PAID.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${r[2]==="¥"?"¥"+r[1].toLocaleString("en-US"):nt(r[1])}</td></tr>`).join("")}<tr class="sum"><td>合計</td><td class="num">${nt(PAID.filter(r=>r[2]!=="¥").reduce((s,r)=>s+r[1],0))}${PAID.some(r=>r[2]==="¥")?`<br>＋ ¥${PAID.filter(r=>r[2]==="¥").reduce((s,r)=>s+r[1],0).toLocaleString("en-US")}`:""}</td></tr></tbody></table></section>`:""}
-${BUDGET.length?`<section><h4>整趟預算估計（每人）</h4><table class="tbl"><thead><tr><th>項目</th><th class="num">${esc(TRIP.budget_cols[0]||"")}</th><th class="num">${esc(TRIP.budget_cols[1]||"")}</th></tr></thead><tbody>${BUDGET.map(r=>`<tr class="${/小計|合計/.test(r[0])?"sum":""}"><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${esc(r[2])}</td></tr>`).join("")}</tbody></table><p class="note">預算是方案 A 文件裡的估計值；已付金額是實際付款。</p></section>`:""}${!PAID.length&&!BUDGET.length?NEEDSHEET:""}</div>`}
+const yen=n=>"¥"+n.toLocaleString("en-US"),money=(n,c)=>c==="JPY"?yen(n):nt(n);
+// 預算存的是文字，例如「¥57,800」「NT$24,300」
+function parseMoney(t){const m=/^\s*(NT\$|¥)\s*([\d,]+(?:\.\d+)?)\s*$/.exec(String(t||""));return m?{c:m[1]==="¥"?"JPY":"TWD",n:+m[2].replace(/,/g,"")}:null}
+const isSum=x=>/小計|合計/.test(x.name);
+function costHTML(){
+  const paid=COSTS.filter(x=>x.kind==="paid"&&x.amount>0),bud=COSTS.filter(x=>x.kind==="budget"),items=bud.filter(x=>!isSum(x)),sums=bud.filter(isSum);
+  if(!paid.length&&!bud.length)return `<section class="card"><p class="note">還沒有花費。按右下角的 ＋ 記一筆已付的錢，或先列預算。</p></section>`;
+  const cols=TRIP.budget_cols,two=bud.some(x=>x.text_b);
+  const tot=(l,f)=>{const o={TWD:0,JPY:0};l.forEach(x=>{const v=f(x);if(v)o[v.c]+=v.n});return o};
+  const big=o=>[o.TWD||!o.JPY?nt(o.TWD):"",o.JPY?yen(o.JPY):""].filter(Boolean);
+  const pt=tot(paid,x=>({c:x.currency==="JPY"?"JPY":"TWD",n:+x.amount})),bt=k=>tot(items,x=>parseMoney(x[k]));
+  // 小計用上面的項目重新加；換算過匯率的合計照填的顯示
+  const sumTxt=(x,k)=>{const v=parseMoney(x[k]);return /小計/.test(x.name)&&v?money(bt(k)[v.c],v.c):x[k]||""};
+  const last=sums.filter(x=>/合計/.test(x.name)).pop(),btxt=k=>last?last[k]:big(bt(k)).join(" ＋ ");
+  const ro=(x,cls)=>`class="${cls}" data-ce="${x.id}" role="button" tabindex="0"`;
+  return `<section class="card costsum"><div><small>已付（每人）</small>${big(pt).map(t=>`<b>${t}</b>`).join("")}</div>${bud.length?`<div class="bud"><small>預算（每人）</small>${(two?["text_a","text_b"]:["text_a"]).map((k,i)=>`<p><span>${esc(cols[i]||"")}</span><b>${esc(btxt(k))}</b></p>`).join("")}</div>`:""}</section>
+  ${paid.length?`<section class="card"><h2 class="grp-h">已付<small>${paid.length} 筆</small></h2><div class="costs">${paid.map(x=>`<div ${ro(x,"cost")}><span>${esc(x.name)}</span><b>${money(+x.amount,x.currency)}</b></div>`).join("")}</div></section>`:""}
+  ${bud.length?`<section class="card"><h2 class="grp-h">預算估計</h2><div class="costs${two?" c2":""}">${two?`<div class="cost hd"><span></span><b>${esc(cols[0]||"")}</b><b>${esc(cols[1]||"")}</b></div>`:""}${items.map(x=>`<div ${ro(x,"cost")}><span>${esc(x.name)}</span><b>${esc(x.text_a)}</b>${two?`<b>${esc(x.text_b)}</b>`:""}</div>`).join("")}${sums.map(x=>`<div ${/小計/.test(x.name)?'class="cost sum"':ro(x,"cost sum")}><span>${esc(x.name)}</span><b>${esc(sumTxt(x,"text_a"))}</b>${two?`<b>${esc(sumTxt(x,"text_b"))}</b>`:""}</div>`).join("")}</div>${last?`<p class="note" style="margin-top:10px">「${esc(last.name)}」是換算過匯率的估計，不會自動重算，要改就點它。</p>`:""}</section>`:""}
+  <p class="note taphint">點一列就可以改或刪除。</p>`}
+function openCostForm(id){
+  const x=id?COSTS.find(c=>c.id===id):{kind:"paid",name:"",currency:"TWD"};if(!x)return;
+  const pa=parseMoney(x.text_a),pb=parseMoney(x.text_b),cols=TRIP.budget_cols,two=!!(cols[1]||x.text_b);
+  // 看不懂的舊文字（不是單純金額）就用文字框照原樣改，免得被清掉
+  const raw=x.kind==="budget"&&((x.text_a&&!pa)||(x.text_b&&!pb)||(pa&&pb&&pa.c!==pb.c)),cur=x.kind==="paid"?x.currency:((pa||pb||{}).c||"TWD");
+  const pick=(name,o,v)=>`<div class="chips">${o.map(([k,l])=>`<label class="chipopt"><input type="radio" name="${name}" value="${k}"${k===v?" checked":""}><span>${l}</span></label>`).join("")}</div>`;
+  const amt=(name,l,v)=>`<label class="fld">${esc(l)}<input ${raw?'type="text"':'type="number" min="0" step="any" inputmode="decimal"'} name="${name}" class="strong" value="${esc(v==null?"":v)}" placeholder="0" autocomplete="off"></label>`;
+  openSheet(id?"編輯花費":"新增花費",`<form class="edform" id="fCost">
+    ${raw?"":`<fieldset class="optset"><legend>類型</legend>${pick("kind",[["paid","已付"],["budget","預算"]],x.kind)}</fieldset>`}
+    <label class="fld">項目<input type="text" name="name" required maxlength="300" placeholder="例如：去程機票" value="${esc(x.name)}" autocomplete="off"></label>
+    ${raw?"":`<fieldset class="optset"><legend>幣別</legend>${pick("cur",[["TWD","台幣"],["JPY","日圓"]],cur)}</fieldset>`}
+    <div data-k="paid">${amt("amount","金額（每人）",x.kind==="paid"?x.amount:pa?pa.n:"")}</div>
+    <div data-k="budget" class="${two?"two":""}">${amt("a",two?cols[0]||"金額":"金額（每人）",raw?x.text_a:pa?pa.n:x.kind==="paid"?x.amount:"")}${two?amt("b",cols[1]||"金額 2",raw?x.text_b:pb?pb.n:""):""}</div>
+    <p class="led-err" role="alert" hidden></p></form>`,{full:true,del:!!id});
+  const f=$("fCost"),base="trips/"+encodeURIComponent(TRIP.slug)+"/costs",kind=()=>raw?"budget":f.elements.kind.value;
+  const show=()=>f.querySelectorAll("[data-k]").forEach(e=>{e.hidden=e.dataset.k!==kind()});
+  if(!raw)f.querySelectorAll("[name=kind]").forEach(r=>r.onchange=show);show();
+  wireForm(f,async()=>{const need=t=>{const e=new Error("x");e.user=t;throw e},k=kind(),b={kind:k,name:fval(f,"name")};if(!b.name)need("項目名稱不能是空的。");
+    const v=n=>{const t=f.elements[n]?String(f.elements[n].value).trim():"";return raw?t:+t>0?money(+t,f.elements.cur.value):""};
+    if(k==="paid"){b.amount=+f.elements.amount.value;b.currency=f.elements.cur.value;if(!(b.amount>0))need("要填金額。")}
+    else{b.text_a=v("a");b.text_b=v("b");if(!b.text_a&&!b.text_b)need("要填金額。")}
+    await api(id?base+"/"+id:base,b,id?"PATCH":"POST");closeSheet();await syncData()},
+    async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()},["刪除這一筆？",x.name?`「${x.name}」`:""]);
+  if(!id)f.elements.name.focus();
+}
 function prepHTML(){
   if(!PREPS.length)return `<section class="card"><p class="note">還沒有行前準備。按右下角的 ＋ 新增要帶的東西、要記得的期限。</p></section>`;
-  const row=(p,box)=>`<li class="ck${p.done?" done":""}">${box?`<label class="ckbox"><input type="checkbox" data-ck="${p.id}"${p.done?" checked":""} aria-label="完成"><i></i></label>`:""}<div class="cktxt">${p.title?`<b>${esc(p.title)}</b>`:""}${linkify(p.text)}</div><button type="button" class="circ sm" data-pe="${p.id}" aria-label="編輯這一條">${ICON.pen}</button></li>`;
+  const row=(p,box)=>`<li class="ck${p.done?" done":""}">${box?`<label class="ckbox"><input type="checkbox" data-ck="${p.id}"${p.done?" checked":""} aria-label="完成"><i></i></label>`:""}<div class="cktxt" data-pe="${p.id}" role="button" tabindex="0">${p.title?`<b>${esc(p.title)}</b>`:""}${linkify(p.text)}</div></li>`;
   const sec=(kind,title,box)=>{const l=PREPS.filter(p=>(p.kind==="已訂"||p.kind==="期限"?p.kind:"清單")===kind);const left=l.filter(p=>!p.done).length;
     return l.length?`<section class="card"><h2 class="grp-h">${title}${box?`<small>${left?"還有 "+left+" 項":"都好了"}</small>`:""}</h2><ul class="cklist">${l.map(p=>row(p,box)).join("")}</ul></section>`:""};
-  return sec("清單","出發前準備",true)+sec("期限","期限與提醒",true)+sec("已訂","已訂的",false)}
+  return sec("清單","出發前準備",true)+sec("期限","期限與提醒",true)+sec("已訂","已訂的",false)+`<p class="note taphint">點文字就可以改內容或刪除。</p>`}
 function bindPrep(){
   const base="trips/"+encodeURIComponent(TRIP.slug)+"/prep/";
   $("vPrep").querySelectorAll("[data-ck]").forEach(c=>c.onchange=async()=>{const id=+c.dataset.ck,p=PREPS.find(x=>x.id===id);c.closest(".ck").classList.toggle("done",c.checked);
     try{await api(base+id,{done:c.checked},"PATCH");if(p)p.done=c.checked;syncData()}catch(e){c.checked=!c.checked;c.closest(".ck").classList.toggle("done",c.checked)}});
-  $("vPrep").querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>openPrepForm(+b.dataset.pe))}
+  tapRows($("vPrep"),"pe",openPrepForm)}
+// 整列點了就編輯；列裡面的連結照常打開
+function tapRows(box,key,fn){box.querySelectorAll(`[data-${key}]`).forEach(b=>{b.onclick=e=>{if(!e.target.closest("a"))fn(+b.dataset[key])};b.onkeydown=e=>{if(e.target===b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();fn(+b.dataset[key])}}})}
 function openPrepForm(id){
   const p=id?PREPS.find(x=>x.id===id):{kind:"清單",title:"",text:""};if(!p)return;
   const kind=p.kind==="已訂"||p.kind==="期限"?p.kind:"清單",KN={清單:"要準備的",期限:"期限、提醒",已訂:"已訂的"};

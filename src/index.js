@@ -59,6 +59,11 @@ async function route(request, url, env, who) {
       if (m === "PATCH") return updatePrep(db, trip, +seg[3], await readJson(request));
       if (m === "DELETE") return deletePrep(db, trip, +seg[3]);
     }
+    if (m === "POST" && seg.length === 3 && seg[2] === "costs") return saveCost(db, trip, null, await readJson(request));
+    if (seg.length === 4 && seg[2] === "costs" && /^\d+$/.test(seg[3])) {
+      if (m === "PATCH") return saveCost(db, trip, +seg[3], await readJson(request));
+      if (m === "DELETE") return deleteCost(db, trip, +seg[3]);
+    }
     if (m === "PUT" && seg.length === 4 && seg[2] === "days" && ISO.test(seg[3])) return updateDay(db, trip, seg[3], await readJson(request));
   }
   return json({ ok: false, error: "not found" }, 404);
@@ -286,6 +291,34 @@ async function updatePrep(db, trip, id, b) {
 async function deletePrep(db, trip, id) {
   const r = await db.prepare(`DELETE FROM prep WHERE id = ? AND trip_id = ?`).bind(id, trip.id).run();
   if (!r.meta.changes) return json({ ok: false, error: "prep not found" }, 404);
+  return json({ ok: true });
+}
+
+// ---- 花費：已付（paid）或預算（budget），新增和修改共用 ----
+async function saveCost(db, trip, id, b) {
+  const name = str(b && b.name, 300).trim();
+  if (!name) return bad("name required");
+  if (b.kind !== "paid" && b.kind !== "budget") return bad("bad kind");
+  const paid = b.kind === "paid", amount = paid ? numIn(b.amount, 0.01, 1e9) : null;
+  if (paid && amount == null) return bad("amount required");
+  const cur = paid && b.currency === "JPY" ? "JPY" : "TWD";
+  const a = paid ? "" : str(b.text_a, 100).trim(), z = paid ? "" : str(b.text_b, 100).trim();
+  if (!paid && !a && !z) return bad("amount required");
+  const next = () => db.prepare(`SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM expenses WHERE trip_id = ? AND kind = ?`).bind(trip.id, b.kind).first("n");
+  if (id == null) {
+    const r = await db.prepare(`INSERT INTO expenses (trip_id, kind, name, amount, currency, text_a, text_b, sort) VALUES (?,?,?,?,?,?,?,?)`)
+      .bind(trip.id, b.kind, name, amount, cur, a, z, await next()).run();
+    return json({ ok: true, id: r.meta.last_row_id });
+  }
+  const old = await db.prepare(`SELECT kind, sort FROM expenses WHERE id = ? AND trip_id = ?`).bind(id, trip.id).first();
+  if (!old) return json({ ok: false, error: "cost not found" }, 404);
+  await db.prepare(`UPDATE expenses SET kind = ?, name = ?, amount = ?, currency = ?, text_a = ?, text_b = ?, sort = ? WHERE id = ? AND trip_id = ?`)
+    .bind(b.kind, name, amount, cur, a, z, old.kind === b.kind ? old.sort : await next(), id, trip.id).run();
+  return json({ ok: true });
+}
+async function deleteCost(db, trip, id) {
+  const r = await db.prepare(`DELETE FROM expenses WHERE id = ? AND trip_id = ?`).bind(id, trip.id).run();
+  if (!r.meta.changes) return json({ ok: false, error: "cost not found" }, 404);
   return json({ ok: true });
 }
 
