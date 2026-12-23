@@ -2,7 +2,7 @@
 // 所以不需要在 Cloudflare 後台或指令列手動建表。
 // 新增欄位或資料表時：在陣列最後加一個新版本，不要改已經上線的舊版本。
 import { HOKKAIDO_SPOTS } from "./seed-hokkaido.js";
-import { AKITA_TRIP, AKITA_SPOTS, AKITA_DAYS, AKITA_STOPS, AKITA_PREP } from "./seed-akita.js";
+import { AKITA_TRIP, AKITA_SPOTS, AKITA_DAYS, AKITA_STOPS, AKITA_PREP, AKITA_FIXES } from "./seed-akita.js";
 
 const SCHEMA_1 = [
   // 旅程：一列是一趟旅行
@@ -137,6 +137,15 @@ function seedAkita(db) {
   return out;
 }
 
+// 依 2/4 出發那團的正式頁面校正；內容已經被改過的就不動
+function fixAkita(db) {
+  const T = `(SELECT id FROM trips WHERE slug = '${AKITA_TRIP.slug}')`;
+  return AKITA_FIXES.map(([table, col, was, now]) => {
+    const own = table === "spots" ? "" : ` AND trip_id = ${T}`;
+    return db.prepare(`UPDATE ${table} SET ${col} = ? WHERE ${col} = ?${own}`).bind(now, was);
+  });
+}
+
 const MIGRATIONS = [
   { id: 1, run: (db) => SCHEMA_1.map((q) => db.prepare(q)) },
   { id: 2, run: seedHokkaido },
@@ -150,6 +159,7 @@ const MIGRATIONS = [
   { id: 6, run: (db) => [db.prepare(`ALTER TABLE trips ADD COLUMN modes TEXT NOT NULL DEFAULT '[]'`)] },
   // 秋田四日團
   { id: 7, run: seedAkita },
+  { id: 8, run: fixAkita },
 ];
 
 let ready = null; // 每個執行環境只檢查一次
