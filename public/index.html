@@ -18,6 +18,35 @@ html[data-app=paper]{--bg:#F4EEE2;--card:#FFFBF3;--raise:#F0E8D8;--line:#E0D5C0;
 html[data-app=sakura]{--bg:#FBF1F2;--card:#FFFFFF;--raise:#F8E4E7;--line:#EFD3D8;--ink:#3A2A30;--muted:#8A6F78;--soft:#6B5059;--blue:#B6456A;--sel:#B6456A;--deep:#F6E6E9;--tile:#FBE9EC}
 html[data-app=mint]{--bg:#EEF6F1;--card:#FFFFFF;--raise:#E0EFE6;--line:#CFE3D7;--ink:#1F3229;--muted:#64796D;--soft:#4A5F54;--blue:#1F7A5A;--sel:#1F7A5A;--deep:#E4F0E9;--tile:#E3F1E9}
 html[data-app=sky]{--bg:#EEF3FB;--card:#FFFFFF;--raise:#E1E9F7;--line:#D0DBEE;--ink:#1E2A44;--muted:#66728C;--soft:#4B5873;--blue:#2F5FC4;--sel:#2F5FC4;--deep:#E4EBF7;--tile:#E6EDFA}
+/* 風格主題：底圖（--page）、字體（--hf）、圓角（data-round）都會變 */
+html[data-app=dusk]{--bg:#25275C;--card:#312C6C;--raise:#3D377F;--line:#544A92;--sel:#7A4E9E;--blue:#FFC58F;--muted:#C6BBE2;--soft:#DAD2EE;--deep:#2B2863;
+--page:radial-gradient(circle at 12% 9%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 34% 16%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 67% 7%,#fff 0 1.3px,transparent 1.9px),radial-gradient(circle at 88% 19%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 52% 27%,#ffffffb0 0 1px,transparent 1.6px),radial-gradient(circle at 21% 36%,#ffffff90 0 1px,transparent 1.6px),radial-gradient(circle at 79% 39%,#ffffffa0 0 1.1px,transparent 1.7px),linear-gradient(180deg,#25275C 0,#3E3474 42%,#7A4C8E 74%,#B0657F 100%)}
+html[data-app=aurora]{--bg:#06141B;--card:#0F232C;--raise:#17313B;--line:#23454F;--sel:#1D5A5C;--blue:#7DF0C4;--muted:#9FBBC0;--soft:#C5DADC;--deep:#0B1C24;
+--page:radial-gradient(90% 26% at 18% 24%,#1FD6A04d,transparent 70%),radial-gradient(80% 22% at 84% 40%,#5B6CFF55,transparent 70%),radial-gradient(70% 20% at 34% 62%,#B25CFF38,transparent 70%),linear-gradient(180deg,#06141B,#081C26)}
+html[data-app=neon]{--bg:#0B0817;--card:#171130;--raise:#221A44;--line:#4A2F7E;--sel:#7B2FBE;--blue:#4FE9FF;--muted:#B3A5D8;--soft:#D3C9EE;--deep:#120D26;
+--page:linear-gradient(#FF4FD81c 1px,transparent 1px) 0 0/100% 34px,linear-gradient(90deg,#4FE9FF14 1px,transparent 1px) 0 0/34px 100%,radial-gradient(90% 40% at 50% 104%,#FF3EB56b,transparent 72%),linear-gradient(180deg,#0B0817,#1A0B33)}
+html[data-app=neon] :is(.card,.a-day,.book,.setgrp,.legends){box-shadow:0 0 0 1px #FF4FD833,0 0 22px -6px #B44FFF80}
+html[data-app=notes]{--bg:#FAF6EA;--card:#FFFEFA;--raise:#F3ECD9;--line:#DCD2B9;--ink:#33302A;--muted:#766D5B;--soft:#575043;--blue:#B23F2C;--sel:#B23F2C;--deep:#F5EFDF;--tile:#F3ECD9;--hf:"LXGW WenKai TC";
+--page:radial-gradient(circle,#DDD3B8 0 1px,transparent 1.5px) 0 0/20px 20px,#FAF6EA}
+html[data-app=notes] body{font-family:"LXGW WenKai TC","Noto Sans TC",system-ui,sans-serif}
+html[data-app=notes] :is(.card,.a-day,.book,.setgrp){border-style:dashed;box-shadow:3px 4px 0 #E6DCC3}
+html[data-app=ticket]{--bg:#EBDDBB;--card:#FBF3DD;--raise:#EFE1BE;--line:#C9B481;--ink:#3A2C1C;--muted:#6F5C3D;--soft:#594930;--blue:#1C6A64;--sel:#1C6A64;--deep:#F3E8CB;--tile:#EFE1BE;--hf:"Noto Serif TC";
+--page:repeating-linear-gradient(135deg,#0000 0 11px,#C9B4812e 11px 12px),#EBDDBB}
+html[data-app=ticket] :is(.card,.a-day,.setgrp){border:5px double var(--line)}
+html[data-app=news]{--bg:#F5F4EF;--card:#FFFFFF;--raise:#ECEAE2;--line:#BDBAB0;--ink:#161616;--muted:#5F5D57;--soft:#3C3B37;--blue:#161616;--sel:#161616;--deep:#F5F4EF;--tile:#ECEAE2;--hf:"Noto Serif TC";--page:#F5F4EF}
+html[data-app=news] :is(.card,.a-day,.setgrp){border-width:3px 0 1px;border-color:var(--ink) transparent var(--line)}
+html[data-app=candy]{--bg:#FFEAF4;--card:#FFFFFF;--raise:#F8E8FB;--line:#EBD3F0;--ink:#3B2A4E;--muted:#7C6890;--soft:#5E4B73;--blue:#8A3FD1;--sel:#8A3FD1;--deep:#FBEFFB;--tile:#F5E6FB;
+--page:radial-gradient(70% 26% at 92% 30%,#FFD9B0a0,transparent 70%),radial-gradient(80% 30% at 4% 58%,#C9C2FFb0,transparent 70%),linear-gradient(180deg,#FFEAF4,#E4EFFF)}
+html[data-app=beach]{--bg:#DDF1F8;--card:#FFFFFF;--raise:#E2F1F5;--line:#C2DEE6;--ink:#15333F;--muted:#547180;--soft:#3A5763;--blue:#0C6F8E;--sel:#0C6F8E;--deep:#EDF7FA;--tile:#E2F1F5;
+--page:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 150' preserveAspectRatio='none'%3E%3Cpath d='M0 40q50-24 100 0t100 0 100 0 100 0v110H0z' fill='%2389D3E0' opacity='.55'/%3E%3Cpath d='M0 70q50-22 100 0t100 0 100 0 100 0v80H0z' fill='%23C5EBEE'/%3E%3Cpath d='M0 98q60-18 130 0t140 0 130-4v56H0z' fill='%23F3E3BF'/%3E%3C/svg%3E") bottom/100% 150px no-repeat,linear-gradient(180deg,#DDF1F8,#C9EBF1)}
+html[data-light] .kindopt input:checked+i{border-color:var(--blue);box-shadow:0 0 0 1.5px var(--blue)}
+html[data-style] body{background:transparent}
+html[data-style] body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--page);pointer-events:none}
+html[data-style] :is(.topbar,.days){background:color-mix(in srgb,var(--bg) 30%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html[data-style] .sheet.full,html[data-style] .sheet-box{background:var(--page)}html[data-style] .sheet.full .sheet-box{background:none}
+:is(h1,h2,h3,h4,.sname,.book b,.hero b,.cktxt b){font-family:var(--hf,"Noto Sans TC"),"Noto Sans TC",system-ui,sans-serif}
+html[data-round=sq] :is(.card,.a-day,.hero,.book,.book-art,.infocard,.setgrp,.legends,.spcard,.splist,.storybtn,.story section,.tile,.tile-ph,.addrow,.stepper,.banner,.edrow,.ask-box,.thopt,.thart,.wimg,.notesheet,.fld input,.fld select,.fld textarea,.days button,.tabs button,.btn,.kindopt i,.chipopt span,.pill,.chip,.cv-tag,.qwrap input,.mapbtn){border-radius:3px}
+html[data-round=big] :is(.card,.a-day,.hero,.setgrp,.infocard){border-radius:30px}html[data-round=big] :is(.book,.legends,.days button,.kindopt i){border-radius:24px}
 html[data-light] :is(.hero,.cover,.editbar){--ink:#EEF1FA;--muted:#B9C0D8;--soft:#C9D1EC;color:var(--ink)}
 html[data-motion=off] .cover::before,html[data-motion=off] .cover::after{display:none}
 html[data-motion=off] .cover .train{animation:none}
@@ -1010,14 +1039,25 @@ function renderHome(){
 }
 // ---- 系統設定：存在這支手機，不跟著帳號走 ----
 const SETKEY="trips-settings-v1";
-const APPS={night:["夜藍","#0E1424","#9DB4FF"],cocoa:["暖棕","#1C1915","#F2C078"],forest:["森綠","#0F1A17","#8FE0BE"],graphite:["石墨","#121214","#B9C2FF"],plum:["莓紫","#17121F","#D2B0FF"],wine:["酒紅","#1D1114","#FFAFC0"],ocean:["深海","#0B1A20","#7FD8EE"],ink:["純黑","#000","#F1DFA8"],paper:["米白","#F4EEE2","#9A5B1E",1],sakura:["櫻粉","#FBF1F2","#B6456A",1],mint:["薄荷","#EEF6F1","#1F7A5A",1],sky:["晴空","#EEF3FB","#2F5FC4",1]};
+const APPS={night:["夜藍","#0E1424","#9DB4FF"],cocoa:["暖棕","#1C1915","#F2C078"],forest:["森綠","#0F1A17","#8FE0BE"],graphite:["石墨","#121214","#B9C2FF"],plum:["莓紫","#17121F","#D2B0FF"],wine:["酒紅","#1D1114","#FFAFC0"],ocean:["深海","#0B1A20","#7FD8EE"],ink:["純黑","#000","#F1DFA8"],paper:["米白","#F4EEE2","#9A5B1E",1],sakura:["櫻粉","#FBF1F2","#B6456A",1],mint:["薄荷","#EEF6F1","#1F7A5A",1],sky:["晴空","#EEF3FB","#2F5FC4",1],
+  // 風格主題：第 5 格是 { round 圓角, font 要載入的字體 }
+  dusk:["暮色","linear-gradient(180deg,#25275C,#7A4C8E 70%,#D98A86)","#FFC58F",0,{}],aurora:["極光","radial-gradient(90% 50% at 20% 30%,#1FD6A0aa,transparent),radial-gradient(80% 50% at 90% 55%,#5B6CFFaa,transparent),#06141B","#7DF0C4",0,{}],
+  neon:["霓虹","linear-gradient(#FF4FD844 1px,transparent 1px) 0 0/100% 12px,linear-gradient(90deg,#4FE9FF33 1px,transparent 1px) 0 0/12px 100%,linear-gradient(180deg,#0B0817,#5A1470)","#4FE9FF",0,{}],
+  beach:["海邊","linear-gradient(180deg,#DDF1F8 45%,#89D3E0 45% 62%,#C5EBEE 62% 78%,#F3E3BF 78%)","#0C6F8E",1,{}],
+  candy:["糖果","linear-gradient(150deg,#FFD9E9,#E6D9FF 55%,#D3E6FF)","#8A3FD1",1,{round:"big"}],
+  notes:["手帳紙","radial-gradient(circle,#B9AB86 0 1px,transparent 1.5px) 0 0/10px 10px,#FAF6EA","#B23F2C",1,{round:"sq",font:"LXGW+WenKai+TC:wght@400;700"}],
+  ticket:["老車票","repeating-linear-gradient(135deg,#0000 0 6px,#C9B48166 6px 7px),#EBDDBB","#1C6A64",1,{round:"sq",font:"Noto+Serif+TC:wght@700;900"}],
+  news:["報紙","linear-gradient(#161616 0 0) 0 18%/100% 3px no-repeat,#F5F4EF","#161616",1,{round:"sq",font:"Noto+Serif+TC:wght@700;900"}]};
 const SET=Object.assign({app:"night",motion:true,start:"shelf"},(()=>{try{return JSON.parse(localStorage.getItem(SETKEY)||"{}")||{}}catch(e){return{}}})());
-function applySettings(){const h=document.documentElement;h.dataset.app=APPS[SET.app]?SET.app:"night";if((APPS[SET.app]||[])[3])h.dataset.light="1";else delete h.dataset.light;h.dataset.motion=SET.motion?"on":"off";paintChrome()}
+function applySettings(){const h=document.documentElement;h.dataset.app=APPS[SET.app]?SET.app:"night";if((APPS[SET.app]||[])[3])h.dataset.light="1";else delete h.dataset.light;
+  const st=(APPS[SET.app]||[])[4];if(st)h.dataset.style="1";else delete h.dataset.style;if(st&&st.round)h.dataset.round=st.round;else delete h.dataset.round;
+  if(st&&st.font&&!document.querySelector(`link[data-font="${st.font}"]`)){const l=document.createElement("link");l.rel="stylesheet";l.dataset.font=st.font;l.href="https://fonts.googleapis.com/css2?family="+st.font+"&display=swap";document.head.append(l)}
+  h.dataset.motion=SET.motion?"on":"off";paintChrome()}
 function saveSettings(){try{localStorage.setItem(SETKEY,JSON.stringify(SET))}catch(e){}applySettings()}
 async function openSettings(){
   const tok=openSheet("系統設定",`<div class="edform">
-    <div class="setgrp"><h4>APP 主題</h4>${[["深色",0],["淺色",1]].map(([t,l])=>`<p class="swlab">${t}</p><div class="swatches">${Object.keys(APPS).filter(k=>!!APPS[k][3]==!!l).map(k=>`<label class="swopt"><input type="radio" name="app" value="${k}"${k===SET.app?" checked":""}><i style="background:${APPS[k][1]};--a:${APPS[k][2]}"></i><span>${APPS[k][0]}</span></label>`).join("")}</div>`).join("")}
-      <p class="note">整個 App 的底色。每本旅遊書的封面主題在各自的「編輯」裡選。</p></div>
+    <div class="setgrp"><h4>APP 主題</h4>${[["風格",2],["素色・深",0],["素色・淺",1]].map(([t,l])=>`<p class="swlab">${t}</p><div class="swatches">${Object.keys(APPS).filter(k=>l===2?APPS[k][4]:!APPS[k][4]&&!!APPS[k][3]==!!l).map(k=>`<label class="swopt"><input type="radio" name="app" value="${k}"${k===SET.app?" checked":""}><i style="background:${APPS[k][1]};--a:${APPS[k][2]}"></i><span>${APPS[k][0]}</span></label>`).join("")}</div>`).join("")}
+      <p class="note">風格類的背景、字體和卡片形狀都會變，素色類只換顏色。每本旅遊書的封面主題在各自的「編輯」裡選。</p></div>
     <div class="setgrp"><h4>顯示</h4>
       <label class="setrow"><span>動畫<small>飄雪、小火車和行程上流動的點線</small></span><span class="switch"><input type="checkbox" id="setMotion"${SET.motion?" checked":""}><i></i></span></label>
       <label class="setrow"><span>打開 App 時直接進下一趟<small>關掉的話先到書架</small></span><span class="switch"><input type="checkbox" id="setStart"${SET.start==="next"?" checked":""}><i></i></span></label></div>
