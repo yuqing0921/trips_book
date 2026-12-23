@@ -29,6 +29,7 @@
 | `POST /api/trips/:slug/stops` | 新增一站 |
 | `PATCH`、`DELETE /api/trips/:slug/stops/:id` | 修改、刪除一站 |
 | `PUT /api/trips/:slug/days/:date` | 改當天標題、站點順序 |
+| `POST /api/trips/from-file` | 用行程檔建立一整本（含景點故事），格式：`{ trip, spots, days, rows, prep, paid, budget }` |
 | `POST /api/spots` | 新增景點故事（景點不綁旅遊書，每本共用） |
 | `PATCH /api/spots/:id` | 修改景點故事 |
 | `POST /api/trips/:slug/import` | 用試算表格式的資料整批取代這趟旅程的行程、花費、行前準備 |
@@ -39,7 +40,7 @@
 
 ## 私人資料
 
-這個專案是公開的。訂單編號、金額、筆記只存在資料庫，不寫進程式碼；`private/` 已經列在 `.gitignore`。
+這個專案是公開的。訂單編號、金額、筆記只存在資料庫，不寫進程式碼。每趟旅程的內容也一樣，用行程檔從 App 建立；`private/` 已經列在 `.gitignore`。
 
 ## 本機開發
 

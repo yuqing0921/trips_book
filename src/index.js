@@ -42,6 +42,7 @@ async function route(request, url, env, who) {
   if (m === "POST" && seg.length === 1 && seg[0] === "spots") return createSpot(env.DB, await readJson(request));
   if (m === "PATCH" && seg.length === 2 && seg[0] === "spots") return updateSpot(env.DB, seg[1], await readJson(request));
   if (m === "DELETE" && seg.length === 2 && seg[0] === "spots") return deleteSpot(env.DB, seg[1]);
+  if (m === "POST" && seg.length === 2 && seg[0] === "trips" && seg[1] === "from-file") return createFromFile(env.DB, await readJson(request));
   if (seg[0] === "trips" && seg[1]) {
     const db = env.DB;
     const trip = await db.prepare(`SELECT * FROM trips WHERE slug = ?`).bind(seg[1]).first();
@@ -131,11 +132,26 @@ function tripFields(b) {
 async function createTrip(db, body) {
   const f = tripFields(body);
   if (f.error) return bad(f.error);
+  return json({ ok: true, slug: await insertTrip(db, f) });
+}
+// 用行程檔建立整本：{ trip: {名稱、日期…}, spots, days, rows, prep, paid, budget }
+async function createFromFile(db, body) {
+  const f = tripFields(body && body.trip);
+  if (f.error) return bad(f.error);
+  const slug = await insertTrip(db, f);
+  const trip = await db.prepare(`SELECT * FROM trips WHERE slug = ?`).bind(slug).first();
+  let r;
+  try { r = await importTrip(db, trip, body); } catch (e) { await db.prepare(`DELETE FROM trips WHERE id = ?`).bind(trip.id).run(); throw e; }
+  // 內容讀不進去就不要留下一本空的
+  if (r.status !== 200) { await db.prepare(`DELETE FROM trips WHERE id = ?`).bind(trip.id).run(); return r; }
+  return json({ ok: true, slug, imported: (await r.json()).imported });
+}
+async function insertTrip(db, f) {
   const rand = [...crypto.getRandomValues(new Uint8Array(3))].map((x) => x.toString(16).padStart(2, "0")).join("");
   const slug = `t${f.start.replace(/-/g, "")}-${rand}`;
   await db.prepare(`INSERT INTO trips (slug, name, start_date, end_date, subtitle, stamp, year, theme, modes) VALUES (?,?,?,?,?,?,?,?,?)`)
     .bind(slug, f.name, f.start, f.end, f.subtitle, f.stamp, f.year, f.theme, f.modes).run();
-  return json({ ok: true, slug });
+  return slug;
 }
 
 async function updateTrip(db, trip, body) {
@@ -331,6 +347,7 @@ const hhmm = (v) => { const m = /^(\d{1,2})\s*[:：]\s*(\d{2})$/.exec(str(v).tri
 const posInt = (v) => { const n = parseInt(v, 10); return n > 0 ? n : null; };
 
 function isoDate(trip, mmdd) {
+  if (ISO.test(str(mmdd).trim())) return str(mmdd).trim();
   const m = /^(\d{1,2})\s*\/\s*(\d{1,2})$/.exec(str(mmdd).trim());
   if (!m) return "";
   const mo = +m[1], d = +m[2];
@@ -359,7 +376,15 @@ async function importTrip(db, trip, body) {
     const date = isoDate(trip, x && x.date);
     if (date) dayInfo.set(date, { title: str(x.title, 100).trim(), note: str(x.note, 4000).trim() });
   }
-  const count = { stops: 0, days: 0, paid: 0, budget: 0, prep: 0, skipped: 0, keptCost: !hasCost, keptPrep: !hasPrep };
+  const count = { spots: 0, stops: 0, days: 0, paid: 0, budget: 0, prep: 0, skipped: 0, keptCost: !hasCost, keptPrep: !hasPrep };
+  // 檔案附的景點故事：只新增沒有的，已經有的（可能改過）不動
+  for (const x of (Array.isArray(t.spots) ? t.spots : []).slice(0, 200)) {
+    const id = str(x && x.id, 60).trim(), sf = spotFields(x);
+    if (!/^[a-z0-9-]+$/i.test(id) || sf.error || known.has(id)) continue;
+    st.push(db.prepare(`INSERT INTO spots (id, ${SPOT_SET.join(", ")}, sort) VALUES (?, ${SPOT_SET.map(() => "?").join(", ")}, (SELECT COALESCE(MAX(sort), 0) + 1 FROM spots))`)
+      .bind(id, ...SPOT_SET.map((k) => sf[k])));
+    known.add(id); count.spots++;
+  }
   const titles = new Map(), order = new Map();
   for (const r of t.rows) {
     const date = isoDate(trip, r && r.date), name = str(r && r.name, 200).trim();

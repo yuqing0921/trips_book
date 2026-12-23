@@ -166,7 +166,7 @@ body[data-theme=snow] .cover::after{top:-260px;opacity:.9;background-image:radia
 .stepper button{flex:none;width:46px;height:46px;border:none;border-radius:12px;background:var(--raise);color:var(--ink);font-size:20px;font-weight:700}
 .stepper input{flex:1;min-height:0!important;height:46px;border:none!important;background:none!important;text-align:right;font-size:22px;font-weight:800!important;padding:0!important;-moz-appearance:textfield}.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
 .stepper em{flex:1;font-style:normal;padding-left:6px}.fld .note{font-weight:400;font-size:13px}.note.bad{color:var(--warn)}
-.spcard+.led-tools{margin-top:8px}#legMap{text-decoration:none}
+.spcard+.led-tools{margin-top:8px}.fld input[type=file]{padding:9px 12px;font-size:14px}.fld input[type=file]::file-selector-button{border:none;border-radius:10px;background:var(--raise);color:var(--ink);font:inherit;font-weight:700;padding:5px 12px;margin-right:10px}#legMap{text-decoration:none}
 .chipopt{position:relative}
 .chipopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .chipopt span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
@@ -1112,6 +1112,24 @@ function openStopForm(id,date){
     async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()},["刪除這個景點？",id?`「${s.name}」會從行程裡拿掉，筆記也會一起刪除。`:""]);
 }
 // ---- 匯入行程檔：整批取代這本旅遊書的行程 ----
+// 用行程檔建立一整本：名稱、日期、每一站、景點故事、行前準備都在檔案裡
+function openFromFile(){
+  openSheet("用行程檔建立",`<div class="edform"><p class="note">選行程檔（.json），會建立一本新的旅遊書，不會動到其他旅遊書。</p>
+    <label class="fld">行程檔<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
+    <section class="card" id="impBox" hidden></section>
+    <p class="led-err" id="impErr" role="alert" hidden></p><button type="button" class="btn" id="impGo" disabled>建立旅遊書</button></div>`);
+  let data=null;const go=$("impGo"),err=t=>{$("impErr").textContent=t;$("impErr").hidden=!t};
+  $("impFile").onchange=async()=>{data=null;go.disabled=true;err("");$("impBox").hidden=true;let j=null;
+    try{j=JSON.parse(await $("impFile").files[0].text())}catch(e){}
+    if(!j||!Array.isArray(j.rows)||!j.rows.length){err("讀不出這個檔案，要是行程檔（.json）。");return}
+    const t=j.trip;if(!t||!t.name||!t.start_date||!t.end_date){err("這個檔案沒有旅遊書的名稱和日期。先自己新增一本，再從它的設定裡匯入。");return}
+    data=j;const n=k=>Array.isArray(j[k])?j[k].length:0;
+    $("impBox").innerHTML=`<h2 class="grp-h">${esc(t.name)}</h2><p class="note">${esc(fmtRange(t))}・${dayDiff(t.start_date,t.end_date)+1} 天<br>${[[n("rows"),"站"],[n("spots"),"個景點故事"],[n("prep"),"項行前準備"],[n("paid")+n("budget"),"筆花費"]].filter(x=>x[0]).map(x=>x[0]+" "+x[1]).join("、")}</p>${TRIPS.some(x=>x.name===t.name&&x.start_date===t.start_date)?'<p class="note bad" style="margin-top:8px">已經有一本同名同日期的旅遊書，再建立會變成兩本。</p>':""}`;
+    $("impBox").hidden=false;go.disabled=false};
+  go.onclick=async()=>{if(!data)return;go.disabled=true;go.textContent="建立中…";err("");
+    try{const r=await api("trips/from-file",data);closeSheet();location.hash="#/t/"+encodeURIComponent(r.slug)}
+    catch(e){go.disabled=false;go.textContent="建立旅遊書";err(e.login?"需要重新登入後再試一次。":"沒有建立成功，沒有留下任何東西。檢查檔案內容和網路後再試一次。")}};
+}
 function openImport(){
   openSheet("匯入行程檔",`<div class="edform"><p class="note">選行程檔（.json）。會整批取代「${esc(TRIP.name)}」現在的每一天和每一站，包括筆記；檔案裡沒有花費和行前準備的話，那兩塊會保留。</p>
     <label class="fld">行程檔<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
@@ -1189,8 +1207,8 @@ function openTripForm(t){
     <label class="fld">封面標籤<input type="text" name="stamp" maxlength="60" placeholder="例如：HOKKAIDO・2027.03" value="${esc(String(t.stamp||"").split(/\n+/).filter(Boolean).join("・"))}" autocomplete="off"></label>
     <fieldset class="optset"><legend>這趟的交通方式（可以多選）</legend><div class="kinds modes">${Object.keys(TRAVEL_K).map(k=>`<label class="kindopt"><input type="checkbox" name="modes" value="${k}"${(t.modes||[]).includes(k)?" checked":""}><i>${ICON[k]}</i><span>${TRAVEL_K[k]}</span></label>`).join("")}</div><p class="note">只選一種的話，每一段移動都先當成它，之後可以個別改。</p></fieldset>
     <fieldset class="optset"><legend>主題：版面都一樣，只換封面插畫和顏色</legend><div class="themes">${Object.keys(THEMES).map(k=>`<label class="thopt"><input type="radio" name="theme" value="${k}"${k===cur?" checked":""}><span class="thart" style="background:${SKY[k]}">${THUMB[k]}</span><span>${THEMES[k]}</span></label>`).join("")}</div></fieldset>
-    <p class="led-err" role="alert" hidden></p>${isNew?"":`<button type="button" class="btn ghost" id="tImport">匯入行程檔</button>`}</form>`,{full:true});
-  if($("tImport"))$("tImport").onclick=openImport;
+    <p class="led-err" role="alert" hidden></p><button type="button" class="btn ghost" id="tImport">${isNew?"用行程檔建立":"匯入行程檔"}</button></form>`,{full:true});
+  $("tImport").onclick=isNew?openFromFile:openImport;
   const f=$("fTrip");wireForm(f,async()=>{const b={name:fval(f,"name"),start_date:fval(f,"start_date"),end_date:fval(f,"end_date"),subtitle:fval(f,"subtitle"),stamp:fval(f,"stamp"),theme:fval(f,"theme"),modes:[...f.querySelectorAll("[name=modes]:checked")].map(c=>c.value)};
     if(!b.modes.length){const e=new Error("x");e.user="至少選一種這趟會用到的交通方式。";throw e}
     if(b.end_date<b.start_date){const e=new Error("x");e.user="回程日不能比出發日早。";throw e}
