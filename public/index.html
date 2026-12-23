@@ -1207,13 +1207,17 @@ function openTripForm(t){
     <label class="fld">封面標籤<input type="text" name="stamp" maxlength="60" placeholder="例如：HOKKAIDO・2027.03" value="${esc(String(t.stamp||"").split(/\n+/).filter(Boolean).join("・"))}" autocomplete="off"></label>
     <fieldset class="optset"><legend>這趟的交通方式（可以多選）</legend><div class="kinds modes">${Object.keys(TRAVEL_K).map(k=>`<label class="kindopt"><input type="checkbox" name="modes" value="${k}"${(t.modes||[]).includes(k)?" checked":""}><i>${ICON[k]}</i><span>${TRAVEL_K[k]}</span></label>`).join("")}</div><p class="note">只選一種的話，每一段移動都先當成它，之後可以個別改。</p></fieldset>
     <fieldset class="optset"><legend>主題：版面都一樣，只換封面插畫和顏色</legend><div class="themes">${Object.keys(THEMES).map(k=>`<label class="thopt"><input type="radio" name="theme" value="${k}"${k===cur?" checked":""}><span class="thart" style="background:${SKY[k]}">${THUMB[k]}</span><span>${THEMES[k]}</span></label>`).join("")}</div></fieldset>
-    <p class="led-err" role="alert" hidden></p><button type="button" class="btn ghost" id="tImport">${isNew?"用行程檔建立":"匯入行程檔"}</button></form>`,{full:true});
+    <p class="led-err" role="alert" hidden></p><button type="button" class="btn ghost" id="tImport">${isNew?"用行程檔建立":"匯入行程檔"}</button></form>`,{full:true,del:!isNew});
   $("tImport").onclick=isNew?openFromFile:openImport;
   const f=$("fTrip");wireForm(f,async()=>{const b={name:fval(f,"name"),start_date:fval(f,"start_date"),end_date:fval(f,"end_date"),subtitle:fval(f,"subtitle"),stamp:fval(f,"stamp"),theme:fval(f,"theme"),modes:[...f.querySelectorAll("[name=modes]:checked")].map(c=>c.value)};
     if(!b.modes.length){const e=new Error("x");e.user="至少選一種這趟會用到的交通方式。";throw e}
     if(b.end_date<b.start_date){const e=new Error("x");e.user="回程日不能比出發日早。";throw e}
     if(isNew){const r=await api("trips",b);closeSheet();location.hash="#/t/"+encodeURIComponent(r.slug)}
-    else{await api("trips/"+encodeURIComponent(TRIP.slug),b,"PATCH");Object.assign(TRIP,b);closeSheet();drawCover();renderTrip();await syncData()}});
+    else{await api("trips/"+encodeURIComponent(TRIP.slug),b,"PATCH");Object.assign(TRIP,b);closeSheet();drawCover();renderTrip();await syncData()}},
+    async()=>{const slug=TRIP.slug;await api("trips/"+encodeURIComponent(slug),null,"DELETE");
+      TRIPS=TRIPS.filter(x=>x.slug!==slug);try{localStorage.setItem(LKEY,JSON.stringify(TRIPS));localStorage.removeItem("trips-data-v1:"+slug)}catch(e){}
+      closeSheet();location.hash="#/"},
+    ["刪除這本旅遊書？",`「${t.name}」的行程、筆記、花費和行前準備會全部刪掉，不能復原。`]);
 }
 
 // ---- 花費、行前準備 ----

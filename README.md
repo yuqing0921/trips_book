@@ -26,6 +26,7 @@
 | `POST /api/trips` | 新增旅程 |
 | `GET /api/trips/:slug` | 一趟旅程的全部資料 |
 | `PATCH /api/trips/:slug` | 改旅程名稱、日期、封面文字 |
+| `DELETE /api/trips/:slug` | 刪除整本（景點故事保留） |
 | `POST /api/trips/:slug/stops` | 新增一站 |
 | `PATCH`、`DELETE /api/trips/:slug/stops/:id` | 修改、刪除一站 |
 | `PUT /api/trips/:slug/days/:date` | 改當天標題、站點順序 |

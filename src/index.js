@@ -48,6 +48,7 @@ async function route(request, url, env, who) {
     const trip = await db.prepare(`SELECT * FROM trips WHERE slug = ?`).bind(seg[1]).first();
     if (!trip) return json({ ok: false, error: "trip not found" }, 404);
     if (m === "GET" && seg.length === 2) return fullTrip(db, trip);
+    if (m === "DELETE" && seg.length === 2) return deleteTrip(db, trip);
     if (m === "PATCH" && seg.length === 2) return updateTrip(db, trip, await readJson(request));
     if (m === "POST" && seg.length === 3 && seg[2] === "import") return importTrip(db, trip, await readJson(request));
     if (m === "POST" && seg.length === 3 && seg[2] === "stops") return addStop(db, trip, await readJson(request));
@@ -154,6 +155,14 @@ async function insertTrip(db, f) {
   return slug;
 }
 
+// 整本刪掉：行程、花費、行前準備一起刪；景點故事是每本共用的，留著
+async function deleteTrip(db, trip) {
+  await db.batch([
+    ...["stops", "trip_days", "expenses", "prep", "members"].map((t) => db.prepare(`DELETE FROM ${t} WHERE trip_id = ?`).bind(trip.id)),
+    db.prepare(`DELETE FROM trips WHERE id = ?`).bind(trip.id),
+  ]);
+  return json({ ok: true });
+}
 async function updateTrip(db, trip, body) {
   const f = tripFields(body);
   if (f.error) return bad(f.error);
