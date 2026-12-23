@@ -2,6 +2,7 @@
 // 所以不需要在 Cloudflare 後台或指令列手動建表。
 // 新增欄位或資料表時：在陣列最後加一個新版本，不要改已經上線的舊版本。
 import { HOKKAIDO_SPOTS } from "./seed-hokkaido.js";
+import { AKITA_TRIP, AKITA_SPOTS, AKITA_DAYS, AKITA_STOPS, AKITA_PREP } from "./seed-akita.js";
 
 const SCHEMA_1 = [
   // 旅程：一列是一趟旅行
@@ -120,6 +121,22 @@ function seedHokkaido(db) {
   return out;
 }
 
+// 只新增，不碰既有的旅程和景點
+function seedAkita(db) {
+  const t = AKITA_TRIP, T = `(SELECT id FROM trips WHERE slug = '${t.slug}')`;
+  const cols = ["id", "zh", "ja", "region", "short", "summary", "history", "story", "legend", "tips", "buy", "fun", "badges", "mapq", "lat", "lon", "wiki_zh", "wiki_ja", "source_url", "verified", "sort"];
+  const json = new Set(["tips", "buy", "fun", "badges"]);
+  const out = [db.prepare(`INSERT INTO trips (slug, name, start_date, end_date, subtitle, stamp, year, theme, modes) VALUES (?,?,?,?,?,?,?,?,?)`)
+    .bind(t.slug, t.name, t.start, t.end, t.subtitle, t.stamp, t.year, t.theme, JSON.stringify(t.modes))];
+  for (const s of AKITA_SPOTS) out.push(db.prepare(`INSERT OR IGNORE INTO spots (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`)
+    .bind(...cols.map((k) => k === "verified" ? 1 : json.has(k) ? JSON.stringify(s[k]) : s[k])));
+  for (const d of AKITA_DAYS) out.push(db.prepare(`INSERT INTO trip_days (trip_id, date, title, note) VALUES (${T},?,?,?)`).bind(d.date, d.title, d.note));
+  AKITA_STOPS.forEach(([date, time, name, type, spot, stay, note, mapq], i) => out.push(
+    db.prepare(`INSERT INTO stops (trip_id, date, sort, time, name, type, spot_id, stay_min, note, mapq) VALUES (${T},?,?,?,?,?,?,?,?,?)`).bind(date, i + 1, time, name, type, spot, stay, note, mapq)));
+  AKITA_PREP.forEach(([kind, title, text], i) => out.push(db.prepare(`INSERT INTO prep (trip_id, kind, title, text, sort) VALUES (${T},?,?,?,?)`).bind(kind, title, text, i + 1)));
+  return out;
+}
+
 const MIGRATIONS = [
   { id: 1, run: (db) => SCHEMA_1.map((q) => db.prepare(q)) },
   { id: 2, run: seedHokkaido },
@@ -131,6 +148,8 @@ const MIGRATIONS = [
   { id: 5, run: (db) => [db.prepare(`ALTER TABLE trip_days ADD COLUMN note TEXT NOT NULL DEFAULT ''`)] },
   // 這本旅遊書會用到的交通方式（JSON 陣列，例如 ["car","walk"]）
   { id: 6, run: (db) => [db.prepare(`ALTER TABLE trips ADD COLUMN modes TEXT NOT NULL DEFAULT '[]'`)] },
+  // 秋田四日團
+  { id: 7, run: seedAkita },
 ];
 
 let ready = null; // 每個執行環境只檢查一次
