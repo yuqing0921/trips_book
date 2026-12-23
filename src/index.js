@@ -118,7 +118,7 @@ const ISO = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const bad = (msg) => json({ ok: false, error: msg }, 400);
 
 const MODES = ["car", "walk", "bus", "coach", "train", "hsr", "transit", "ship", "plane"];
-const THEMES = ["journal", "snow", "maple", "sea"];
+const THEMES = ["journal", "sakura", "sea", "maple", "snow"];
 function tripFields(b) {
   const name = str(b && b.name, 100).trim();
   const start = str(b && b.start_date, 10), end = str(b && b.end_date, 10);
