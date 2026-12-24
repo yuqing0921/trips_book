@@ -148,11 +148,11 @@ html[data-motion=off] .fall{display:none}html[data-motion=off] .cover .boat{anim
 @media (prefers-reduced-motion:reduce){.cover::before,.cover::after,.cover .train{animation:none!important}}
 
 /* 分頁、日期列 */
-.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);margin:0 -20px;padding:14px 20px 8px}
+.topbar{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bar,0px));z-index:20;background:var(--bg);margin:0 -20px;padding:14px 20px 8px}
 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .tabs button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px;padding:0 4px;white-space:nowrap}
 .tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--on)}
-.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--tb,66px));z-index:15;background:var(--bg);margin:0 -20px;padding:6px 20px 12px}
+.days{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bar,0px) + var(--tb,66px));z-index:15;background:var(--bg);margin:0 -20px;padding:6px 20px 12px}
 .days::-webkit-scrollbar{display:none}
 .days button{flex:1 0 66px;height:58px;border-radius:14px;border:1px solid var(--line);background:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:0}
 .days b{font-size:17px}.days small{font-size:12px;color:var(--muted)}
@@ -268,6 +268,13 @@ html[data-motion=off] .fall{display:none}html[data-motion=off] .cover .boat{anim
 .cover p{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv-meta{display:flex;align-items:center;gap:10px;position:relative;z-index:3;min-height:24px}
 .cv-meta .cv-tag{margin:0}
+/* 往下滑時封面收成一條：插畫淡出，返回、書名、編輯固定在上面（--bar 收合後高度、--ch 封面全高、--o 插畫濃淡，由 tuckCover() 量） */
+@supports (overflow:clip){
+.cover{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bar,0px) - var(--ch,0px));z-index:21;overflow:clip}
+.cv-top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px)}
+.cv-meta{opacity:var(--om,1)}.cover .cv-art,.cover .fall{opacity:var(--o,1)}
+.cover.tuck .cv-meta,.cover.tuck .cv-art,.cover.tuck .fall{visibility:hidden}.cover.tuck::before,.cover.tuck::after{display:none}
+}
 .cover .cv-count{margin:0;font-size:13px;gap:5px}.cover .cv-count b{font-size:20px}
 .cover .cv-art{margin-top:0}.cover .cv-art svg,.hero .cv-art svg{height:48px}
 .hero-in{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 16px 0}
@@ -705,7 +712,16 @@ function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.
   $("vTrip").hidden=t!=="trip";$("vSpots").hidden=t!=="spots";$("vCost").hidden=t!=="cost";$("vPrep").hidden=t!=="prep";
   if(t==="spots"){$("q").value="";syncClear();showSub("all")}
   refreshTab()}
-function toTop(){const h=$("cover").offsetHeight;if(scrollY>h)window.scrollTo(0,h)}
+let BAR=0;   // 封面收合後留在上面的高度
+function toTop(){const h=$("cover").offsetHeight-BAR;if(scrollY>h)window.scrollTo(0,h)}
+function tuckCover(){
+  const c=$("cover"),H=c.offsetHeight;if(!H)return;
+  const st=document.documentElement.style,bar=window.CSS&&CSS.supports("overflow","clip")?Math.min(H,c.querySelector(".cv-top").offsetHeight+20):0;
+  if(bar!==BAR||c._h!==H){BAR=bar;c._h=H;st.setProperty("--bar",bar+"px");st.setProperty("--ch",H+"px")}
+  if(!bar)return;
+  const p=Math.max(0,Math.min(1,scrollY/Math.max(1,H-bar)));c.style.setProperty("--o",Math.max(0,1-p*1.5).toFixed(2));c.style.setProperty("--om",Math.max(0,1-scrollY/14).toFixed(2));c.classList.toggle("tuck",p>.68)}
+window.addEventListener("scroll",tuckCover,{passive:true});window.addEventListener("resize",tuckCover);
+if(window.ResizeObserver)new ResizeObserver(tuckCover).observe($("cover"));
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{setTab(b.dataset.t);toTop()});
 
 // ---- 主題：每本旅遊書只換封面底色和插畫，版面都一樣 ----
@@ -749,7 +765,7 @@ function petKit(g){
     g.addEventListener("click",()=>{if(k.quiet())return;tap();k.poked=true;k.wake()});
     k.pose("sit");let last=null;
     while(g.isConnected){
-      if(k.quiet()||document.hidden){await k.nap(900);continue}
+      if(k.quiet()||document.hidden||$("cover").classList.contains("tuck")){await k.nap(900);continue}
       if(k.poked){k.poked=false;await react();continue}
       await k.nap(rnd(700,1800));if(k.poked||!g.isConnected)continue;
       last=pick(acts.filter(f=>f!==last));await last();
@@ -997,7 +1013,7 @@ function wireDrag(list,onDone){
         if(k>from&&mid>c){t=`translateY(${-H}px)`;to=Math.max(to,k)}
         r.style.transform=t})};
     // 拖到畫面上下邊緣時自動捲動（彈出頁裡的清單不捲）
-    const edge=()=>{if(inSheet)return;const v=cy<190&&sy()>0?-10:cy>innerHeight-90&&sy()<maxY?10:0;if(v){window.scrollTo(0,Math.max(0,Math.min(maxY,sy()+v)));place()}};
+    const edge=()=>{if(inSheet)return;const v=cy<190+BAR&&sy()>0?-10:cy>innerHeight-90&&sy()<maxY?10:0;if(v){window.scrollTo(0,Math.max(0,Math.min(maxY,sy()+v)));place()}};
     g.onpointermove=ev=>{cy=ev.clientY;place();if(!timer)timer=setInterval(edge,16)};
     g.onpointerup=g.onpointercancel=()=>{clearInterval(timer);g.onpointermove=g.onpointerup=g.onpointercancel=null;row.classList.remove("drag");document.body.classList.remove("dragging");
       rows.forEach(r=>{r.style.transition="none";r.style.transform=""});
