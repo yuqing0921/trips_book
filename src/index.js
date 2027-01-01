@@ -381,7 +381,7 @@ async function deleteCost(db, trip, id) {
 // ---- 匯入：把試算表的資料整批換進某一趟旅程 ----
 // 收的格式跟舊的 Apps Script 回傳的一樣：{ rows, paid, budget, prep }，或外面再包一層 { ok, trip: {…} }。
 const MODE = { 開車: "car", 步行: "walk", 搭船: "ship", 飛行: "plane", 大眾運輸: "transit" };
-const TYPES = ["交通", "住宿", "餐廳", "景點", "購物", "體驗"];
+const TYPES = ["交通", "機場", "住宿", "餐廳", "景點", "購物", "體驗"];
 const str = (v, max = 4000) => String(v == null ? "" : v).slice(0, max);
 const hhmm = (v) => { const m = /^(\d{1,2})\s*[:：]\s*(\d{2})$/.exec(str(v).trim()); return m ? m[1].padStart(2, "0") + ":" + m[2] : ""; };
 const posInt = (v) => { const n = parseInt(v, 10); return n > 0 ? n : null; };
