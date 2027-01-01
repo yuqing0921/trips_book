@@ -455,7 +455,7 @@ label:active :is(i,span):first-of-type{opacity:.7}
 /* 點時間就能改、往左滑修改或刪除 */
 .stays{gap:6px}.stays .chipopt span{padding:0 9px}
 .sgrp{overflow:hidden;overflow:clip}.stop{position:relative;touch-action:pan-y}.stop.slide{transition:transform .2s ease-out}
-.swact{position:absolute;left:100%;top:6px;bottom:6px;margin-left:8px;display:flex;gap:6px;visibility:hidden}.stop.shown .swact{visibility:visible}
+.swact{position:absolute;left:100%;top:6px;bottom:6px;margin-left:8px;display:flex;gap:6px}
 .swact button{width:54px;border:none;border-radius:14px;padding:0;display:flex;align-items:center;justify-content:center;background:var(--sel);color:#fff}.swact .swdel{background:var(--red)}.swact svg{width:22px;height:22px}
 .sgrp.going{opacity:.35;pointer-events:none}
 button.stime{flex:none!important;position:relative;border:none;background:none;padding:0;text-align:left;white-space:nowrap;text-decoration:underline dashed 1.5px color-mix(in srgb,var(--blue) 60%,transparent);text-underline-offset:5px}button.stime::after{content:"";position:absolute;inset:-13px -6px}
@@ -952,8 +952,8 @@ function drawDay(i,tag){
     const sp=x[3]&&SPOTS.find(s=>s.id===x[3]),m=metaFor(i,x,j)||{};
     const stay=stayOf(x[0],m.leave)||m.stay||0;
     const desc=[x[2],stay?"停留 "+fmtShort(stay):"",sp?sp.short:""].filter(Boolean).join("・");
-    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic">${kindIcon(x[2],x[1])}</span><span class="fl"></span></span><div class="sbody"><div class="shead">${x[0]||m.leave?`<button type="button" class="stime" data-tm="${x[5]}" aria-label="改時間">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</button>`:`<button type="button" class="stime none" data-tm="${x[5]}">加時間</button>`}<div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div><b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(notePrev(m.note))}</p>`:""}
-      </div><div class="swact"><button type="button" class="swdel" data-sw="${x[5]}" aria-label="刪除">${ICON.trash}</button><button type="button" data-swed="${x[5]}" aria-label="修改">${ICON.pen}</button></div></div>`;
+    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic">${kindIcon(x[2],x[1])}</span><span class="fl"></span></span><div class="sbody"><div class="shead">${x[0]||m.leave?`<button type="button" class="stime" data-tm="${x[5]}" aria-label="改時間">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</button>`:`<button type="button" class="stime none" data-tm="${x[5]}">加時間</button>`}<div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div><b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(notePrev(m.note))}</p>`:""}
+      </div><div class="swact"><button type="button" class="swdel" data-sw="${x[5]}" aria-label="刪除 ${esc(x[1])}">${ICON.trash}</button><button type="button" data-swed="${x[5]}" aria-label="修改 ${esc(x[1])}">${ICON.pen}</button></div></div>`;
     // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
     let travel="";
     if(j<d.s.length-1){const nx=m.next||{},dk=isFlight(x,d.s[j+1])?"plane":tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
@@ -968,7 +968,6 @@ function drawDay(i,tag){
   $("aPage").querySelectorAll("[data-info]").forEach(b=>b.onclick=()=>openInfo(+b.dataset.info));
   $("aPage").querySelectorAll("[data-leg]").forEach(b=>b.onclick=()=>openLeg(+b.dataset.leg));
   $("aPage").querySelectorAll("[data-note]").forEach(b=>b.onclick=()=>openNote(+b.dataset.note));
-  $("aPage").querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>openStopForm(+b.dataset.ed));
   $("aPage").querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>openTime(+b.dataset.tm));
   $("dayEdit").onclick=()=>openDayEdit(i);
   const route=$("aPage").querySelector(".route");
@@ -991,7 +990,7 @@ function openInfo(id){
   const s=STOPS[id];if(!s)return;const sp=s.spot_id&&SPOTS.find(x=>x.id===s.spot_id),q=s.mapq||(sp?"":String(s.name).replace(/（.*?）/g,"").replace(/^[^：:]{1,6}[：:]/,"").trim());
   if(sp){openStory(sp,s.mapq||"");return}
   openSheet(s.name,`<div class="story"><div class="story-head"><div class="maps"><a class="mapbtn" href="${mapURL(q)}" target="_blank" rel="noopener">${ICON.map}<span>Google 地圖</span></a><a class="mapbtn park" href="${mapURL(q+" 駐車場")}" target="_blank" rel="noopener">${ICON.park}<span>附近駐車場</span></a></div></div>
-    <p class="note">這一站還沒有故事。按這一站的「編輯」，在「景點故事」選一個現成的，或建立新的。</p></div>`);
+    <p class="note">這一站還沒有故事。把這一站往左滑，按鉛筆，在「景點故事」選一個現成的，或建立新的。</p></div>`);
 }
 // 到下一站怎麼去：選交通方式、填時間，存在前面那一站上
 function openLeg(id){
@@ -1170,6 +1169,9 @@ function wireSwipe(list){
     el.addEventListener("click",e=>{const act=e.target.closest(".swact");if(moved||(swiped===el&&!act)){e.stopPropagation();e.preventDefault();if(!moved)shutSwipe();moved=false}},true)});
   list.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>removeStop(+b.dataset.sw));
   list.querySelectorAll("[data-swed]").forEach(b=>b.onclick=()=>{shutSwipe();openStopForm(+b.dataset.swed)});
+  // 不能滑的時候（鍵盤、讀屏）：這兩個按鈕一直都在，用鍵盤移到就自動滑開
+  list.querySelectorAll(".swact button").forEach(b=>b.onfocus=()=>{const el=b.closest(".stop");if(swiped===el||!b.matches(":focus-visible"))return;shutSwipe();swiped=el;el.classList.add("slide","shown");el.style.transform=`translateX(${-SWIPE}px)`;$("fab").style.visibility="hidden"});
+  list.onfocusout=e=>{if(swiped&&e.target.closest(".swact")&&e.relatedTarget&&!swiped.contains(e.relatedTarget))shutSwipe()};
   // 第一次看到行程時滑一下給人看，這支手機只做一次
   try{const el=list.querySelector(".stop");if(el&&el.animate&&SET.motion&&!matchMedia("(prefers-reduced-motion:reduce)").matches&&!localStorage.getItem("trips-swipe-tip")){localStorage.setItem("trips-swipe-tip","1");
     el.classList.add("shown");el.animate([{transform:"none"},{transform:`translateX(${-SWIPE}px)`,offset:.35},{transform:`translateX(${-SWIPE}px)`,offset:.65},{transform:"none"}],{duration:1500,delay:700,easing:"ease-in-out"}).finished.catch(()=>{}).then(()=>{if(swiped!==el)el.classList.remove("shown")})}}catch(x){}
