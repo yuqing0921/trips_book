@@ -935,8 +935,10 @@ function drawDay(i,tag){
   wireDrag(route,async ids=>{try{await api("trips/"+encodeURIComponent(TRIP.slug)+"/days/"+d.iso,{order:ids},"PUT");wantDay=d.iso;await syncData()}catch(e){renderTrip()}});
 }
 ICON.coach='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M5 6.500h14v6H5z"/><path d="M5 18V6a2.500 2.500 0 0 1 2.500-2.500h9A2.500 2.500 0 0 1 19 6v12zM5 12.500h14M7 18v2.500M17 18v2.500M3 8.500v3M21 8.500v3M9.500 6.500h5"/><circle cx="8.200" cy="15.300" r=".6" fill="currentColor"/><circle cx="15.800" cy="15.300" r=".6" fill="currentColor"/></svg>';ICON.train='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect fill="currentColor" fill-opacity=".2" x="7.500" y="6.500" width="9" height="4.500" rx="1"/><path d="M5 6.500A3.500 3.500 0 0 1 8.500 3h7A3.500 3.500 0 0 1 19 6.500V17H5zM5 13.500h14M9.500 17v-3.500M14.500 17v-3.500"/><rect x="7.500" y="6.500" width="9" height="4.500" rx="1"/><path d="M7.500 17 6 21M16.500 17l1.500 4M7 19h10"/></svg>';ICON.hsr='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M12.500 7.500h3.200l3.600 4h-6.800z"/><path d="M2.500 7.500h12.700c1.600 0 2.900.500 3.900 1.600l1.900 2.300c1.300 1.700.4 4.100-1.700 4.100H2.500M12.500 7.500v4h7.300M2.500 11.500h7M2.500 19h19"/></svg>';
-// 交通類的景點看名稱挑圖示：航班用飛機，鐵路用電車，其他用汽車
-function rideOf(n){return /租車|取車|還車|加油/.test(n)?"car":/航|機場|飛|[A-Z]{2}\d{2,4}/.test(n)?"plane":/JR|鐵|電車|火車|新幹線|列車|車站|地鐵|捷運/.test(n)?"transit":/船|渡輪|フェリー/.test(n)?"ship":"car"}
+// 接送、接機、送機、接駁車：有約好的時間，但搭的是車
+const isPickup=n=>/接送|接駁車|接機(?!場)|送機(?!場)/.test(n);
+// 交通類的景點看名稱挑圖示：接送用汽車（名稱常有「機場」，要先看），航班用飛機，鐵路用電車，其他用汽車
+function rideOf(n){return isPickup(n)||/租車|取車|還車|加油/.test(n)?"car":/航|機場|飛|[A-Z]{2}\d{2,4}/.test(n)?"plane":/JR|鐵|電車|火車|新幹線|列車|車站|地鐵|捷運/.test(n)?"transit":/船|渡輪|フェリー/.test(n)?"ship":"car"}
 // 停留幾分鐘：離開時間減抵達時間；少一個或算出來不是正的就回傳 0
 function stayOf(a,b){const t=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x||"");return m?+m[1]*60+ +m[2]:null},p=t(a),q=t(b);return p!=null&&q!=null&&q>p?q-p:0}
 // 這本旅遊書選的交通方式
@@ -987,8 +989,8 @@ function legShift(s,nxt,mins){
 function openShift(day,j,by){
   const at=day.s[j],late=by>0,n=Math.abs(by),verb=late?"延後":"提前";let fixed=false;
   const rows=day.s.slice(j+1).map(x=>{const r=STOPS[x[5]];if(!r)return null;const a=toMin(r.time),l=toMin(r.leave_time);
-    // 航班、火車、船的時間是固定的，從那一站開始預設不動
-    if(x[2]==="交通"&&rideOf(x[1])!=="car")fixed=true;
+    // 航班、火車、船的時間是固定的，接送也是約好的，從那一站開始預設不動
+    if(x[2]==="交通"&&(rideOf(x[1])!=="car"||isPickup(x[1])))fixed=true;
     if(a==null&&l==null)return null;
     const ok=[a,l].every(v=>v==null||(v+by>=0&&v+by<1440));
     return{id:x[5],name:x[1],a,l,end:leaveMin(r)??a??l,ok,on:ok&&!fixed}}).filter(Boolean);
