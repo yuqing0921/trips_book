@@ -168,9 +168,8 @@ html[data-motion=off] .fall{display:none}html[data-motion=off] .cover .boat{anim
 .route{list-style:none;margin:0;padding:0}
 .stop{display:flex;gap:14px;padding:10px 0 0;border-top:1px dashed var(--line)}
 .route>li:first-child{border-top:none}
-.tile-ic{flex:none;width:36px;height:38px;color:color-mix(in srgb,var(--k,#5B6686) 50%,var(--ink));display:flex;align-items:flex-start;justify-content:center;padding-top:2px}
-.tile-ic svg{width:30px;height:30px}
-.k-car,.k-plane{--k:#5B6686}.k-bed{--k:#7C5CBF}.k-food{--k:#C8662A}.k-cam{--k:#C8402F}.k-bag{--k:#2F8A7D}.k-tix{--k:#B7791F}.k-park{--k:#1A62C8}
+.tile-ic{flex:none;width:36px;height:40px;display:flex;align-items:flex-start;justify-content:center}
+.tile-ic svg{width:36px;height:36px}
 .sbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-bottom:12px}
 .stime{font-size:14px;font-weight:700;color:var(--blue);line-height:1.3}
 .sname{font-size:17px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
@@ -213,8 +212,8 @@ html[data-motion=off] .fall{display:none}html[data-motion=off] .cover .boat{anim
 .kinds.modes{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 8px}.modes .kindopt input:checked+i{color:#1F2A4D}html[data-light] .modes .kindopt input:checked+i{background:var(--sel);border-color:var(--sel);color:#fff}
 .legends{list-style:none;margin:0;padding:4px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .legends li{display:flex;align-items:center;gap:12px;min-height:50px;position:relative}
-.legends li+li::before{content:"";position:absolute;left:11px;top:-10px;height:20px;width:2px;background:radial-gradient(circle,var(--muted) 1px,transparent 1.2px) center top/2px 6px repeat-y}
-.legends span{flex:none;width:24px;height:24px;color:color-mix(in srgb,var(--k,#5B6686) 50%,var(--ink))}.legends svg{width:24px;height:24px}
+.legends li+li::before{content:"";position:absolute;left:15px;top:-8px;height:16px;width:2px;background:radial-gradient(circle,var(--muted) 1px,transparent 1.2px) center top/2px 6px repeat-y}
+.legends span{flex:none;width:32px;height:32px;color:var(--muted)}.legends svg{width:32px;height:32px}
 .legends b{flex:1;min-width:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.legends small{flex:none;font-size:13px;color:var(--blue);font-weight:700}
 .stepper{display:flex;align-items:center;gap:4px;height:56px;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:0 5px}
 .stepper button{flex:none;width:46px;height:46px;border:none;border-radius:12px;background:var(--raise);color:var(--ink);font-size:20px;font-weight:700}
@@ -353,8 +352,8 @@ html:not([data-motion=off]) .legdn::before,html:not([data-motion=off]) .legdn::a
 .kindopt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--muted)}
 .kindopt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .kindopt i{display:flex;align-items:center;justify-content:center;width:100%;max-width:52px;aspect-ratio:1;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
-.kindopt i svg{width:22px;height:22px}
-.kindopt input:checked+i{background:var(--tile);border-color:#EEF1FA;color:var(--k)}
+.kindopt i svg{width:22px;height:22px}.kind i svg{width:80%;height:80%}
+.kindopt input:checked+i{background:var(--tile);border-color:#EEF1FA}
 .kindopt input:checked~span{color:var(--ink)}
 .kindopt input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
 .staycalc{font-size:13px;color:var(--muted);margin-top:-8px}
@@ -543,16 +542,12 @@ function linkify(s){const lk=t=>esc(t).replace(/(https?:\/\/[^\s<]+)/g,u=>`<a hr
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const ICON={pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M12 21.200s-6.800-5.700-6.800-11a6.800 6.800 0 0 1 13.600 0c0 5.300-6.800 11-6.800 11z"/><path d="M12 21.200s-6.800-5.700-6.800-11a6.800 6.800 0 0 1 13.600 0c0 5.300-6.800 11-6.800 11z"/><circle cx="12" cy="10.100" r="2.500"/></svg>',
 map:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="m9 4.200 6 2v13.600l-6-2z"/><path d="M9 4.200 3.800 6a.8.8 0 0 0-.5.800v12a.6.6 0 0 0 .8.600L9 17.800l6 2 4.900-1.700a.8.8 0 0 0 .5-.800v-12a.6.6 0 0 0-.8-.600L15 6.200zM9 4.200v13.600M15 6.200v13.600"/></svg>',
-bed:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect fill="currentColor" fill-opacity=".2" x="6.5" y="8.2" width="4.6" height="3.3" rx="1.2"/><rect fill="currentColor" fill-opacity=".2" x="12.9" y="8.2" width="4.6" height="3.3" rx="1.2"/><path d="M4.5 11.5V7a1.8 1.8 0 0 1 1.8-1.8h11.4A1.8 1.8 0 0 1 19.5 7v4.5"/><path d="M3 17.5v-3.8a2.2 2.2 0 0 1 2.2-2.2h13.6a2.2 2.2 0 0 1 2.2 2.2v3.8zM3.5 17.5v2M20.5 17.5v2"/><rect x="6.5" y="8.2" width="4.6" height="3.3" rx="1.2"/><rect x="12.9" y="8.2" width="4.6" height="3.3" rx="1.2"/></svg>',
-food:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M3.5 11.5h17a8.5 8.5 0 0 1-5.2 7.8V21H8.7v-1.7a8.5 8.5 0 0 1-5.2-7.8z"/><path d="M3.5 11.5h17a8.5 8.5 0 0 1-5.2 7.8V21H8.7v-1.7a8.5 8.5 0 0 1-5.2-7.8z"/><path d="M8.5 3c-1.1 1.3 1.1 2.4 0 3.8-.5.6-.6 1.1-.4 1.7M12.5 3c-1.1 1.3 1.1 2.4 0 3.8-.5.6-.6 1.1-.4 1.7M16.5 3c-1.1 1.3 1.1 2.4 0 3.8-.5.6-.6 1.1-.4 1.7"/></svg>',
 car:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M5.3 11.2 6.6 8a1.6 1.6 0 0 1 1.5-1h7.8a1.6 1.6 0 0 1 1.5 1l1.3 3.2z"/><path d="M3 17.5v-4.1a2.2 2.2 0 0 1 2.2-2.2h13.6a2.2 2.2 0 0 1 2.2 2.2v4.1z"/><path d="M5.3 11.2 6.6 8a1.6 1.6 0 0 1 1.5-1h7.8a1.6 1.6 0 0 1 1.5 1l1.3 3.2M5 17.5v1.7M19 17.5v1.7M10 14.6h4"/><circle cx="6.6" cy="14.4" r=".6" fill="currentColor"/><circle cx="17.4" cy="14.4" r=".6" fill="currentColor"/></svg>',
-cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M2.5 11.800c2.200-.4 3.700-1.600 4.500-3.300h10c.8 1.700 2.300 2.900 4.500 3.300z"/><path d="M12 2.500v2M5.500 8.500c1.700-.5 2.800-1.700 3.300-4h6.400c.5 2.300 1.600 3.500 3.300 4zM5.500 11.800V20M18.500 11.800V20M3 20.500h18M9.700 20.500v-4.200a2.300 2.300 0 0 1 4.600 0v4.200"/></svg>',
 transit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect fill="currentColor" fill-opacity=".2" x="7.6" y="5.8" width="8.8" height="4.6" rx="1.2"/><rect x="5" y="3" width="14" height="14.2" rx="3.6"/><rect x="7.6" y="5.8" width="8.8" height="4.6" rx="1.2"/><path d="M8.6 17.2 6.5 21M15.4 17.2l2.1 3.8M7.6 19.3h8.8"/><circle cx="8.8" cy="13.8" r=".6" fill="currentColor"/><circle cx="15.2" cy="13.8" r=".6" fill="currentColor"/></svg>',
 park:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></svg>',
 walk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle fill="currentColor" fill-opacity=".2" cx="13" cy="4.300" r="1.900"/><circle cx="13" cy="4.300" r="1.900"/><path d="M12.300 8.800 8.700 10.600v3.200M12.300 8.800l1 5.100 2.700 2.400.6 4.700M13.300 13.900l-1.900 3.300L8.800 21M12.800 9.300l2.300 2.600 2.900.7"/></svg>',
 ship:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M3.800 13.200 12 10.400l8.200 2.800-1.900 5.300H5.700z"/><path d="M3.800 13.200 12 10.400l8.200 2.800-1.900 5.300M3.800 13.200l1.900 5.300M7 12.100V7.300h10v4.800M12 3.500v3.800M12 10.400v4"/><path d="M2.800 20.800c1.500-1 3.100-1 4.600 0s3.100 1 4.600 0 3.100-1 4.600 0 3.100 1 4.600 0"/></svg>',
 plane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(45 12 12)"><path fill="currentColor" fill-opacity=".2" d="M12 2.2c1 0 1.7 1 1.7 2.4v4.6l7.3 4.5v2l-7.3-2.2v4.3l2.3 1.8v1.7L12 20.3l-4 1v-1.7l2.3-1.8v-4.3L3 15.7v-2l7.3-4.5V4.6c0-1.4.7-2.4 1.7-2.4z"/><path d="M12 2.2c1 0 1.7 1 1.7 2.4v4.6l7.3 4.5v2l-7.3-2.2v4.3l2.3 1.8v1.7L12 20.3l-4 1v-1.7l2.3-1.8v-4.3L3 15.7v-2l7.3-4.5V4.6c0-1.4.7-2.4 1.7-2.4z"/></g></svg>',
-bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M5.6 8.5h12.8l.9 10.3a2 2 0 0 1-2 2.2H6.7a2 2 0 0 1-2-2.2z"/><path d="M5.6 8.5h12.8l.9 10.3a2 2 0 0 1-2 2.2H6.7a2 2 0 0 1-2-2.2z"/><path d="M9 11.5V7a3 3 0 0 1 6 0v4.5"/></svg>',
 pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>',
 back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
 chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
@@ -563,13 +558,28 @@ grip:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx
 bus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M3.5 6.8A2.3 2.3 0 0 1 5.8 4.5h10.9a3.8 3.8 0 0 1 3.8 3.8v2.9h-17z"/><path d="M3.5 6.8A2.3 2.3 0 0 1 5.8 4.5h10.9a3.8 3.8 0 0 1 3.8 3.8V16a1 1 0 0 1-1 1h-.8M3.5 6.800V16a1 1 0 0 0 1 1h.8M9.700 17h4.600M3.5 11.2h17M9.200 4.5v6.700M14.800 4.5v6.700"/><circle cx="7.500" cy="17.300" r="2.100"/><circle cx="16.500" cy="17.300" r="2.100"/></svg>',
 check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
 trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></svg>',
-tix:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" fill-opacity=".2" d="M15 6.2h4.6A1.4 1.4 0 0 1 21 7.6v2a2.5 2.5 0 0 0 0 4.8v2a1.4 1.4 0 0 1-1.4 1.4H15z"/><path d="M4.4 6.2h15.2A1.4 1.4 0 0 1 21 7.6v2a2.5 2.5 0 0 0 0 4.8v2a1.4 1.4 0 0 1-1.4 1.4H4.4A1.4 1.4 0 0 1 3 16.4v-2a2.5 2.5 0 0 0 0-4.8v-2a1.4 1.4 0 0 1 1.4-1.4z"/><path d="M15 6.4v1.5M15 11.2v1.6M15 16.1v1.5"/><path d="M7.5 10.5h4M7.5 13.5h2.5"/></svg>',
 x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.700C10.200 5.300 7.700 4.700 4.500 5v12.800c3.200-.300 5.700.300 7.500 1.700 1.800-1.400 4.300-2 7.500-1.700V5c-3.200-.300-5.700.300-7.500 1.700zM12 6.700v12.800"/></svg>',
 down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.500v15M6.500 14l5.500 5.500 5.500-5.500"/></svg>',
 note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 3.500h8l4.500 4.500v10.500a2 2 0 0 1-2 2h-10.500a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M14.500 3.500v4.500h4.500M8.500 12.500h7M8.500 16h4.500"/></svg>',
 search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'};
 const KIND={交通:"car",機場:"plane",住宿:"bed",餐廳:"food",景點:"cam",購物:"bag",體驗:"tix"};
+// 七種類型的圖示：淡色圓底加深色細線，顏色固定，不跟著 APP 主題變
+const kicon=(bg,ink,d)=>`<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:${ink}" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${bg}" stroke="none"/>${d}</svg>`;
+const KICON={
+car:kicon("#FCE4A8","#6E5826",'<path d="M11.7 17.4l2-5.500a2.2 2.2 0 0 1 2.1-1.500h8.400a2.2 2.2 0 0 1 2.1 1.500l2 5.500M12.2 17.400h15.600a2.8 2.8 0 0 1 2.8 2.800v6.300H9.400v-6.300a2.8 2.8 0 0 1 2.8-2.800zM9.4 26.500v2.200a1.3 1.3 0 0 0 1.3 1.300h1.800a1.3 1.3 0 0 0 1.3-1.300v-2.200M26.2 26.500v2.200a1.3 1.3 0 0 0 1.3 1.300h1.800a1.3 1.3 0 0 0 1.3-1.300v-2.2"/><path d="M13.7 21.900h.01M26.3 21.900h.01" stroke-width="2.6"/>'),
+transit:kicon("#FCE4A8","#6E5826",'<g transform="translate(6.2 6.2) scale(1.15)" stroke-width="1.35"><rect x="5" y="3" width="14" height="14.2" rx="3.6"/><rect x="7.6" y="5.8" width="8.8" height="4.6" rx="1.2"/><path d="M8.6 17.2 6.5 21M15.4 17.2l2.1 3.8M7.6 19.3h8.8"/><circle cx="8.8" cy="13.8" r=".6" fill="currentColor"/><circle cx="15.2" cy="13.8" r=".6" fill="currentColor"/></g>'),
+ship:kicon("#FCE4A8","#6E5826",'<g transform="translate(6.2 6.2) scale(1.15)" stroke-width="1.35"><path d="M3.8 13.2 12 10.400l8.2 2.8-1.9 5.300H5.700z"/><path d="M3.8 13.2 12 10.400l8.2 2.8-1.9 5.300M3.8 13.200l1.9 5.300M7 12.100V7.300h10v4.800M12 3.500v3.800M12 10.400v4"/><path d="M2.8 20.800c1.5-1 3.1-1 4.6 0s3.1 1 4.6 0 3.1-1 4.6 0 3.1 1 4.6 0"/></g>'),
+flight:kicon("#FCE4A8","#6E5826",'<path d="M22.7 14.2 27.4 10c1.3-1.1 2.9-1.3 3.5-.7s.3 2.2-.8 3.500L26 17.300l1.8 11.5-1.5 1.9-4.9-9.2-4.5 4.6.7 3.5-1.2 1.5-2.7-4.6-4.6-2.7 1.5-1.2 3.8.9 4.7-4.8-9.7-4.3 1.4-1.700z"/>'),
+plane:kicon("#C9E3F5","#3D5162",'<path d="M22.7 14.2 27.4 10c1.3-1.1 2.9-1.3 3.5-.7s.3 2.2-.8 3.500L26 17.300l1.8 11.5-1.5 1.9-4.9-9.2-4.5 4.6.7 3.5-1.2 1.5-2.7-4.6-4.6-2.7 1.5-1.2 3.8.9 4.7-4.8-9.7-4.3 1.4-1.700z"/>'),
+bed:kicon("#E4D5F5","#55475F",'<path d="M10.3 19v-6a2.3 2.3 0 0 1 2.3-2.300h14.800a2.3 2.3 0 0 1 2.3 2.300v6M12.7 19v-2.200a1.9 1.9 0 0 1 1.9-1.900h3.300a1.9 1.9 0 0 1 1.9 1.900V19M20.2 19v-2.200a1.9 1.9 0 0 1 1.9-1.900h3.300a1.9 1.9 0 0 1 1.9 1.900V19M8.4 30v-8a3 3 0 0 1 3-3h17.200a3 3 0 0 1 3 3v8M8.4 26.600h23.2"/>'),
+food:kicon("#FDD0C0","#7C4A38",'<path d="M8.9 18.600h22.200c0 5-3 8.7-6.7 10.200h-8.800c-3.7-1.5-6.7-5.2-6.7-10.200zM15.5 28.800v2.400h9v-2.4"/><path d="M15.7 9c-1.8 2 1 3.3 0 6.300M20.2 9c-1.8 2 1 3.3 0 6.300M24.7 9c-1.8 2 1 3.3 0 6.3"/>'),
+cam:kicon("#F5AC9D","#A5301F",'<g stroke-width="1.1"><path d="M20 9.2L26.5 11.9L29.2 18.4L26.5 24.9L20 27.6L13.5 24.9L10.8 18.4L13.5 11.9zM20 18.4L20 9.2M20 18.4L26.5 11.9M20 18.4L29.2 18.4M20 18.4L26.5 24.9M20 18.4L20 27.6M20 18.4L13.5 24.9M20 18.4L10.8 18.4M20 18.4L13.5 11.9M20 18.4l-5 14.3M20 18.4l5 14.3M11.5 32.7h17"/><path fill="#F5AC9D" d="M18.2 10.3v-.9a1.8 1.8 0 0 1 3.6 0v.9zM24.7 13v-.9a1.8 1.8 0 0 1 3.6 0v.9zM27.4 19.5v-.9a1.8 1.8 0 0 1 3.6 0v.9zM24.7 26v-.9a1.8 1.8 0 0 1 3.6 0v.9zM18.2 28.7v-.9a1.8 1.8 0 0 1 3.6 0v.9zM11.7 26v-.9a1.8 1.8 0 0 1 3.6 0v.9zM9 19.5v-.9a1.8 1.8 0 0 1 3.6 0v.9zM11.7 13v-.9a1.8 1.8 0 0 1 3.6 0v.9z"/><circle cx="20" cy="18.4" r="1.3" fill="#F5AC9D"/></g>'),
+bag:kicon("#CFD9E5","#46505A",'<path d="M13.3 14.900h13.400a2 2 0 0 1 2 1.800l1.1 11.700a2.3 2.3 0 0 1-2.3 2.500h-15a2.3 2.3 0 0 1-2.3-2.500l1.1-11.700a2 2 0 0 1 2-1.800zM16.1 18.600v-5.100a3.9 3.9 0 0 1 7.8 0v5.1"/>'),
+tix:kicon("#CCE0C3","#4C5C45",'<path d="M10.4 12.100h19.200a2 2 0 0 1 2 2v2.900a3.1 3.1 0 0 0 0 6.200v2.900a2 2 0 0 1-2 2H10.400a2 2 0 0 1-2-2v-2.900a3.1 3.1 0 0 0 0-6.200v-2.900a2 2 0 0 1 2-2z"/><path d="M24.7 12.500v15.3" stroke-dasharray="1.7 2.7" stroke-linecap="butt"/><path fill="currentColor" stroke-width=".8" d="M17 16.8L17.9 18.9L20.1 19.1L18.4 20.6L18.9 22.8L17 21.6L15.1 22.8L15.6 20.6L13.9 19.1L16.1 18.9z"/>'),
+};
+// 一站的圖示：交通類看名稱挑車、飛機、電車或船，其他看類型
+const kindIcon=(type,name)=>{const k=KIND[type]||"cam",r=type==="交通"?rideOf(name):k;return KICON[type==="交通"&&r==="plane"?"flight":r]||KICON[k]};
 // 地區顏色：照景點出現的順序從色盤依序取
 const PALETTE=["#E0B400","#4FA65A","#2B7FBF","#6F62C9","#D9516A","#2F9E8F","#E07B39","#7C5CBF"];
 const PREFC={},PREF_ORDER=[];
@@ -910,10 +920,9 @@ function drawDay(i,tag){
   const d=DAYS[i];
   const rows=d.s.map((x,j)=>{
     const sp=x[3]&&SPOTS.find(s=>s.id===x[3]),m=metaFor(i,x,j)||{};
-    const k=KIND[x[2]]||"cam";
     const stay=stayOf(x[0],m.leave)||m.stay||0;
     const desc=[x[2],stay?"停留 "+fmtShort(stay):"",sp?sp.short:""].filter(Boolean).join("・");
-    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic k-${k}">${ICON[x[2]==="交通"?rideOf(x[1]):k]}</span></span><div class="sbody"><div class="shead">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div><b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(notePrev(m.note))}</p>`:""}
+    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic">${kindIcon(x[2],x[1])}</span></span><div class="sbody"><div class="shead">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div><b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(notePrev(m.note))}</p>`:""}
       </div></div>`;
     // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
     let travel="";
@@ -958,8 +967,8 @@ function openLeg(id){
   const mine=tripModes(),cur=s.next_mode||(isFlight([,s.name,s.type],nxt)?"plane":mine.length===1?mine[0]:""),auto=stayOf(s.leave_time,nxt&&nxt[0]);
   const list=[...mine,...Object.keys(TRAVEL_K).filter(k=>!mine.includes(k))];
   const opt=(k,l,ic)=>`<label class="kindopt"><input type="radio" name="mode" value="${k}"${k===cur?" checked":""}><i>${ic}</i><span>${l}</span></label>`;
-  const kOf=r=>r?r[2]==="交通"?rideOf(r[1]):KIND[r[2]]||"pin":"pin",a=day&&day.s[j];
-  const end=(r,name,t)=>`<li><span class="k-${r?KIND[r[2]]||"spot":"spot"}">${ICON[kOf(r)]||ICON.pin}</span><b>${esc(name)}</b><small>${t}</small></li>`;
+  const a=day&&day.s[j];
+  const end=(r,name,t)=>`<li><span>${r?kindIcon(r[2],r[1]):ICON.pin}</span><b>${esc(name)}</b><small>${t}</small></li>`;
   openSheet("怎麼過去",`<form class="edform" id="fLeg">
     <ol class="legends">${end(a,s.name,s.leave_time?s.leave_time+" 離開":"")}${end(nxt,nxt?nxt[1]:"下一站",nxt&&nxt[0]?nxt[0]+" 抵達":"")}</ol>
     <fieldset class="optset"><legend>交通方式</legend><div class="kinds modes">${list.map(k=>opt(k,TRAVEL_K[k],ICON[k])).join("")}${opt("","不設定",ICON.x)}</div></fieldset>
@@ -1284,7 +1293,7 @@ function openStopForm(id,date){
   let leave=s.leave_time||"";if(!leave&&s.time&&s.stay_min>0){const m=/^(\d{1,2}):(\d{2})$/.exec(s.time),t=m?+m[1]*60+ +m[2]+s.stay_min:0;if(m&&t<1440)leave=String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0")}
   openSheet(id?"編輯景點":"新增景點",`<form class="edform" id="fStop">
     <label class="fld">名稱<input type="text" class="strong" name="name" required maxlength="200" value="${esc(s.name||"")}" autocomplete="off"></label>
-    <fieldset class="optset"><legend>類型</legend><div class="kinds">${Object.keys(KIND).map(k=>`<label class="kindopt k-${KIND[k]}"><input type="radio" name="type" value="${k}"${k===(s.type||"景點")?" checked":""}><i>${ICON[KIND[k]]}</i><span>${k}</span></label>`).join("")}</div></fieldset>
+    <fieldset class="optset"><legend>類型</legend><div class="kinds">${Object.keys(KIND).map(k=>`<label class="kindopt kind"><input type="radio" name="type" value="${k}"${k===(s.type||"景點")?" checked":""}><i>${KICON[KIND[k]]}</i><span>${k}</span></label>`).join("")}</div></fieldset>
     <label class="fld">日期<select name="date">${tripDates().map(d=>opt(d,dayLabel(d),s.date)).join("")}</select></label>
     <div class="two"><label class="fld">抵達時間<input type="time" name="time" value="${esc(s.time||"")}"></label>
       <label class="fld">離開時間<input type="time" name="leave_time" value="${esc(leave)}"></label></div>
