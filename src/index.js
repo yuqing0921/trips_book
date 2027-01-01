@@ -25,7 +25,10 @@ export default {
       if (url.pathname === "/api/logout" && request.method === "POST") return logout();
       const who = await identify(request, env);
       if (!who) return json({ ok: false, error: "unauthorized" }, 401);
-      return await route(request, url, env, who);
+      const res = await route(request, url, env, who);
+      // 改資料的請求帶 ?full=旅遊書代號：順便回那本的最新內容，前端存完不用再抓一次
+      const full = request.method !== "GET" && res.status === 200 ? url.searchParams.get("full") : "";
+      return full ? withFull(env.DB, res, full) : res;
     } catch (err) {
       console.error(err && err.stack ? err.stack : err);
       return json({ ok: false, error: "server error" }, 500);
@@ -86,6 +89,16 @@ function tripOut(t) {
 async function listTrips(db) {
   const { results } = await db.prepare(`SELECT * FROM trips ORDER BY start_date DESC`).all();
   return json({ ok: true, trips: results.map(tripOut) });
+}
+
+// 存檔已經成功了，這裡讀不到就照原本的回，讓前端自己重抓
+async function withFull(db, res, slug) {
+  const body = await res.json();
+  try {
+    const trip = await db.prepare(`SELECT * FROM trips WHERE slug = ?`).bind(slug).first();
+    if (trip) { const { ok, ...full } = await (await fullTrip(db, trip)).json(); body.full = full; }
+  } catch (err) { console.error(err && err.stack ? err.stack : err); }
+  return json(body);
 }
 
 async function fullTrip(db, trip) {

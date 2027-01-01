@@ -269,15 +269,14 @@ html[data-motion=off] .fall{display:none}html[data-motion=off] .cover .boat{anim
 .cover p{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv-meta{display:flex;align-items:center;gap:10px;position:relative;z-index:3;min-height:24px}
 .cv-meta .cv-tag{margin:0}
-/* 往下滑時封面收成一條：插畫淡出，返回、書名、編輯固定在上面（--bar 收合後高度、--ch 封面全高、--o 插畫濃淡，由 tuckCover() 量） */
+/* 往下滑時封面收成一條：插畫淡出，返回、書名、編輯固定在上面（--bar 收合後高度、--ch 封面全高，由 sizeCover() 量；濃淡由 tuckCover() 調） */
 @supports (overflow:clip){
 .cover{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--bar,0px) - var(--ch,0px));z-index:21;overflow:clip}
 .cv-top{position:sticky;top:calc(env(safe-area-inset-top,0px) + 10px)}
-.cv-meta{opacity:var(--om,1)}.cover .cv-art,.cover .fall{opacity:var(--o,1)}
-.cover.tuck .cv-meta,.cover.tuck .cv-art,.cover.tuck .fall{visibility:hidden}.cover.tuck::before,.cover.tuck::after{display:none}
+.cover.tuck .cv-meta,.cover.tuck .cv-art,.cover.tuck .fall{visibility:hidden}.cover.tuck::before,.cover.tuck::after{display:none}.cover.tuck :is(.cv-art,.fall) *{animation-play-state:paused!important}
 }
 .cover .cv-count{margin:0;font-size:13px;gap:5px}.cover .cv-count b{font-size:20px}
-.cover .cv-art{margin-top:0}.cover .cv-art svg,.hero .cv-art svg{height:48px}
+.cover .cv-art{margin-top:0;will-change:opacity}.cover .cv-art svg,.hero .cv-art svg{height:48px}
 .hero-in{flex-direction:row;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 16px 0}
 .hero-l{display:flex;flex-direction:column;gap:3px;min-width:0}
 .hero-l b{font-size:20px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}.hero-l small{font-size:13px;color:var(--soft)}
@@ -314,16 +313,17 @@ html[data-motion=off] .fall{display:none}html[data-motion=off] .cover .boat{anim
 .travel{padding:0;border-top:none;position:relative}.travel::before,.travel::after{content:"";position:absolute;left:50px;right:0;top:0;border-top:1px dashed var(--line)}.travel::after{top:auto;bottom:0}
 .legbtn{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:0;border:none;background:none;color:var(--muted);font-size:13px;text-align:left}
 .legbtn svg{width:16px;height:16px;flex:none}.legdn{flex:none;align-self:stretch;width:36px;margin-right:6px;display:flex;flex-direction:column;align-items:center;--dot:color-mix(in srgb,var(--muted) 45%,transparent)}
-.legdn::before,.legdn::after,.sgrp:not(:last-child) .sside::after{content:"";flex:1;min-height:6px;width:2px;background:radial-gradient(circle,var(--dot) 1px,transparent 1.2px) center top/2px 6px repeat-y}
+/* 流動的點線：外框固定、裡面那條往下移 6px 循環。只動 transform，不要改成動 background-position，那樣手機每一格都要重畫，整個 App 會卡 */
+.fl{flex:1;min-height:6px;width:2px;overflow:hidden;position:relative}.sgrp:last-child .sside .fl{display:none}
+.fl::before{content:"";position:absolute;inset:-6px 0 0;background:radial-gradient(circle,var(--dot) 1px,transparent 1.2px) center top/2px 6px repeat-y}
 .sside{--dot:color-mix(in srgb,var(--muted) 45%,transparent)}
 .legdn i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--raise);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink)}
 .legbtn.unset .legdn i{background:none;border-style:dashed;color:var(--muted)}
 .legbtn .legdn svg{width:16px;height:16px}
 .legdn b{flex:none;width:9px;height:9px;border:solid color-mix(in srgb,var(--muted) 80%,transparent);border-width:0 2px 2px 0;transform:rotate(45deg);border-radius:1px}
-.legdn i{order:2}.legdn::after{order:3}.legdn .a2{order:4;margin:-6px 0 4px}
-@keyframes flow{to{background-position-y:6px}}
-html:not([data-motion=off]) .legdn::before,html:not([data-motion=off]) .legdn::after,html:not([data-motion=off]) .sgrp:not(:last-child) .sside::after{animation:flow .9s linear infinite}
-@media (prefers-reduced-motion:reduce){.legdn::before,.legdn::after,.sside::after{animation:none!important}}
+@keyframes flow{to{transform:translateY(6px)}}
+html:not([data-motion=off]) .fl::before{animation:flow .9s linear infinite}
+@media (prefers-reduced-motion:reduce){.fl::before{animation:none!important}}
 .legbtn .chev{margin-left:auto;width:26px}
 .legbtn.unset{color:color-mix(in srgb,var(--muted) 70%,transparent)}
 .legbtn.dflt span:first-of-type{font-style:normal;opacity:.85}
@@ -408,7 +408,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .mapico{flex:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--raise);color:var(--blue);text-decoration:none}.mapico svg{width:18px;height:18px}
 
 /* 彈出頁、故事 */
-.noscroll{overflow:hidden}
+html.noscroll{overflow:hidden}html.noscroll :is(.cover,.cover *,.fl,.cover::before,.cover::after,.fl::before){animation-play-state:paused!important}
 .sheet{position:fixed;inset:0;z-index:50;background:rgba(5,8,18,.6);display:flex;align-items:flex-end;justify-content:center;padding-top:max(24px,env(safe-area-inset-top,0px))}
 .sheet-box{background:var(--bg);width:100%;max-width:600px;max-height:100%;border-radius:22px 22px 0 0;display:flex;flex-direction:column;border:1px solid var(--line);border-bottom:none;animation:up .25s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
@@ -416,7 +416,7 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 12px 12px 20px;border-bottom:1px solid var(--line)}
 .sheet-head h3{font-size:20px;font-weight:900;overflow-wrap:anywhere;line-height:1.3}
 .sheet-close{width:44px;height:44px;flex:none;border-radius:50%;border:none;background:var(--raise);display:flex;align-items:center;justify-content:center}.sheet-close svg{width:20px;height:20px}
-.sheet-body{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet-body{overscroll-behavior:contain;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom,0px)}
 .story{display:flex;flex-direction:column;gap:14px;padding:18px 20px 28px;font-size:16px;line-height:1.8}
 .card .story{padding:0}
 .st-photo{height:220px;margin:-18px -20px 0}
@@ -443,6 +443,18 @@ body.dragging{user-select:none;-webkit-user-select:none}
 .tbl .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tbl .nw{white-space:nowrap;padding-right:12px}
 .tbl tr.sum td{font-weight:800;border-top:2px solid var(--muted)}
+/* 按鈕的手感：按下去馬上縮一點、變淡；連點不會被當成放大畫面；小圖示的點擊範圍比看起來大 */
+button,a,label,summary,input,select,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,.mapbtn,.mapico,.kindopt i,.chipopt span{transition:transform .12s,opacity .12s}
+button:active:not(:disabled),.mapbtn:active,.mapico:active{opacity:.6;transition-duration:0s}
+:is(.fab,.circ,.hdbtn,.btn,.sheet-close,.tabs button,.days button,.act,.stepper button,.hero,.book,.tile):active:not(:disabled){transform:scale(.95)}
+label:active :is(i,span):first-of-type{opacity:.7}
+.act.ico{width:40px;position:relative}.grip.sg{width:36px}.circ.sm{position:relative}
+.act.ico::after{content:"";position:absolute;inset:-4px 0}.circ.sm::after{content:"";position:absolute;inset:-5px}
+@media (max-width:370px){.act.ico{width:38px}.grip.sg{width:32px}}
+.hdbtn.busy{opacity:1}.hdbtn.busy svg{display:none}.hdbtn.busy::after{content:"";width:18px;height:18px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.sgrp.new{animation:newstop 1.4s ease-out}@keyframes newstop{from,40%{background:color-mix(in srgb,var(--blue) 26%,var(--card))}}
 </style></head><body>
 <div class="wrap">
   <div id="vHome"></div>
@@ -692,7 +704,7 @@ function openSheet(title,html,opt){
   $("sheetTitle").textContent=title;$("sheetBody").innerHTML=html;
   $("sheet").classList.toggle("full",!!(opt&&opt.full));
   $("sheetActs").innerHTML=opt&&opt.full?`${opt.del?`<button type="button" class="hdbtn rm" data-rm aria-label="刪除">${ICON.trash}</button>`:""}<button type="button" class="hdbtn go" data-go aria-label="儲存">${ICON.check}</button>`:"";
-  $("sheet").hidden=false;document.body.classList.add("noscroll");$("sheetBody").scrollTop=0;$("sheetClose").focus();
+  $("sheet").hidden=false;document.documentElement.classList.add("noscroll");$("sheetBody").scrollTop=0;$("sheetClose").focus();
   return ++sheetToken;
 }
 async function openStory(sp,q){
@@ -707,7 +719,7 @@ async function openWiki(title,lang,name,mapq){
   if(tok!==sheetToken) return;
   $("sheetBody").innerHTML=`<div class="story"><div class="story-head"><div></div><div class="maps">${mapq?`<a class="mapbtn" href="${mapURL(mapq)}" target="_blank" rel="noopener">${ICON.map}<span>Google Map</span></a>`:""}</div></div>${w?wikiHTML(w).replace('<h4>維基百科即時資料</h4>',''):OFFLINE}</div>`;
 }
-function closeSheet(){$("sheet").hidden=true;document.body.classList.remove("noscroll")}
+function closeSheet(){$("sheet").hidden=true;document.documentElement.classList.remove("noscroll")}
 $("sheetClose").onclick=closeSheet;$("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
 
@@ -726,14 +738,20 @@ function setTab(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.
   refreshTab()}
 let BAR=0;   // 封面收合後留在上面的高度
 function toTop(){const h=$("cover").offsetHeight-BAR;if(scrollY>h)window.scrollTo(0,h)}
-function tuckCover(){
+// 量高度：只在大小改變時做，捲動時不量
+let coverH=0,tucked="";
+function sizeCover(){
   const c=$("cover"),H=c.offsetHeight;if(!H)return;
   const st=document.documentElement.style,bar=window.CSS&&CSS.supports("overflow","clip")?Math.min(H,c.querySelector(".cv-top").offsetHeight+20):0;
-  if(bar!==BAR||c._h!==H){BAR=bar;c._h=H;st.setProperty("--bar",bar+"px");st.setProperty("--ch",H+"px")}
-  if(!bar)return;
-  const p=Math.max(0,Math.min(1,scrollY/Math.max(1,H-bar)));c.style.setProperty("--o",Math.max(0,1-p*1.5).toFixed(2));c.style.setProperty("--om",Math.max(0,1-scrollY/14).toFixed(2));c.classList.toggle("tuck",p>.68)}
-window.addEventListener("scroll",tuckCover,{passive:true});window.addEventListener("resize",tuckCover);
-if(window.ResizeObserver)new ResizeObserver(tuckCover).observe($("cover"));
+  if(bar!==BAR||coverH!==H){BAR=bar;coverH=H;st.setProperty("--bar",bar+"px");st.setProperty("--ch",H+"px")}
+  tucked="";tuckCover()}
+// 捲動時每一格都會跑：濃淡直接寫在那三塊上，不要改回 CSS 變數（變數會讓整張插畫重算樣式）
+function tuckCover(){
+  if(!BAR||view!=="trip")return;const p=Math.max(0,Math.min(1,scrollY/Math.max(1,coverH-BAR))),o=Math.max(0,1-p*1.5).toFixed(2),om=Math.max(0,1-scrollY/14).toFixed(2),key=o+om+(p>.68);
+  if(key===tucked)return;tucked=key;const c=$("cover"),fall=c.querySelector(".fall");
+  $("cvArt").style.opacity=o;if(fall)fall.style.opacity=o;c.querySelector(".cv-meta").style.opacity=om;c.classList.toggle("tuck",p>.68)}
+window.addEventListener("scroll",tuckCover,{passive:true});window.addEventListener("resize",sizeCover);
+if(window.ResizeObserver)new ResizeObserver(sizeCover).observe($("cover"));
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{setTab(b.dataset.t);toTop()});
 
 // ---- 主題：每本旅遊書只換封面底色和插畫，版面都一樣 ----
@@ -777,7 +795,7 @@ function petKit(g){
     g.addEventListener("click",()=>{if(k.quiet())return;tap();k.poked=true;k.wake()});
     k.pose("sit");let last=null;
     while(g.isConnected){
-      if(k.quiet()||document.hidden||$("cover").classList.contains("tuck")){await k.nap(900);continue}
+      if(k.quiet()||document.hidden||view!=="trip"||!$("sheet").hidden||$("cover").classList.contains("tuck")){await k.nap(900);continue}
       if(k.poked){k.poked=false;await react();continue}
       await k.nap(rnd(700,1800));if(k.poked||!g.isConnected)continue;
       last=pick(acts.filter(f=>f!==last));await last();
@@ -855,7 +873,7 @@ function drawCover(){
   if(home)return;
   $("cvTitle").textContent=TRIP.name||"";$("cvSub").textContent=TRIP.subtitle||"";
   const tag=String(TRIP.stamp||"").split(/\n+/).map(s=>s.trim()).filter(Boolean).join("・");$("cvStamp").textContent=tag;$("cvStamp").hidden=!tag;
-  $("cvCount").innerHTML=countdown(TRIP).big;$("cvArt").innerHTML=artOf(th);{const o=$("cover").querySelector(".fall");if(o)o.remove();$("cover").insertAdjacentHTML("beforeend",fallOf(th))}petLife();
+  $("cvCount").innerHTML=countdown(TRIP).big;if($("cvArt").dataset.th!==th){$("cvArt").dataset.th=th;$("cvArt").innerHTML=artOf(th);const o=$("cover").querySelector(".fall");if(o)o.remove();$("cover").insertAdjacentHTML("beforeend",fallOf(th));tucked="";tuckCover();petLife()}
   $("btnHome").innerHTML=ICON.back;$("btnEdit").innerHTML=ICON.pen;$("fab").innerHTML=ICON.plus;$("nearBtn").innerHTML=ICON.pin+"找附近的景點"}
 // 右下角的新增鈕：行程頁加一站，準備頁加一條
 function updateFab(){const home=view==="home",on=home?!needLogin:haveData&&(tab==="trip"||tab==="prep"||tab==="cost");$("fab").hidden=!on;if(!$("fab").firstChild)$("fab").innerHTML=ICON.plus;$("fab").setAttribute("aria-label",home?"新增旅遊書":tab==="prep"?"新增行前準備":tab==="cost"?"新增花費":"新增景點")}
@@ -909,11 +927,14 @@ function renderTrip(){
     updateFab();
     if(needLogin)showLogin();return}
   const {ti,tag}=dayState();
+  const old=$("vTrip").querySelector(".days"),left=old?old.scrollLeft:-1;
   $("vTrip").innerHTML=`<nav class="days" aria-label="日期">${DAYS.map((d,i)=>`<button type="button" data-i="${i}"><b>${+d.d.slice(0,2)}/${+d.d.slice(3)}</b><small>週${d.w}</small></button>`).join("")}</nav><main id="aPage"></main>`;
   const nav=[...$("vTrip").querySelectorAll(".days button")];
   const draw=i=>{selDay=i;nav.forEach((x,k)=>x.setAttribute("aria-pressed",k===i));drawDay(i,i===ti?tag:"")};
   nav.forEach(b=>b.onclick=()=>{draw(+b.dataset.i);toTop();b.scrollIntoView({inline:"center",block:"nearest"})});
-  draw(selDay!=null&&selDay<DAYS.length?selDay:ti);updateFab();
+  draw(selDay!=null&&selDay<DAYS.length?selDay:ti);
+  {const n=nav[0].parentNode,b=nav[selDay];if(left>=0)n.scrollLeft=left;if(b.offsetLeft<n.scrollLeft||b.offsetLeft+b.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=b.offsetLeft-(n.clientWidth-b.offsetWidth)/2}
+  updateFab();
 }
 // 一般檢視：當天的每一站
 function drawDay(i,tag){
@@ -922,14 +943,14 @@ function drawDay(i,tag){
     const sp=x[3]&&SPOTS.find(s=>s.id===x[3]),m=metaFor(i,x,j)||{};
     const stay=stayOf(x[0],m.leave)||m.stay||0;
     const desc=[x[2],stay?"停留 "+fmtShort(stay):"",sp?sp.short:""].filter(Boolean).join("・");
-    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic">${kindIcon(x[2],x[1])}</span></span><div class="sbody"><div class="shead">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div><b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(notePrev(m.note))}</p>`:""}
+    const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic">${kindIcon(x[2],x[1])}</span><span class="fl"></span></span><div class="sbody"><div class="shead">${x[0]||m.leave?`<span class="stime">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</span>`:""}<div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div><b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(notePrev(m.note))}</p>`:""}
       </div></div>`;
     // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
     let travel="";
     if(j<d.s.length-1){const nx=m.next||{},dk=isFlight(x,d.s[j+1])?"plane":tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
       // 沒填幾分鐘的，用「這裡的離開時間」到「下一個的抵達時間」算
       const mins=nx.m||stayOf(m.leave,d.s[j+1][0]),t=mins?" 約 "+fmtStay(mins):"";
-      travel=`<div class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}"><span class="legdn"><i>${kk?ICON[kk]||ICON.car:ICON.plus}</i></span>${kk?`<span>${TRAVEL_K[kk]||"移動"}${t}</span>`:`<span>交通方式${t}</span>`}<span class="chev">${ICON.chev}</span></button></div>`}
+      travel=`<div class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}"><span class="legdn"><span class="fl"></span><i>${kk?ICON[kk]||ICON.car:ICON.plus}</i><span class="fl"></span></span>${kk?`<span>${TRAVEL_K[kk]||"移動"}${t}</span>`:`<span>交通方式${t}</span>`}<span class="chev">${ICON.chev}</span></button></div>`}
     return row+travel+"</li>"}).join("");
   $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">提醒</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
     <section class="card stops"><ol class="route">${rows}</ol></section>`;
@@ -1159,29 +1180,46 @@ async function api(path,body,method){
   // 登入過期時伺服器回 401
   const opt={redirect:"manual",method:method||(body?"POST":"GET")};
   if(body){opt.headers={"Content-Type":"application/json"};opt.body=JSON.stringify(body)}
+  // 改資料的請求請伺服器順便回這本旅遊書的最新內容（full），存完馬上能畫，不用再抓一次
+  const w=opt.method!=="GET"&&view==="trip"&&TRIP.slug&&path!=="spots"&&path!=="logout"?TRIP.slug:"";
+  if(!w)return apiSend(path,opt);
+  if(writing)overlap=true;writing++;wrote++;let ok=false;
+  try{const j=await apiSend(path+"?full="+encodeURIComponent(w),opt);ok=true;fresh=j.full?{slug:w,D:j.full}:null;return j}
+  finally{writing--;wrote++;if(!ok&&!writing&&(overlap||missed))setTimeout(syncData)}}
+async function apiSend(path,opt){
   const r=await fetchT("/api/"+path,opt,30000);
   if(r.type==="opaqueredirect"||r.status===401){const e=new Error("login");e.login=true;throw e}
   let j=null;try{j=await r.json()}catch(e){}
   if(!r.ok||!j||!j.ok){const e=new Error((j&&j.error)||"http");e.api=true;throw e}
   return j}
 let syncAgain=false,wantDay="";
+// writing 還在存的有幾個；overlap 有幾個存檔疊在一起過（回來的先後不一定，要重抓才準）；wrote 存檔的次數，用來丟掉存檔前就送出的舊資料
+let fresh=null,writing=0,overlap=false,missed=false,wrote=0;
+function takeTrip(D,slug){
+  const raw=JSON.stringify(D);
+  if(raw!==lastRaw||!haveData){
+    if(!applyData(D))throw new Error("bad");
+    haveData=true;lastRaw=raw;try{localStorage.setItem(DKEY+":"+slug,raw)}catch(e){}
+    if(wantDay){const k=DAYS.findIndex(d=>d.iso===wantDay);if(k>=0)selDay=k}
+    allDrawn=false;renderTrip();refreshTab()}
+  wantDay=""}
 async function syncData(){
+  if(writing){missed=true;return}missed=false;   // 還有別的在存，等它存完再更新，免得剛勾的又跳回去
+  if(overlap){overlap=false;fresh=null}
+  if(fresh){const {slug,D}=fresh;fresh=null;
+    if(view==="trip"&&TRIP.slug===slug){takeTrip(D,slug);syncErr=needLogin=false;drawBanner();
+      const i=TRIPS.findIndex(t=>t.slug===slug);if(i>=0){TRIPS[i]=D.trip;try{localStorage.setItem(LKEY,JSON.stringify(TRIPS))}catch(e){}}return}}
   if(syncing){syncAgain=true;return}
   syncing=true;syncErr=false;needLogin=false;syncMsg="同步中…";
-  const v=view,slug=TRIP.slug;
+  const v=view,slug=TRIP.slug,w0=wrote;
   try{
+    const one=v==="trip"&&slug?api("trips/"+encodeURIComponent(slug)):null;if(one)one.catch(()=>{});   // 兩個一起抓
     TRIPS=(await api("trips")).trips||[];try{localStorage.setItem(LKEY,JSON.stringify(TRIPS))}catch(e){}
     if(view==="home")renderHome();
     if(v==="trip"&&slug){
-      const D=await api("trips/"+encodeURIComponent(slug));delete D.ok;
-      if(view==="trip"&&TRIP.slug===slug){   // 等資料回來的這段時間，使用者可能已經切到別頁
-        const raw=JSON.stringify(D);
-        if(raw!==lastRaw||!haveData){
-          if(!applyData(D))throw new Error("bad");
-          haveData=true;lastRaw=raw;try{localStorage.setItem(DKEY+":"+slug,raw)}catch(e){}
-          if(wantDay){const k=DAYS.findIndex(d=>d.iso===wantDay);if(k>=0)selDay=k}
-          allDrawn=false;renderTrip();refreshTab()}
-        wantDay=""}}
+      const D=await one;delete D.ok;
+      if(wrote!==w0)syncAgain=!writing;   // 抓的途中又存了東西，這份是舊的
+      else if(view==="trip"&&TRIP.slug===slug)takeTrip(D,slug)}   // 等資料回來的這段時間，使用者可能已經切到別頁
     const n=new Date();syncMsg=`已和資料庫同步（${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}）。`}
   catch(e){syncErr=true;needLogin=!!e.login;const have=view==="home"?TRIPS.length>0:haveData,keep=have?"，先顯示上次存在手機的內容。":"。";
     syncMsg=e.login?(LOGIN_NOTE||"請用 Google 帳號登入")+keep:navigator.onLine===false?"現在沒有網路"+keep:"連不到資料庫"+keep;
@@ -1278,10 +1316,10 @@ function wireForm(form,save,del,ask){
   const acts=$("sheetActs"),msg=form.querySelector(".led-err"),go=form.querySelector("[data-go]")||acts.querySelector("[data-go]"),rm=form.querySelector("[data-rm]")||acts.querySelector("[data-rm]");
   const icon=go.classList.contains("hdbtn"),fail=e=>{msg.textContent=e.user||formErr(e);msg.hidden=false;msg.scrollIntoView({block:"center"})};
   if(icon)go.onclick=()=>form.requestSubmit();
-  form.onsubmit=async ev=>{ev.preventDefault();if(go.disabled)return;go.disabled=true;const t=go.textContent;if(!icon)go.textContent="儲存中…";msg.hidden=true;
-    try{await save()}catch(e){go.disabled=false;if(!icon)go.textContent=t;fail(e)}};
+  form.onsubmit=async ev=>{ev.preventDefault();if(go.disabled)return;go.disabled=true;go.classList.add("busy");const t=go.textContent;if(!icon)go.textContent="儲存中…";msg.hidden=true;
+    try{await save()}catch(e){go.disabled=false;go.classList.remove("busy");if(!icon)go.textContent=t;fail(e)}};
   if(rm)rm.onclick=async()=>{if(!(await askDelete(...(ask||["確定要刪除嗎？",""]))))return;
-    rm.disabled=true;try{await del()}catch(e){rm.disabled=false;fail(e)}}}
+    rm.disabled=true;rm.classList.add("busy");try{await del()}catch(e){rm.disabled=false;rm.classList.remove("busy");fail(e)}}}
 function tripDates(){const out=[];
   if(TRIP.start_date&&TRIP.end_date){const e=Date.parse(TRIP.end_date+"T00:00:00Z");for(let d=Date.parse(TRIP.start_date+"T00:00:00Z");d<=e&&out.length<400;d+=86400e3)out.push(new Date(d).toISOString().slice(0,10))}
   DAYS.forEach(x=>{if(!out.includes(x.iso))out.push(x.iso)});return out.sort()}
@@ -1319,15 +1357,20 @@ function openStopForm(id,date){
     if($("spOff"))$("spOff").onclick=()=>{E.spot_id.value="";drawSp()};
     if($("spNew"))$("spNew").onclick=()=>{E.spot_id.value="__new";drawSp()};
     if($("spPick"))$("spPick").onclick=()=>drawSp(true)};
-  drawSp();
+  drawSp();if(!id)E.name.focus();
   wireForm(f,async()=>{const b={};["date","time","name","type","spot_id","leave_time","mapq"].forEach(k=>{b[k]=fval(f,k)});b.note=E.note.value;
     if(b.time&&b.leave_time&&!stayOf(b.time,b.leave_time)){const e=new Error("x");e.user="離開時間要比抵達時間晚。";throw e}
     b.stay_min=stayOf(b.time,b.leave_time)||"";
     ["next_min","next_mode","park"].forEach(k=>{b[k]=s[k]==null?"":s[k]});
     if(b.spot_id==="__new"){if(!madeSpot)madeSpot=(await api("spots",{zh:b.name})).id;b.spot_id=madeSpot}
-    await api(id?base+"/"+id:base,b,id?"PATCH":"POST");wantDay=b.date;closeSheet();await syncData();if(madeSpot)openSpotForm(madeSpot)},
+    const r=await api(id?base+"/"+id:base,b,id?"PATCH":"POST");wantDay=b.date;closeSheet();await syncData();showStop(id||r.id);if(madeSpot)openSpotForm(madeSpot)},
     async()=>{await api(base+"/"+id,null,"DELETE");closeSheet();await syncData()},["刪除這個景點？",id?`「${s.name}」會從行程裡拿掉，筆記也會一起刪除。`:""]);
 }
+// 存好的那一站如果不在畫面上就捲過去，底色閃一下讓人看到它排在哪
+function showStop(id){const el=$("vTrip").querySelector(`.sgrp[data-id="${id}"]`);if(!el)return;
+  const b=el.getBoundingClientRect(),top=$("vTrip").querySelector(".days").getBoundingClientRect().bottom;
+  if(b.top<top||b.top+90>innerHeight)window.scrollBy(0,b.top-top-24);
+  el.classList.add("new");setTimeout(()=>el.classList.remove("new"),1400)}
 // ---- 匯入行程檔：整批取代這本旅遊書的行程 ----
 // 用行程檔建立一整本：名稱、日期、每一站、景點故事、行前準備都在檔案裡
 function openFromFile(){
@@ -1513,6 +1556,8 @@ function openPrepForm(id){
   if(!id)f.elements.text.focus();
 }
 
+// iPhone 要有這個監聽，按鈕按下去的樣式才會出現
+document.addEventListener("touchstart",()=>{},{passive:true});
 applySettings();
 if(SET.start==="next"&&!/^#\/t\//.test(location.hash)){const now=todayISO(),n=TRIPS.filter(t=>t.end_date>=now).sort((a,b)=>a.start_date.localeCompare(b.start_date))[0];if(n)history.replaceState(null,"","#/t/"+encodeURIComponent(n.slug))}
 route();
