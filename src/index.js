@@ -190,26 +190,48 @@ async function stopFields(db, b) {
 const nextSort = (db, trip, date) =>
   db.prepare(`SELECT COALESCE(MAX(sort), 0) + 1 AS n FROM stops WHERE trip_id = ? AND date = ?`).bind(trip.id, date).first("n");
 
+// 排順序用的時間：抵達時間，沒填就看離開時間；都沒填是空字串
+const clock = (s) => s.time || s.leave_time || "";
+// 有填時間的站，插在「第一個比它晚的站」前面；沒填時間、或沒有更晚的站就排最後。
+// 其他站的相對順序不變（沒填時間的、手動拖過的都一樣）。rows 要照目前順序排好
+async function placeStop(db, trip, f, rows) {
+  const at = clock(f), later = at && rows.find((r) => clock(r) > at);
+  if (!later) return { sort: await nextSort(db, trip, f.date), shift: [] };
+  return { sort: later.sort, shift: [db.prepare(`UPDATE stops SET sort = sort + 1 WHERE trip_id = ? AND date = ? AND sort >= ?`).bind(trip.id, f.date, later.sort)] };
+}
+const dayRows = async (db, trip, date) =>
+  (await db.prepare(`SELECT id, sort, time, leave_time FROM stops WHERE trip_id = ? AND date = ? ORDER BY sort, id`).bind(trip.id, date).all()).results;
+// 放在第 i 個位置，和前後最近、有填時間的站比，時間順不順
+function fits(rows, i, at) {
+  const prev = rows.slice(0, i).reverse().find(clock), next = rows.slice(i + 1).find(clock);
+  return !at || ((!prev || clock(prev) <= at) && (!next || clock(next) >= at));
+}
+
 async function addStop(db, trip, body) {
   const f = await stopFields(db, body);
   if (f.error) return bad(f.error);
-  const sort = await nextSort(db, trip, f.date);
-  const [r] = await db.batch([
+  const { sort, shift } = await placeStop(db, trip, f, await dayRows(db, trip, f.date));
+  const res = await db.batch([
+    ...shift,
     db.prepare(`INSERT INTO stops (trip_id, date, sort, time, name, type, spot_id, stay_min, leave_time, note, next_min, next_mode, park, mapq) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
       .bind(trip.id, f.date, sort, f.time, f.name, f.type, f.spot_id, f.stay_min, f.leave_time, f.note, f.next_min, f.next_mode, f.park, f.mapq),
     db.prepare(`INSERT OR IGNORE INTO trip_days (trip_id, date, title) VALUES (?,?,'')`).bind(trip.id, f.date),
   ]);
-  return json({ ok: true, id: r.meta.last_row_id });
+  return json({ ok: true, id: res[shift.length].meta.last_row_id });
 }
 
 async function updateStop(db, trip, id, body) {
-  const old = await db.prepare(`SELECT date, sort FROM stops WHERE id = ? AND trip_id = ?`).bind(id, trip.id).first();
+  const old = await db.prepare(`SELECT date, sort, time, leave_time FROM stops WHERE id = ? AND trip_id = ?`).bind(id, trip.id).first();
   if (!old) return json({ ok: false, error: "stop not found" }, 404);
   const f = await stopFields(db, body);
   if (f.error) return bad(f.error);
-  // 換了日期就排到新那一天的最後
-  const sort = f.date === old.date ? old.sort : await nextSort(db, trip, f.date);
+  // 換了日期：照時間插進新的那一天。同一天只改時間：原本順、改完不順了才移動這一站；
+  // 原本就不照時間排的（例如拖到最後的半夜行程）是她自己排的，不動
+  const rows = await dayRows(db, trip, f.date), i = rows.findIndex((r) => r.id === id);
+  const stay = f.date === old.date && (clock(f) === clock(old) || fits(rows, i, clock(f)) || !fits(rows, i, clock(old)));
+  const { sort, shift } = stay ? { sort: old.sort, shift: [] } : await placeStop(db, trip, f, rows.filter((r) => r.id !== id));
   await db.batch([
+    ...shift,
     db.prepare(`UPDATE stops SET date = ?, sort = ?, time = ?, name = ?, type = ?, spot_id = ?, stay_min = ?, leave_time = ?, note = ?, next_min = ?, next_mode = ?, park = ?, mapq = ? WHERE id = ? AND trip_id = ?`)
       .bind(f.date, sort, f.time, f.name, f.type, f.spot_id, f.stay_min, f.leave_time, f.note, f.next_min, f.next_mode, f.park, f.mapq, id, trip.id),
     db.prepare(`INSERT OR IGNORE INTO trip_days (trip_id, date, title) VALUES (?,?,'')`).bind(trip.id, f.date),
