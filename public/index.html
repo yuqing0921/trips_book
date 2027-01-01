@@ -246,6 +246,8 @@ html[data-motion=off] .fall{display:none}html[data-motion=off] .cover .boat{anim
 .swopt input:checked+i{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue)}
 .setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;font-weight:700}
 .setrow small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.shiftset .setrow{padding:8px 0}.shiftset .setrow+.setrow{border-top:1px solid var(--line)}.shiftset .setrow>span:first-child{min-width:0;overflow-wrap:anywhere}
+.shiftset small{margin-top:2px}.shiftset em{font-style:normal;font-weight:700;color:var(--blue);margin-left:10px}.shiftset .was{text-decoration:line-through}.shiftset .off .was{text-decoration:none}.shiftset .off em{display:none}
 .switch{position:relative;flex:none;width:52px;height:32px}
 .switch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .switch i{display:block;width:100%;height:100%;border-radius:999px;background:var(--line);transition:background .15s}
@@ -968,7 +970,46 @@ function openLeg(id){
     f.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{const v=Math.max(0,Math.min(3000,(+n.value||auto||0)+ +b.dataset.d));n.value=v||"";upd()});
     f.addEventListener("input",upd);f.addEventListener("change",upd);upd()}
   const f=$("fLeg");wireForm(f,async()=>{const b={};STOP_KEYS.forEach(k=>{b[k]=s[k]==null?"":s[k]});b.next_mode=f.elements.mode.value;b.next_min=b.next_mode?fval(f,"min"):"";
-    await api("trips/"+encodeURIComponent(TRIP.slug)+"/stops/"+id,b,"PATCH");wantDay=s.date;closeSheet();await syncData()});
+    await api("trips/"+encodeURIComponent(TRIP.slug)+"/stops/"+id,b,"PATCH");wantDay=s.date;closeSheet();
+    const by=nxt?legShift(s,nxt,+b.next_min||0):0;if(by)openShift(day,j,by);
+    await syncData()});
+}
+// ---- 改了交通時間，後面的景點要不要跟著順延（每次先問）----
+const toMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||"");return m?+m[1]*60+ +m[2]:null},toTime=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+// 離開的時間：沒填的話，用抵達時間加停留時間
+function leaveMin(r){const l=toMin(r.leave_time),t=toMin(r.time);return l!=null?l:t!=null&&r.stay_min>0?t+ +r.stay_min:null}
+// 下一站要移動幾分鐘（正的是延後）。照交通時間增減的量移，但不會早於「離開時間＋交通時間」；算不出來就是 0
+function legShift(s,nxt,mins){
+  const old=+s.next_min||0;if(!mins||mins===old)return 0;
+  const lv=leaveMin(s),at=toMin(nxt[0]),gap=lv!=null&&at!=null?at-lv:null;
+  if(gap==null)return old?mins-old:0;
+  return Math.max(mins-(old||gap),mins-gap)}
+function openShift(day,j,by){
+  const at=day.s[j],late=by>0,n=Math.abs(by),verb=late?"延後":"提前";let fixed=false;
+  const rows=day.s.slice(j+1).map(x=>{const r=STOPS[x[5]];if(!r)return null;const a=toMin(r.time),l=toMin(r.leave_time);
+    // 航班、火車、船的時間是固定的，從那一站開始預設不動
+    if(x[2]==="交通"&&rideOf(x[1])!=="car")fixed=true;
+    if(a==null&&l==null)return null;
+    const ok=[a,l].every(v=>v==null||(v+by>=0&&v+by<1440));
+    return{id:x[5],name:x[1],a,l,end:leaveMin(r)??a??l,ok,on:ok&&!fixed}}).filter(Boolean);
+  if(!rows.length)return;
+  const span=(a,l)=>a==null?toTime(l)+" 離開":toTime(a)+(l==null?"":" – "+toTime(l));
+  openSheet(`後面的景點要${verb}嗎？`,`<form class="edform" id="fShift">
+    <p class="note">照新的交通時間，「${esc(day.s[j+1][1])}」會${late?"晚":"早"} ${fmtStay(n)}到。打開的會一起${verb}，關掉的維持原本時間。</p>
+    <div class="setgrp shiftset">${rows.map(r=>`<label class="setrow"><span>${esc(r.name)}<small>${r.ok?`<span class="was">${span(r.a,r.l)}</span><em>${span(r.a==null?null:r.a+by,r.l==null?null:r.l+by)}</em>`:`${span(r.a,r.l)}・會跨到另一天，不能一起改`}</small></span><span class="switch"><input type="checkbox" name="mv" value="${r.id}"${r.on?" checked":""}${r.ok?"":" disabled"}><i></i></span></label>`).join("")}</div>
+    <p class="note bad" id="shiftWarn" role="status" hidden></p>
+    <p class="led-err" role="alert" hidden></p>
+    <button type="submit" class="btn" data-go></button><button type="button" class="btn ghost" id="shiftNo">不用，維持原本時間</button></form>`);
+  const f=$("fShift"),go=f.querySelector("[data-go]"),boxes=[...f.querySelectorAll("[name=mv]")];
+  const upd=()=>{const c=boxes.filter(b=>b.checked).length;rows.forEach((r,i)=>{r.on=boxes[i].checked;boxes[i].closest(".setrow").classList.toggle("off",!r.on)});
+    go.disabled=!c;go.textContent=c?`${verb} ${c} 站`:"沒有選要改的景點";
+    // 只提醒這次改動才撞在一起的
+    const cur=STOPS[at[5]],seq=[...(cur&&leaveMin(cur)!=null?[{name:at[1],a:toMin(cur.time),end:leaveMin(cur)}]:[]),...rows],hit=[];
+    for(let i=1;i<seq.length;i++){const p=seq[i-1],q=seq[i],qa=q.a??q.end,was=p.end>qa,now=p.end+(p.on?by:0)>qa+(q.on?by:0);if(now&&!was)hit.push(`「${p.name}」和「${q.name}」`)}
+    $("shiftWarn").hidden=!hit.length;$("shiftWarn").textContent=hit.length?`這樣改，${hit.join("、")}的時間會撞在一起。`:""};
+  f.addEventListener("change",upd);upd();$("shiftNo").onclick=closeSheet;
+  wireForm(f,async()=>{const times=rows.filter(r=>r.on).map(r=>({id:r.id,time:r.a==null?"":toTime(r.a+by),leave_time:r.l==null?"":toTime(r.l+by)}));
+    await api("trips/"+encodeURIComponent(TRIP.slug)+"/days/"+day.iso,{times},"PUT");wantDay=day.iso;closeSheet();await syncData()});
 }
 // 一站的筆記：直接看、直接改、直接存，不用進整站的編輯
 const STOP_KEYS=["date","time","name","type","spot_id","stay_min","leave_time","note","next_min","next_mode","park","mapq"];

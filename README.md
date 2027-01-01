@@ -29,7 +29,7 @@
 | `DELETE /api/trips/:slug` | 刪除整本（景點故事保留） |
 | `POST /api/trips/:slug/stops` | 新增一站 |
 | `PATCH`、`DELETE /api/trips/:slug/stops/:id` | 修改、刪除一站 |
-| `PUT /api/trips/:slug/days/:date` | 改當天標題、站點順序 |
+| `PUT /api/trips/:slug/days/:date` | 改當天標題、站點順序、多站的時間（`times: [{ id, time, leave_time }]`） |
 | `POST /api/trips/from-file` | 用行程檔建立一整本（含景點故事），格式：`{ trip, spots, days, rows, prep, paid, budget }` |
 | `POST /api/spots` | 新增景點故事（景點不綁旅遊書，每本共用） |
 | `PATCH /api/spots/:id` | 修改景點故事 |

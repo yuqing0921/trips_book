@@ -223,7 +223,7 @@ async function deleteStop(db, trip, id) {
   return json({ ok: true });
 }
 
-// 當天的標題、站點順序（order 是這一天全部站點的 id，照新的順序排）
+// 當天的標題、站點順序、時間（order 是這一天全部站點的 id，照新的順序排）
 async function updateDay(db, trip, date, body) {
   const st = [];
   if (body && typeof body.title === "string") {
@@ -235,6 +235,15 @@ async function updateDay(db, trip, date, body) {
     const want = body.order.map(Number);
     if (want.length !== have.length || new Set(want).size !== want.length || !want.every((id) => have.includes(id))) return bad("order mismatch");
     want.forEach((id, i) => st.push(db.prepare(`UPDATE stops SET sort = ? WHERE id = ? AND trip_id = ?`).bind(i + 1, id, trip.id)));
+  }
+  // 順延：一次改好幾站的時間，要嘛全部成功，要嘛都不動
+  if (body && Array.isArray(body.times)) {
+    const have = (await db.prepare(`SELECT id FROM stops WHERE trip_id = ? AND date = ?`).bind(trip.id, date).all()).results.map((r) => r.id);
+    for (const t of body.times) {
+      const id = Number(t && t.id), time = hhmm(t && t.time), leave = hhmm(t && t.leave_time);
+      if (!have.includes(id) || (!time && !leave) || (t.time && !time) || (t.leave_time && !leave)) return bad("bad times");
+      st.push(db.prepare(`UPDATE stops SET time = ?, leave_time = ? WHERE id = ? AND trip_id = ?`).bind(time, leave, id, trip.id));
+    }
   }
   if (!st.length) return bad("nothing to update");
   await db.batch(st);
