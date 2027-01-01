@@ -220,10 +220,28 @@ function fits(rows, i, at) {
   return !at || ((!prev || clock(prev) <= at) && (!next || clock(next) >= at));
 }
 
+// 一次改同一天好幾站的時間：times: [{ id, time, leave_time }]。內容不對回傳 null
+function timeUpdates(db, trip, have, times) {
+  const st = [];
+  for (const t of Array.isArray(times) ? times : []) {
+    const id = Number(t && t.id), time = hhmm(t && t.time), leave = hhmm(t && t.leave_time);
+    if (!have.includes(id) || (!time && !leave) || (t.time && !time) || (t.leave_time && !leave)) return null;
+    st.push(db.prepare(`UPDATE stops SET time = ?, leave_time = ? WHERE id = ? AND trip_id = ?`).bind(time, leave, id, trip.id));
+  }
+  return st;
+}
+
+// body.after：加在哪一站後面；body.shift：後面一起順延的站，和新增在同一筆交易裡
 async function addStop(db, trip, body) {
   const f = await stopFields(db, body);
   if (f.error) return bad(f.error);
-  const { sort, shift } = await placeStop(db, trip, f, await dayRows(db, trip, f.date));
+  const rows = await dayRows(db, trip, f.date), times = timeUpdates(db, trip, rows.map((r) => r.id), body.shift);
+  if (!times) return bad("bad times");
+  const i = body.after ? rows.findIndex((r) => r.id === Number(body.after)) : -1;
+  let { sort, shift } = i < 0 ? await placeStop(db, trip, f, rows) : { sort: i + 2, shift: [] };
+  // 指定位置：整天重新編號，空出那一格
+  if (i >= 0) rows.forEach((r, k) => shift.push(db.prepare(`UPDATE stops SET sort = ? WHERE id = ? AND trip_id = ?`).bind(k <= i ? k + 1 : k + 2, r.id, trip.id)));
+  shift = [...shift, ...times];
   const res = await db.batch([
     ...shift,
     db.prepare(`INSERT INTO stops (trip_id, date, sort, time, name, type, spot_id, stay_min, leave_time, note, next_min, next_mode, park, mapq) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
@@ -241,10 +259,15 @@ async function updateStop(db, trip, id, body) {
   // 換了日期：照時間插進新的那一天。同一天只改時間：原本順、改完不順了才移動這一站；
   // 原本就不照時間排的（例如拖到最後的半夜行程）是她自己排的，不動
   const rows = await dayRows(db, trip, f.date), i = rows.findIndex((r) => r.id === id);
-  const stay = f.date === old.date && (clock(f) === clock(old) || fits(rows, i, clock(f)) || !fits(rows, i, clock(old)));
-  const { sort, shift } = stay ? { sort: old.sort, shift: [] } : await placeStop(db, trip, f, rows.filter((r) => r.id !== id));
+  const times = timeUpdates(db, trip, rows.filter((r) => r.id !== id).map((r) => r.id), body.shift);
+  if (!times) return bad("bad times");
+  // 後面的站一起順延的話，用順延後的時間判斷順不順
+  const moved = new Map((Array.isArray(body.shift) ? body.shift : []).map((t) => [Number(t.id), t]));
+  const then = rows.map((r) => (moved.has(r.id) ? { ...r, time: hhmm(moved.get(r.id).time), leave_time: hhmm(moved.get(r.id).leave_time) } : r));
+  const stay = f.date === old.date && (clock(f) === clock(old) || fits(then, i, clock(f)) || !fits(rows, i, clock(old)));
+  const { sort, shift } = stay ? { sort: old.sort, shift: [] } : await placeStop(db, trip, f, then.filter((r) => r.id !== id));
   await db.batch([
-    ...shift,
+    ...shift, ...times,
     db.prepare(`UPDATE stops SET date = ?, sort = ?, time = ?, name = ?, type = ?, spot_id = ?, stay_min = ?, leave_time = ?, note = ?, next_min = ?, next_mode = ?, park = ?, mapq = ? WHERE id = ? AND trip_id = ?`)
       .bind(f.date, sort, f.time, f.name, f.type, f.spot_id, f.stay_min, f.leave_time, f.note, f.next_min, f.next_mode, f.park, f.mapq, id, trip.id),
     db.prepare(`INSERT OR IGNORE INTO trip_days (trip_id, date, title) VALUES (?,?,'')`).bind(trip.id, f.date),
@@ -274,11 +297,9 @@ async function updateDay(db, trip, date, body) {
   // 順延：一次改好幾站的時間，要嘛全部成功，要嘛都不動
   if (body && Array.isArray(body.times)) {
     const have = (await db.prepare(`SELECT id FROM stops WHERE trip_id = ? AND date = ?`).bind(trip.id, date).all()).results.map((r) => r.id);
-    for (const t of body.times) {
-      const id = Number(t && t.id), time = hhmm(t && t.time), leave = hhmm(t && t.leave_time);
-      if (!have.includes(id) || (!time && !leave) || (t.time && !time) || (t.leave_time && !leave)) return bad("bad times");
-      st.push(db.prepare(`UPDATE stops SET time = ?, leave_time = ? WHERE id = ? AND trip_id = ?`).bind(time, leave, id, trip.id));
-    }
+    const times = timeUpdates(db, trip, have, body.times);
+    if (!times) return bad("bad times");
+    st.push(...times);
   }
   if (!st.length) return bad("nothing to update");
   await db.batch(st);
