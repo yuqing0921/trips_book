@@ -953,7 +953,7 @@ function drawDay(i,tag){
     const stay=stayOf(x[0],m.leave)||m.stay||0;
     const desc=[x[2],stay?"停留 "+fmtShort(stay):"",sp?sp.short:""].filter(Boolean).join("・");
     const row=`<li class="sgrp" data-id="${x[5]}"><div class="stop"><span class="sside"><span class="tile-ic">${kindIcon(x[2],x[1])}</span><span class="fl"></span></span><div class="sbody"><div class="shead">${x[0]||m.leave?`<button type="button" class="stime" data-tm="${x[5]}" aria-label="改時間">${x[0]?x[0]+(m.leave?" – "+m.leave:""):m.leave+" 離開"}</button>`:`<button type="button" class="stime none" data-tm="${x[5]}">加時間</button>`}<div class="sact"><button type="button" class="act ico${sp&&teaser(sp)?" has":""}" data-info="${x[5]}" aria-label="${sp&&teaser(sp)?"資訊（有景點故事）":"資訊"}">${ICON.info}</button><button type="button" class="act ico" data-note="${x[5]}" aria-label="${m.note?"改筆記":"加筆記"}">${ICON.note}</button><button type="button" class="act ico" data-ed="${x[5]}" aria-label="編輯景點">${ICON.pen}</button>${d.s.length>1?`<span class="grip sg" role="img" aria-label="按住拖曳可以換順序">${ICON.grip}</span>`:""}</div></div><b class="sname">${esc(x[1])}</b><span class="sdesc">${esc(desc)}</span>${m.note?`<p class="snote">${esc(notePrev(m.note))}</p>`:""}
-      </div><div class="swact"><button type="button" data-swed="${x[5]}" aria-label="修改">${ICON.pen}</button><button type="button" class="swdel" data-sw="${x[5]}" aria-label="刪除">${ICON.trash}</button></div></div>`;
+      </div><div class="swact"><button type="button" class="swdel" data-sw="${x[5]}" aria-label="刪除">${ICON.trash}</button><button type="button" data-swed="${x[5]}" aria-label="修改">${ICON.pen}</button></div></div>`;
     // 到下一站的交通：沒設定過、而這本旅遊書只選了一種交通方式時，就當作是那一種
     let travel="";
     if(j<d.s.length-1){const nx=m.next||{},dk=isFlight(x,d.s[j+1])?"plane":tripModes().length===1?tripModes()[0]:"",kk=nx.k||dk;
@@ -962,7 +962,7 @@ function drawDay(i,tag){
       travel=`<div class="travel"><button type="button" class="legbtn${kk?"":" unset"}" data-leg="${x[5]}"><span class="legdn"><span class="fl"></span><i>${kk?ICON[kk]||ICON.car:ICON.plus}</i><span class="fl"></span></span>${kk?`<span>${TRAVEL_K[kk]||"移動"}${t}</span>`:`<span>交通方式${t}</span>`}<span class="chev">${ICON.chev}</span></button></div>`}
     return row+travel+"</li>"}).join("");
   $("aPage").innerHTML=`<section class="card dayhead"><h2>Day ${i+1}${d.area?"・"+esc(d.area):""}</h2>${tag?`<span class="chip hot">${tag}</span>`:""}<button type="button" class="circ sm" id="dayEdit" aria-label="編輯這一天的標題和順序">${ICON.pen}</button><div class="a-wx" id="wx" hidden></div>${d.note?`<button type="button" class="storybtn" id="dayNote" style="flex-basis:100%"><span class="sb-k">提醒</span><span class="sb-t">${esc(d.note.split("\n")[0])}</span><span class="chev">${ICON.chev}</span></button>`:""}</section>
-    <section class="card stops"><ol class="route">${rows}</ol></section><p class="note taphint">往左滑可以修改或刪除。</p>`;
+    <section class="card stops"><ol class="route">${rows}</ol></section><p class="note taphint">往左滑可以刪除或修改。</p>`;
   loadWeather(i);
   if($("dayNote"))$("dayNote").onclick=()=>openSheet(`Day ${i+1} 要注意的事`,`<div class="notesheet"><p>${linkify(d.note)}</p></div>`);
   $("aPage").querySelectorAll("[data-info]").forEach(b=>b.onclick=()=>openInfo(+b.dataset.info));
