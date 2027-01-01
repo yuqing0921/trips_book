@@ -27,7 +27,7 @@
 | `GET /api/trips/:slug` | 一趟旅程的全部資料 |
 | `PATCH /api/trips/:slug` | 改旅程名稱、日期、封面文字 |
 | `DELETE /api/trips/:slug` | 刪除整本（景點故事保留） |
-| `POST /api/trips/:slug/stops` | 新增一站，有填時間就插到對應的位置，沒填就排當天最後；`after` 指定加在哪一站後面，`shift` 把後面的站一起順延（格式同 `times`） |
+| `POST /api/trips/:slug/stops` | 新增一站，有填時間就插到對應的位置，沒填就排當天最後；`shift` 把後面的站一起順延（格式同 `times`） |
 | `PATCH`、`DELETE /api/trips/:slug/stops/:id` | 修改、刪除一站（換日期，或改時間後和前後站不順，會照時間重新插入；`shift` 同上） |
 | `PUT /api/trips/:slug/days/:date` | 改當天標題、站點順序、多站的時間（`times: [{ id, time, leave_time }]`） |
 | `POST /api/trips/from-file` | 用行程檔建立一整本（含景點故事），格式：`{ trip, spots, days, rows, prep, paid, budget }` |

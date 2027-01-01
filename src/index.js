@@ -231,16 +231,13 @@ function timeUpdates(db, trip, have, times) {
   return st;
 }
 
-// body.after：加在哪一站後面；body.shift：後面一起順延的站，和新增在同一筆交易裡
+// body.shift：後面一起順延的站，和新增在同一筆交易裡
 async function addStop(db, trip, body) {
   const f = await stopFields(db, body);
   if (f.error) return bad(f.error);
   const rows = await dayRows(db, trip, f.date), times = timeUpdates(db, trip, rows.map((r) => r.id), body.shift);
   if (!times) return bad("bad times");
-  const i = body.after ? rows.findIndex((r) => r.id === Number(body.after)) : -1;
-  let { sort, shift } = i < 0 ? await placeStop(db, trip, f, rows) : { sort: i + 2, shift: [] };
-  // 指定位置：整天重新編號，空出那一格
-  if (i >= 0) rows.forEach((r, k) => shift.push(db.prepare(`UPDATE stops SET sort = ? WHERE id = ? AND trip_id = ?`).bind(k <= i ? k + 1 : k + 2, r.id, trip.id)));
+  let { sort, shift } = await placeStop(db, trip, f, rows);
   shift = [...shift, ...times];
   const res = await db.batch([
     ...shift,
